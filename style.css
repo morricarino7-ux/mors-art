@@ -334,14 +334,19 @@ button,input,textarea,select{font:inherit}
   display: block;
   width: 100%;
   background: transparent !important;
-  border: 1px solid #111111;
-  color: #C9A34A !important;
+  color: #D4AF37 !important;
   font-family: Georgia, "Times New Roman", serif !important;
   font-size: 12px !important;
   font-style: italic !important;
   font-weight: 400 !important;
   line-height: 1.7;
-  letter-spacing: 0.3px;
   padding: 12px 15px;
   margin: 0;
+
+  -webkit-text-stroke: 0.35px #000000;
+  text-shadow:
+    0.5px 0 #000000,
+    -0.5px 0 #000000,
+    0 0.5px #000000,
+    0 -0.5px #000000;
 }
