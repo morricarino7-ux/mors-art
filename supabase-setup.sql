@@ -1,5 +1,5 @@
 -- MORS ART database setup
--- 1) Replace YOUR_GOOGLE_EMAIL with the exact Google email that will administer the site.
+-- 1) Replace morricarino7@gmail.com with the exact Google email that will administer the site.
 -- 2) Run this entire script in Supabase > SQL Editor.
 -- 3) Create a public Storage bucket named portfolio-images (instructions in README).
 
@@ -72,29 +72,29 @@ drop policy if exists "Public reads published artworks" on public.artworks;
 create policy "Public reads published artworks" on public.artworks for select using (published = true);
 drop policy if exists "Admin manages artworks" on public.artworks;
 create policy "Admin manages artworks" on public.artworks for all to authenticated
-using ((auth.jwt() ->> 'email') = 'YOUR_GOOGLE_EMAIL')
-with check ((auth.jwt() ->> 'email') = 'YOUR_GOOGLE_EMAIL');
+using ((auth.jwt() ->> 'email') = 'morricarino7@gmail.com')
+with check ((auth.jwt() ->> 'email') = 'morricarino7@gmail.com');
 
 drop policy if exists "Public reads published stories" on public.stories;
 create policy "Public reads published stories" on public.stories for select using (published = true);
 drop policy if exists "Admin manages stories" on public.stories;
 create policy "Admin manages stories" on public.stories for all to authenticated
-using ((auth.jwt() ->> 'email') = 'YOUR_GOOGLE_EMAIL')
-with check ((auth.jwt() ->> 'email') = 'YOUR_GOOGLE_EMAIL');
+using ((auth.jwt() ->> 'email') = 'morricarino7@gmail.com')
+with check ((auth.jwt() ->> 'email') = 'morricarino7@gmail.com');
 
 drop policy if exists "Public reads published awards" on public.awards;
 create policy "Public reads published awards" on public.awards for select using (published = true);
 drop policy if exists "Admin manages awards" on public.awards;
 create policy "Admin manages awards" on public.awards for all to authenticated
-using ((auth.jwt() ->> 'email') = 'YOUR_GOOGLE_EMAIL')
-with check ((auth.jwt() ->> 'email') = 'YOUR_GOOGLE_EMAIL');
+using ((auth.jwt() ->> 'email') = 'morricarino7@gmail.com')
+with check ((auth.jwt() ->> 'email') = 'morricarino7@gmail.com');
 
 drop policy if exists "Public reads profile" on public.site_profile;
 create policy "Public reads profile" on public.site_profile for select using (true);
 drop policy if exists "Admin manages profile" on public.site_profile;
 create policy "Admin manages profile" on public.site_profile for all to authenticated
-using ((auth.jwt() ->> 'email') = 'YOUR_GOOGLE_EMAIL')
-with check ((auth.jwt() ->> 'email') = 'YOUR_GOOGLE_EMAIL');
+using ((auth.jwt() ->> 'email') = 'morricarino7@gmail.com')
+with check ((auth.jwt() ->> 'email') = 'morricarino7@gmail.com');
 
 -- Anyone can send an inquiry; only the admin can read/delete inquiries.
 drop policy if exists "Visitors submit inquiries" on public.inquiries;
@@ -105,10 +105,10 @@ create policy "Visitors submit inquiries" on public.inquiries for insert with ch
 );
 drop policy if exists "Admin reads inquiries" on public.inquiries;
 create policy "Admin reads inquiries" on public.inquiries for select to authenticated
-using ((auth.jwt() ->> 'email') = 'YOUR_GOOGLE_EMAIL');
+using ((auth.jwt() ->> 'email') = 'morricarino7@gmail.com');
 drop policy if exists "Admin deletes inquiries" on public.inquiries;
 create policy "Admin deletes inquiries" on public.inquiries for delete to authenticated
-using ((auth.jwt() ->> 'email') = 'YOUR_GOOGLE_EMAIL');
+using ((auth.jwt() ->> 'email') = 'morricarino7@gmail.com');
 
 -- Storage policies for the public portfolio-images bucket.
 -- Create the bucket manually as PUBLIC in Storage first.
@@ -117,11 +117,11 @@ create policy "Public views portfolio images" on storage.objects for select
 using (bucket_id = 'portfolio-images');
 drop policy if exists "Admin uploads portfolio images" on storage.objects;
 create policy "Admin uploads portfolio images" on storage.objects for insert to authenticated
-with check (bucket_id = 'portfolio-images' and (auth.jwt() ->> 'email') = 'YOUR_GOOGLE_EMAIL');
+with check (bucket_id = 'portfolio-images' and (auth.jwt() ->> 'email') = 'morricarino7@gmail.com');
 drop policy if exists "Admin updates portfolio images" on storage.objects;
 create policy "Admin updates portfolio images" on storage.objects for update to authenticated
-using (bucket_id = 'portfolio-images' and (auth.jwt() ->> 'email') = 'YOUR_GOOGLE_EMAIL')
-with check (bucket_id = 'portfolio-images' and (auth.jwt() ->> 'email') = 'YOUR_GOOGLE_EMAIL');
+using (bucket_id = 'portfolio-images' and (auth.jwt() ->> 'email') = 'morricarino7@gmail.com')
+with check (bucket_id = 'portfolio-images' and (auth.jwt() ->> 'email') = 'morricarino7@gmail.com');
 drop policy if exists "Admin deletes portfolio images" on storage.objects;
 create policy "Admin deletes portfolio images" on storage.objects for delete to authenticated
-using (bucket_id = 'portfolio-images' and (auth.jwt() ->> 'email') = 'YOUR_GOOGLE_EMAIL');
+using (bucket_id = 'portfolio-images' and (auth.jwt() ->> 'email') = 'morricarino7@gmail.com');
