@@ -344,3 +344,14 @@ button,input,textarea,select{font:inherit}
   letter-spacing: 0.2px;
 }
 
+.art-image-alt {
+  font-family: Georgia, "Times New Roman", serif !important;
+  font-size: 12px !important;
+  font-style: italic !important;
+  font-weight: 400 !important;
+  color: #C9A34A !important;
+  background: #111111 !important;
+  line-height: 1.7 !important;
+  padding: 12px 15px !important;
+  letter-spacing: 0.3px !important;
+}
