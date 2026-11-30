@@ -333,25 +333,15 @@ button,input,textarea,select{font:inherit}
 .art-image-alt {
   display: block;
   width: 100%;
-  background: #111111;
-  color: #C9A34A;
-  font-size: 11px;
-  font-style: italic;
-  font-weight: 400;
-  line-height: 1.6;
-  padding: 12px 15px;
-  margin: 0;
-  letter-spacing: 0.2px;
-}
-
-.art-image-alt {
+  background: transparent !important;
+  border: 1px solid #111111;
+  color: #C9A34A !important;
   font-family: Georgia, "Times New Roman", serif !important;
   font-size: 12px !important;
   font-style: italic !important;
   font-weight: 400 !important;
-  color: #C9A34A !important;
-  background: #111111 !important;
-  line-height: 1.7 !important;
-  padding: 12px 15px !important;
-  letter-spacing: 0.3px !important;
+  line-height: 1.7;
+  letter-spacing: 0.3px;
+  padding: 12px 15px;
+  margin: 0;
 }
