@@ -301,12 +301,22 @@
             ? `<div class="art-description"><p>${formatDescription(x.description)}</p></div>`
             : ""
         }
+
+        ${
+          x.image_alt?.trim()
+            ? `<p class="art-image-alt">${esc(x.image_alt)}</p>`
+            : ""
+        }
       </article>
     `).join("");
 
     console.log(
-      "[MORS ART] Loaded artworks with descriptions:",
-      items.filter(x => x.description?.trim()).length
+      "[MORS ART] Loaded artworks:",
+      items.length,
+      "| Descriptions:",
+      items.filter(x => x.description?.trim()).length,
+      "| Image alt texts:",
+      items.filter(x => x.image_alt?.trim()).length
     );
   }
 
