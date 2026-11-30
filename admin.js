@@ -6,7 +6,7 @@
     cfg.SUPABASE_ANON_KEY &&
     !cfg.SUPABASE_ANON_KEY.includes("YOUR_");
 
-  // Reuse one Supabase client instead of creating duplicates.
+  // Reuse one Supabase client.
   let db = null;
 
   if (ready && window.supabase) {
@@ -39,6 +39,21 @@
   function status(el, msg) {
     const node = $(el);
     if (node) node.textContent = msg;
+  }
+
+  // Generate public image URL from Supabase Storage.
+  function imageUrl(path) {
+    if (!path || !db) return "";
+
+    if (path.startsWith("http")) {
+      return path;
+    }
+
+    const { data } = db.storage
+      .from("portfolio-images")
+      .getPublicUrl(path);
+
+    return data?.publicUrl || "";
   }
 
   function setMode(k, item = null) {
@@ -85,7 +100,7 @@
     dialog.showModal();
   }
 
-  // Always verify the actual logged-in user before database operations.
+  // Verify authorized admin account.
   async function ensureAdminUser() {
     if (!db) {
       throw new Error("Supabase is not configured. Check config.js.");
@@ -156,6 +171,7 @@
     return data.path;
   }
 
+  // Load items and display image thumbnails.
   async function list(table, target) {
     const { data, error } = await db
       .from(table)
@@ -174,32 +190,62 @@
       return;
     }
 
-    $(target).innerHTML = data.map(x => `
-      <article class="admin-item">
-        <div>
-          <strong>${esc(x.title || x.name || "Untitled")}</strong>
-          <p>${esc(
-            table === "artworks"
-              ? [x.year, x.category, x.published ? "Published" : "Draft"]
-                  .filter(Boolean).join(" · ")
-              : table === "stories"
-                ? (x.date_label || "Story")
-                : [x.year, x.recognition].filter(Boolean).join(" · ")
-          )}</p>
-        </div>
-        <div class="admin-actions">
-          <button data-edit="${esc(x.id)}">EDIT</button>
-          <button data-delete="${esc(x.id)}">DELETE</button>
-        </div>
-      </article>
-    `).join("");
+    $(target).innerHTML = data.map(x => {
+      const hasImage =
+        (table === "artworks" || table === "stories") &&
+        !!x.image_path;
 
+      const url = hasImage ? imageUrl(x.image_path) : "";
+
+      return `
+        <article class="admin-item">
+          ${hasImage ? `
+            <a
+              class="admin-thumb"
+              href="${esc(url)}"
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Open full-size image"
+              style="display:block;flex-shrink:0;"
+            >
+              <img
+                src="${esc(url)}"
+                alt="${esc(x.title || "Uploaded image")}"
+                loading="lazy"
+                style="width:84px;height:84px;object-fit:cover;border-radius:6px;display:block;"
+                onerror="this.style.display='none';"
+              >
+            </a>
+          ` : ""}
+
+          <div style="flex:1;min-width:0;">
+            <strong>${esc(x.title || x.name || "Untitled")}</strong>
+            <p>${esc(
+              table === "artworks"
+                ? [x.year, x.category, x.published ? "Published" : "Draft"]
+                    .filter(Boolean).join(" · ")
+                : table === "stories"
+                  ? (x.date_label || "Story")
+                  : [x.year, x.recognition].filter(Boolean).join(" · ")
+            )}</p>
+          </div>
+
+          <div class="admin-actions">
+            <button data-edit="${esc(x.id)}">EDIT</button>
+            <button data-delete="${esc(x.id)}">DELETE</button>
+          </div>
+        </article>
+      `;
+    }).join("");
+
+    // Edit buttons.
     $(target).querySelectorAll("[data-edit]").forEach(b => {
       b.addEventListener("click", () => {
         setMode(table, data.find(x => x.id === b.dataset.edit));
       });
     });
 
+    // Delete buttons.
     $(target).querySelectorAll("[data-delete]").forEach(b => {
       b.addEventListener("click", async () => {
         if (!confirm("Delete this item?")) return;
@@ -321,9 +367,7 @@
       return;
     }
 
-    // Register listener before checking the current session.
     db.auth.onAuthStateChange((_event, session) => {
-      // Do not run Supabase queries directly inside this callback.
       setTimeout(() => {
         if (session?.user) {
           showDashboard(session.user);
