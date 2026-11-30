@@ -43,7 +43,10 @@
       if(kind==="awards")Object.assign(payload,{organization:fd.get("organization"),year:fd.get("award_year"),recognition:fd.get("recognition"),description:fd.get("description")});
       const result=id?await db.from(kind).update(payload).eq("id",id):await db.from(kind).insert(payload);
       if(result.error)throw result.error;dialog.close();await refresh();
-    }catch(e){status("#editorStatus",e.message||"Unable to save. Check your setup.");}
+   }catch(e){
+  console.error("MORS ART SAVE ERROR:", e);
+  status("#editorStatus",e.message||"Unable to save. Check your setup.");
+}
   });
   $("#profileForm").addEventListener("submit",async e=>{e.preventDefault();const f=e.currentTarget;const payload={id:1,artist_name:f.elements.artist_name.value,hero_intro:f.elements.hero_intro.value,bio:f.elements.bio.value};const {error}=await db.from("site_profile").upsert(payload);status("#profileStatus",error?error.message:"Profile saved.");});
   checkSession();
