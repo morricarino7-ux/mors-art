@@ -4,7 +4,6 @@ html{scroll-behavior:smooth}
 body{margin:0;background:#f4f3ef;color:#111;font-family:"DM Sans",sans-serif}
 a{color:inherit;text-decoration:none}
 button,input,textarea,select{font:inherit}
-
 .site-header{height:82px;padding:0 6.5%;display:flex;align-items:center;justify-content:space-between;background:#f4f3ef;position:sticky;top:0;z-index:10;border-bottom:1px solid #deddd8}
 .wordmark{font-weight:700;letter-spacing:.09em;font-size:20px}
 .wordmark span{color:#8a7657}
@@ -12,7 +11,6 @@ button,input,textarea,select{font:inherit}
 .site-header nav a,.site-footer a,.admin-header>span,.admin-header>a:last-child{font-size:10px;letter-spacing:.14em;font-weight:700}
 .site-header nav a:hover,.site-footer a:hover{opacity:.55}
 .menu-toggle{display:none;border:0;background:none;font-size:22px}
-
 .hero{min-height:calc(100vh - 82px);padding:9vh 9% 28px;background:#0b0b0b;color:#f4f3ef;display:grid;grid-template-columns:1fr .85fr;grid-template-rows:1fr auto;gap:30px;position:relative;overflow:hidden}
 .hero-copy{align-self:center;z-index:1}
 .eyebrow{font-size:10px;letter-spacing:.19em;font-weight:700;color:#8b795e;margin:0 0 24px}
@@ -21,13 +19,11 @@ button,input,textarea,select{font:inherit}
 .hero-intro{max-width:390px;color:#b9b8b3;line-height:1.8;margin:30px 0}
 .text-link{display:inline-block;font-size:10px;letter-spacing:.15em;border-bottom:1px solid #8b795e;padding:0 0 12px;font-weight:700}
 .text-link span{margin-left:20px}
-
 .hero-art{align-self:center;justify-self:end;width:min(100%,470px);height:min(65vh,570px);background:linear-gradient(145deg,#38372f,#161615 52%,#625943);padding:13px;transform:rotate(2deg);box-shadow:0 30px 90px #0009}
 .hero-art-inner{height:100%;border:1px solid #a69a7a66;position:relative;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 45%,#b6a98a55,transparent 45%),linear-gradient(120deg,transparent 35%,#d8c9a018 36%,transparent 70%);overflow:hidden;isolation:isolate}
 .hero-art-mark{font-family:"Playfair Display",serif;font-size:clamp(160px,25vw,330px);font-style:italic;color:#ded2b4;opacity:.76;text-shadow:0 10px 30px #0008;position:relative;z-index:1}
 .hero-art-caption{position:absolute;top:22px;left:22px;font-size:9px;letter-spacing:.16em;line-height:1.7;color:#ddd1b4;z-index:5}
 .hero-bottom{grid-column:1/-1;display:flex;justify-content:space-between;border-top:1px solid #ffffff33;padding-top:17px;font-size:9px;letter-spacing:.16em;color:#aaa}
-
 .section{padding:115px 9%}
 .section-heading{display:flex;align-items:end;justify-content:space-between;margin-bottom:52px}
 .section-heading h2,.about-copy h2,.commission-section h2{font-family:"DM Sans",sans-serif;font-size:clamp(42px,6vw,76px);font-weight:500;line-height:1.02;letter-spacing:-.06em;margin:0}
@@ -35,7 +31,6 @@ button,input,textarea,select{font:inherit}
 .filter-row{display:flex;gap:24px;margin-bottom:28px;flex-wrap:wrap}
 .filter{border:0;background:none;padding:0 0 8px;font-size:9px;letter-spacing:.13em;color:#888;cursor:pointer}
 .filter.active{color:#111;border-bottom:1px solid #111}
-
 .art-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:42px 22px}
 .art-card:nth-child(3n+2){margin-top:65px}
 .art-image{aspect-ratio:4/5;background:#e1dfd8;overflow:hidden}
@@ -49,7 +44,6 @@ button,input,textarea,select{font:inherit}
 .muted{color:#888;font-size:13px}
 .setup-note{padding:25px;border:1px dashed #aaa;color:#777;font-size:13px;line-height:1.8}
 .setup-note strong{color:#111}
-
 .about-section{display:grid;grid-template-columns:1fr 1fr;background:#e7e5df;min-height:620px}
 .about-image{background:#171715;color:#e8e1d2;min-height:580px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden}
 .about-monogram{font:italic clamp(220px,34vw,440px)/1 "Playfair Display";color:#b8a887;opacity:.85}
@@ -59,7 +53,6 @@ button,input,textarea,select{font:inherit}
 .about-copy h2{margin-bottom:32px}
 .about-copy>p:not(.eyebrow):not(.signature){max-width:460px;font-size:14px;line-height:2;color:#65645f}
 .signature{font:italic 27px "Playfair Display";margin-top:42px}
-
 .journey-section{background:#f4f3ef}
 .award-list{border-top:1px solid #ccc}
 .award-row{display:grid;grid-template-columns:100px 1fr 25px;gap:20px;padding:25px 0;border-bottom:1px solid #ccc}
@@ -69,7 +62,6 @@ button,input,textarea,select{font:inherit}
 .story-card img{aspect-ratio:5/3;margin-bottom:22px}
 .story-card h3{font:24px "Playfair Display";margin:0 0 12px}
 .story-card>p:last-child{font-size:12px;color:#777;line-height:1.8}
-
 .commission-section{background:#111;color:#f4f3ef;padding:100px 9%;display:grid;grid-template-columns:1fr 1fr;gap:50px}
 .commission-section .eyebrow{color:#a99875}
 .commission-copy{align-self:center;max-width:460px}
@@ -79,7 +71,6 @@ button,input,textarea,select{font:inherit}
 .button-dark{background:#111;color:#fff}
 .button-outline{background:transparent;border:1px solid #aaa;color:#111}
 .small-note{font-size:10px;color:#8d8b83;letter-spacing:.08em;margin-top:22px}
-
 .contact-section{display:grid;grid-template-columns:.9fr 1.1fr;gap:60px}
 .contact-section .section-heading{display:block;margin:0}
 .contact-section .section-note{margin-top:30px}
@@ -90,12 +81,10 @@ button,input,textarea,select{font:inherit}
 .contact-form input:focus,.contact-form textarea:focus,.editor-dialog input:focus,.editor-dialog textarea:focus{border-color:#111}
 .contact-form .button{align-self:flex-start;min-width:190px}
 .form-status{font-size:12px;color:#806c4c;line-height:1.5;min-height:18px}
-
 .site-footer{background:#0b0b0b;color:#eee;padding:38px 6.5%;display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;gap:20px}
 .site-footer>p{text-align:center;font-size:9px;letter-spacing:.17em;color:#aaa}
 .site-footer>div{display:flex;justify-content:flex-end;gap:25px}
 .site-footer small{grid-column:1/-1;color:#777;font-size:9px;letter-spacing:.12em;margin-top:20px}
-
 .admin-body{min-height:100vh;background:#f4f3ef}
 .admin-header{height:75px;padding:0 6%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ddd}
 .admin-header>span{color:#888}
@@ -136,92 +125,147 @@ button,input,textarea,select{font:inherit}
 .admin-footer{margin-top:50px}
 .admin-footer small{grid-column:auto;justify-self:end;margin:0}
 
-/* HERO ARTWORK SLIDESHOW + GLITCH TRANSITION */
+/* =========================================
+   HERO ARTWORK SLIDESHOW + GLITCH TRANSITION
+   2 seconds artwork display
+   0.4 seconds transition
+========================================= */
 
-.hero-art-inner{position:relative}
-.hero-art-glitch{position:absolute;inset:0;z-index:3;overflow:hidden;opacity:1;pointer-events:none;background:#111}
-.hero-art-glitch img{width:100%;height:100%;display:block;object-fit:contain;background:#111;filter:contrast(1.12) saturate(1.1)}
-.hero-art-glitch::before,.hero-art-glitch::after{content:"";position:absolute;inset:0;background-image:var(--glitch-image);background-size:contain;background-position:center;background-repeat:no-repeat;pointer-events:none;opacity:0}
-.hero-art-glitch::before{mix-blend-mode:screen;filter:brightness(1.3)}
-.hero-art-glitch::after{mix-blend-mode:screen;filter:hue-rotate(120deg) brightness(1.3)}
-.hero-art-glitch-scanlines{position:absolute;inset:0;z-index:4;opacity:0;background:repeating-linear-gradient(to bottom,transparent 0px,transparent 3px,#ffffff35 4px,transparent 5px);pointer-events:none}
-.hero-art-glitch.is-changing{animation:mors-art-transition .4s steps(2,end)}
-.hero-art-glitch.is-changing::before{animation:mors-art-red .4s steps(2,end)}
-.hero-art-glitch.is-changing::after{animation:mors-art-blue .4s steps(2,end)}
-.hero-art-glitch.is-changing .hero-art-glitch-scanlines{animation:mors-art-scanlines .4s steps(2,end)}
-
-@keyframes mors-art-transition{
-  0%{opacity:1;clip-path:inset(0);transform:translateX(0)}
-  25%{opacity:.7;clip-path:inset(15% 0 65% 0);transform:translateX(-5px)}
-  50%{opacity:1;clip-path:inset(40% 0 20% 0);transform:translateX(5px)}
-  75%{opacity:.6;clip-path:inset(0);transform:translateX(-3px)}
-  100%{opacity:1;clip-path:inset(0);transform:translateX(0)}
-}
-@keyframes mors-art-red{
-  0%,100%{opacity:0;transform:translateX(0)}
-  30%,70%{opacity:.8;transform:translateX(-8px)}
-}
-@keyframes mors-art-blue{
-  0%,100%{opacity:0;transform:translateX(0)}
-  30%,70%{opacity:.8;transform:translateX(8px)}
-}
-@keyframes mors-art-scanlines{
-  0%,100%{opacity:0}
-  30%,70%{opacity:1}
-}
-
-/* IMAGE ALT CAPTION — GOLD ITALIC WITH BLACK OUTLINE */
-
-.art-image-alt{
-  display:block;
-  width:100%;
-  background:transparent!important;
-  color:#D4AF37!important;
-  font-family:Georgia,"Times New Roman",serif!important;
-  font-size:12px!important;
-  font-style:italic!important;
-  font-weight:400!important;
-  line-height:1.7;
-  padding:12px 15px;
-  margin:0;
-  -webkit-text-stroke:.35px #000;
-  text-shadow:.5px 0 #000,-.5px 0 #000,0 .5px #000,0 -.5px #000;
-}
-
-/* ARTWORK — MUSEUM STYLE FRAME */
-
-.art-card .art-image{
-  aspect-ratio:4/5;
-  padding:13px!important;
-  background:#e8e5dc!important;
-  border:2px solid #171717!important;
-  box-shadow:0 8px 20px rgba(0,0,0,.16)!important;
-  overflow:hidden;
+.hero-art-inner{
   position:relative;
 }
 
-.art-card .art-image img{
+.hero-art-glitch{
+  position:absolute;
+  inset:0;
+  z-index:3;
+  overflow:hidden;
+  opacity:1;
+  pointer-events:none;
+  background:#111;
+}
+
+.hero-art-glitch img{
   width:100%;
   height:100%;
   display:block;
-  object-fit:cover;
-  border:5px solid #f4f3ef;
-  outline:1px solid #b9b5a9;
-  outline-offset:-1px;
-  transition:transform .6s;
+  object-fit:contain;
+  background:#111;
+  filter:contrast(1.12) saturate(1.1);
 }
 
-.art-card:hover .art-image img{transform:scale(1.025)}
-
-.art-card .art-image .image-placeholder{
-  width:100%;
-  height:100%;
-  border:5px solid #f4f3ef;
-  display:grid;
-  place-items:center;
+.hero-art-glitch::before,
+.hero-art-glitch::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background-image:var(--glitch-image);
+  background-size:contain;
+  background-position:center;
+  background-repeat:no-repeat;
+  pointer-events:none;
+  opacity:0;
 }
 
-/* TABLET AND MOBILE */
+.hero-art-glitch::before{
+  mix-blend-mode:screen;
+  filter:brightness(1.3);
+}
+
+.hero-art-glitch::after{
+  mix-blend-mode:screen;
+  filter:hue-rotate(120deg) brightness(1.3);
+}
+
+.hero-art-glitch-scanlines{
+  position:absolute;
+  inset:0;
+  z-index:4;
+  opacity:0;
+  background:repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 3px,
+    #ffffff35 4px,
+    transparent 5px
+  );
+  pointer-events:none;
+}
+
+.hero-art-glitch.is-changing{
+  animation:mors-art-transition .4s steps(2,end);
+}
+
+.hero-art-glitch.is-changing::before{
+  animation:mors-art-red .4s steps(2,end);
+}
+
+.hero-art-glitch.is-changing::after{
+  animation:mors-art-blue .4s steps(2,end);
+}
+
+.hero-art-glitch.is-changing .hero-art-glitch-scanlines{
+  animation:mors-art-scanlines .4s steps(2,end);
+}
+
+@keyframes mors-art-transition{
+  0%{
+    opacity:1;
+    clip-path:inset(0);
+    transform:translateX(0);
+  }
+  25%{
+    opacity:.7;
+    clip-path:inset(15% 0 65% 0);
+    transform:translateX(-5px);
+  }
+  50%{
+    opacity:1;
+    clip-path:inset(40% 0 20% 0);
+    transform:translateX(5px);
+  }
+  75%{
+    opacity:.6;
+    clip-path:inset(0);
+    transform:translateX(-3px);
+  }
+  100%{
+    opacity:1;
+    clip-path:inset(0);
+    transform:translateX(0);
+  }
+}
+
+@keyframes mors-art-red{
+  0%,100%{
+    opacity:0;
+    transform:translateX(0);
+  }
+  30%,70%{
+    opacity:.8;
+    transform:translateX(-8px);
+  }
+}
+
+@keyframes mors-art-blue{
+  0%,100%{
+    opacity:0;
+    transform:translateX(0);
+  }
+  30%,70%{
+    opacity:.8;
+    transform:translateX(8px);
+  }
+}
+
+@keyframes mors-art-scanlines{
+  0%,100%{
+    opacity:0;
+  }
+  30%,70%{
+    opacity:1;
+  }
+}
 
 @media(max-width:800px){
   .site-header{height:68px}
@@ -278,4 +322,26 @@ button,input,textarea,select{font:inherit}
   .hero-art-glitch.is-changing .hero-art-glitch-scanlines{
     animation:none;
   }
+}
+
+
+/* =========================================
+   MORS ART - IMAGE ALT CAPTION
+   Black background + Gold italic text
+========================================= */
+
+.art-image-alt {
+  display: block;
+  width: 100%;
+  background: transparent !important;
+  border: 1px solid #111111;
+  color: #C9A34A !important;
+  font-family: Georgia, "Times New Roman", serif !important;
+  font-size: 12px !important;
+  font-style: italic !important;
+  font-weight: 400 !important;
+  line-height: 1.7;
+  letter-spacing: 0.3px;
+  padding: 12px 15px;
+  margin: 0;
 }
