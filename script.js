@@ -9,10 +9,7 @@
     cfg.SUPABASE_ANON_KEY.length > 0 &&
     !cfg.SUPABASE_ANON_KEY.includes("YOUR_");
 
-  // =========================================
   // SUPABASE INITIALIZATION
-  // =========================================
-
   let db = null;
 
   if (ready && window.supabase?.createClient) {
@@ -35,24 +32,25 @@
     } catch (error) {
       console.error("[MORS ART] Supabase initialization error:", error);
     }
-
   } else {
     console.error("[MORS ART] Supabase configuration or library is missing.");
-    console.log("Config loaded:", !!window.MORS_CONFIG);
-    console.log("Supabase library:", typeof window.supabase);
   }
 
   const $ = s => document.querySelector(s);
 
-  $("#year").textContent = new Date().getFullYear();
+  if ($("#year")) {
+    $("#year").textContent = new Date().getFullYear();
+  }
 
-  $("#menuToggle").addEventListener("click", () => {
-    $("#mainNav").classList.toggle("open");
-  });
+  if ($("#menuToggle")) {
+    $("#menuToggle").addEventListener("click", () => {
+      $("#mainNav")?.classList.toggle("open");
+    });
+  }
 
   document.querySelectorAll("#mainNav a").forEach(a => {
     a.addEventListener("click", () => {
-      $("#mainNav").classList.remove("open");
+      $("#mainNav")?.classList.remove("open");
     });
   });
 
@@ -66,7 +64,16 @@
     }[c]));
   }
 
-  // Convert Supabase storage path into a public image URL.
+  // Safely display descriptions with paragraphs and line breaks.
+  function formatDescription(value = "") {
+    return esc(value)
+      .replace(/\r\n/g, "\n")
+      .replace(/\r/g, "\n")
+      .replace(/&lt;br\s*\/?&gt;/gi, "\n")
+      .replace(/\n{2,}/g, "</p><p>")
+      .replace(/\n/g, "<br>");
+  }
+
   function imageUrl(path) {
     if (!path || !db) return "";
     if (path.startsWith("http")) return path;
@@ -78,11 +85,7 @@
     return data?.publicUrl || "";
   }
 
-  // =========================================
-  // MORS ART — AUTOMATIC HERO ARTWORK SLIDESHOW
-  // 2 seconds display + 0.4 seconds glitch
-  // =========================================
-
+  // HERO ARTWORK SLIDESHOW
   async function loadHeroFlash() {
     if (!db) return;
 
@@ -108,7 +111,6 @@
     if (!artworks.length) return;
 
     const heroInner = document.querySelector(".hero-art-inner");
-
     if (!heroInner) return;
 
     const existing = heroInner.querySelector(".hero-art-glitch");
@@ -129,7 +131,6 @@
     flash.appendChild(scanlines);
     heroInner.appendChild(flash);
 
-    // Preload artwork images.
     artworks.forEach(artwork => {
       const preload = new Image();
       preload.src = artwork.url;
@@ -142,7 +143,6 @@
 
     function showArtwork(index) {
       const artwork = artworks[index];
-
       img.src = artwork.url;
 
       flash.style.setProperty(
@@ -165,7 +165,6 @@
       setTimeout(() => {
         currentIndex = nextIndex;
         showArtwork(currentIndex);
-
         flash.classList.remove("is-changing");
 
         setTimeout(nextArtwork, DISPLAY_TIME);
@@ -181,10 +180,8 @@
     el.innerHTML = `<p class="muted">${esc(msg)}</p>`;
   }
 
-  // Open image in a separate browser tab.
   function clickableImage(path, alt, className = "") {
     const url = imageUrl(path);
-
     if (!url) return "";
 
     return `
@@ -205,10 +202,7 @@
     `;
   }
 
-  // =========================================
   // PROFILE
-  // =========================================
-
   async function loadProfile() {
     if (!db) return;
 
@@ -224,21 +218,24 @@
     }
 
     if (data) {
-      $("#heroIntro").textContent =
-        data.hero_intro || $("#heroIntro").textContent;
+      if ($("#heroIntro")) {
+        $("#heroIntro").textContent =
+          data.hero_intro || $("#heroIntro").textContent;
+      }
 
-      $("#artistBio").textContent =
-        data.bio || $("#artistBio").textContent;
+      if ($("#artistBio")) {
+        $("#artistBio").textContent =
+          data.bio || $("#artistBio").textContent;
+      }
 
-      $("#artistName").textContent =
-        data.artist_name || "MORS ART.";
+      if ($("#artistName")) {
+        $("#artistName").textContent =
+          data.artist_name || "MORS ART.";
+      }
     }
   }
 
-  // =========================================
   // ARTWORK GALLERY
-  // =========================================
-
   async function loadArtworks(filter = "all") {
     if (!db) {
       return emptyMessage(
@@ -274,7 +271,10 @@
       );
     }
 
-    $("#artGrid").innerHTML = items.map(x => `
+    const artGrid = $("#artGrid");
+    if (!artGrid) return;
+
+    artGrid.innerHTML = items.map(x => `
       <article class="art-card">
         <div class="art-image">
           ${
@@ -297,18 +297,20 @@
         </div>
 
         ${
-          x.description
-            ? `<p class="art-description">${esc(x.description)}</p>`
+          x.description?.trim()
+            ? `<div class="art-description"><p>${formatDescription(x.description)}</p></div>`
             : ""
         }
       </article>
     `).join("");
+
+    console.log(
+      "[MORS ART] Loaded artworks with descriptions:",
+      items.filter(x => x.description?.trim()).length
+    );
   }
 
-  // =========================================
   // AWARDS
-  // =========================================
-
   async function loadAwards() {
     if (!db) {
       return emptyMessage(
@@ -341,7 +343,7 @@
           ].filter(Boolean).join(" · "))}</p>
           ${
             x.description
-              ? `<p class="award-description">${esc(x.description)}</p>`
+              ? `<p class="award-description">${formatDescription(x.description)}</p>`
               : ""
           }
         </div>
@@ -350,10 +352,7 @@
     `).join("");
   }
 
-  // =========================================
   // STORIES
-  // =========================================
-
   async function loadStories() {
     if (!db) return;
 
@@ -385,10 +384,7 @@
     `).join("");
   }
 
-  // =========================================
   // ARTWORK CATEGORY FILTERS
-  // =========================================
-
   document.querySelectorAll(".filter").forEach(b => {
     b.addEventListener("click", () => {
       document.querySelectorAll(".filter").forEach(x =>
@@ -400,28 +396,24 @@
     });
   });
 
-  // =========================================
-  // CONTACT FORM — FIXED
-  // =========================================
-
+  // CONTACT FORM
   const contactForm = $("#contactForm");
 
   if (contactForm) {
     contactForm.addEventListener("submit", async e => {
       e.preventDefault();
 
-      // Save the form reference BEFORE awaiting anything.
       const form = e.currentTarget;
       const status = $("#contactStatus");
       const submitButton = form.querySelector('button[type="submit"]');
 
-      status.textContent = "";
+      if (status) status.textContent = "";
 
       if (!db) {
-        status.textContent =
-          "The contact form is not connected yet. Please try again later.";
-
-        console.error("[MORS ART] Contact form has no Supabase client.");
+        if (status) {
+          status.textContent =
+            "The contact form is not connected yet. Please try again later.";
+        }
         return;
       }
 
@@ -447,24 +439,26 @@
         if (error) {
           console.error("CONTACT FORM ERROR:", error);
 
-          status.textContent =
-            "Sorry, your message could not be sent. Please try again later.";
-
+          if (status) {
+            status.textContent =
+              "Sorry, your message could not be sent. Please try again later.";
+          }
           return;
         }
 
-        // Reset the saved form reference, not e.currentTarget.
         form.reset();
 
-        status.textContent = "Thank you. Your message has been sent.";
-
-        console.log("[MORS ART] Contact message submitted successfully.");
+        if (status) {
+          status.textContent = "Thank you. Your message has been sent.";
+        }
 
       } catch (error) {
         console.error("CONTACT FORM UNEXPECTED ERROR:", error);
 
-        status.textContent =
-          "Sorry, your message could not be sent. Please try again later.";
+        if (status) {
+          status.textContent =
+            "Sorry, your message could not be sent. Please try again later.";
+        }
 
       } finally {
         if (submitButton) {
@@ -475,17 +469,18 @@
     });
   }
 
-  // =========================================
   // INITIAL PAGE LOAD
-  // =========================================
-
   if (!db) {
-    $("#artGrid").innerHTML = `
-      <div class="setup-note">
-        <strong>Website preview mode</strong><br>
-        Complete the Supabase setup and update config.js to activate live content, admin editing, and messages.
-      </div>
-    `;
+    const artGrid = $("#artGrid");
+
+    if (artGrid) {
+      artGrid.innerHTML = `
+        <div class="setup-note">
+          <strong>Website preview mode</strong><br>
+          Complete the Supabase setup and update config.js to activate live content, admin editing, and messages.
+        </div>
+      `;
+    }
   } else {
     loadProfile();
     loadArtworks();
