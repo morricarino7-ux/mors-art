@@ -416,3 +416,128 @@ button,input,textarea,select{font:inherit}
   outline-offset: -5px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.10) !important;
 }
+
+
+/* =========================================
+   MORS ART — JOURNEY EDITORIAL STORY LAYOUT
+========================================= */
+
+.story-grid {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0 !important;
+  margin-top: 50px !important;
+}
+
+.story-card {
+  display: grid !important;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: 35px;
+  padding: 42px 0;
+  border-bottom: 1px solid #d5d2ca;
+}
+
+.story-image-link {
+  display: block;
+  grid-column: 1;
+  grid-row: 1;
+  width: 100%;
+  aspect-ratio: 5 / 3;
+  overflow: hidden;
+  background: #e1dfd8;
+}
+
+.story-image-link img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  margin: 0;
+  transition: transform .6s;
+}
+
+.story-image-link:hover img {
+  transform: scale(1.035);
+}
+
+.story-content {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+}
+
+.story-content .eyebrow {
+  margin-bottom: 18px;
+}
+
+.story-card h3 {
+  font-family: "Playfair Display", serif;
+  font-size: clamp(25px, 3vw, 38px);
+  line-height: 1.15;
+  font-weight: 400;
+  margin: 0 0 18px;
+}
+
+.story-body {
+  font-size: 13px;
+  line-height: 1.9;
+  color: #6b6963;
+}
+
+.story-body p {
+  margin: 0 0 12px;
+}
+
+.story-card.no-image {
+  grid-template-columns: 1fr;
+}
+
+.story-card.no-image .story-content {
+  grid-column: 1;
+}
+
+/* MOBILE */
+@media (max-width: 800px) {
+  .story-card {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: 22px;
+    padding: 30px 0;
+  }
+
+  .story-card h3 {
+    font-size: 25px;
+  }
+
+  .story-body {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 520px) {
+  .story-card {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding: 28px 0;
+  }
+
+  .story-image-link {
+    grid-column: 1;
+    grid-row: auto;
+    aspect-ratio: 5 / 3;
+  }
+
+  .story-content {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .story-card h3 {
+    font-size: 27px;
+  }
+
+  .story-body {
+    font-size: 13px;
+  }
+}
+
