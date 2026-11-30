@@ -408,3 +408,11 @@ button,input,textarea,select{font:inherit}
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.10) !important;
   overflow: hidden !important;
 }
+
+/* WHITE FRAME WITH THIN BLACK ACCENT */
+.art-card .art-image {
+  border: 8px solid #ffffff !important;
+  outline: 1px solid #222222;
+  outline-offset: -5px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.10) !important;
+}
