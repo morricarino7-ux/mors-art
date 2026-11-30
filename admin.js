@@ -1,53 +1,550 @@
+
 (() => {
-  const cfg=window.MORS_CONFIG||{}, ready=cfg.SUPABASE_URL?.startsWith("https://")&&cfg.SUPABASE_ANON_KEY&&!cfg.SUPABASE_ANON_KEY.includes("YOUR_");
-  const db=ready?window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY):null;
-  const $=s=>document.querySelector(s), dialog=$("#editorDialog");
-  let kind="artworks", currentUser=null;
-  function esc(v=""){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-  function status(el,msg){$(el).textContent=msg;}
-  function setMode(k,item=null){
-    kind=k; $("#editorTitle").textContent=(item?"Edit ":"Add ")+(k==="artworks"?"artwork":k==="stories"?"story":"milestone");
-    $("#artworkFields").hidden=k!=="artworks";$("#storyFields").hidden=k!=="stories";$("#awardFields").hidden=k!=="awards";
-    const f=$("#editorForm"); f.reset(); f.elements.id.value=item?.id||""; f.elements.title.value=item?.title||"";
-    f.elements.published.checked=item?.published??true;
-    if(k==="artworks"){f.elements.category.value=item?.category||"Painting";f.elements.artwork_year.value=item?.year||"";f.elements.dimensions.value=item?.dimensions||"";f.elements.medium.value=item?.medium||"";f.elements.image_alt.value=item?.image_alt||"";f.elements.description.value=item?.description||"";}
-    if(k==="stories"){f.elements.date_label.value=item?.date_label||"";f.elements.body.value=item?.body||"";}
-    if(k==="awards"){f.elements.organization.value=item?.organization||"";f.elements.award_year.value=item?.year||"";f.elements.recognition.value=item?.recognition||"";f.elements.description.value=item?.description||"";}
-    status("#editorStatus","");dialog.showModal();
+  const cfg = window.MORS_CONFIG || {};
+  const ready =
+    cfg.SUPABASE_URL?.startsWith("https://") &&
+    cfg.SUPABASE_ANON_KEY &&
+    !cfg.SUPABASE_ANON_KEY.includes("YOUR_");
+
+  // Reuse one Supabase client instead of creating duplicates.
+  let db = null;
+
+  if (ready && window.supabase) {
+    if (!window.MORS_DB) {
+      window.MORS_DB = window.supabase.createClient(
+        cfg.SUPABASE_URL,
+        cfg.SUPABASE_ANON_KEY
+      );
+    }
+    db = window.MORS_DB;
   }
-  async function upload(file){if(!file)return null;if(file.size>8*1024*1024)throw new Error("Please choose an image smaller than 8 MB.");if(!file.type.startsWith("image/"))throw new Error("Please choose an image file.");const ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"");const path=`${currentUser.id}/${crypto.randomUUID()}.${ext}`;const {error}=await db.storage.from("portfolio-images").upload(path,file,{upsert:false,contentType:file.type});if(error)throw error;return path;}
-  async function list(table,target){
-    const {data,error}=await db.from(table).select("*").order("created_at",{ascending:false});
-    if(error){$(target).textContent="Unable to load items.";return;}
-    if(!data?.length){$(target).innerHTML='<p class="muted">Nothing here yet. Add your first item.</p>';return;}
-    $(target).innerHTML=data.map(x=>`<article class="admin-item"><div><strong>${esc(x.title||x.name||"Untitled")}</strong><p>${esc(table==="artworks"?[x.year,x.category,x.published?"Published":"Draft"].filter(Boolean).join(" · "):table==="stories"?(x.date_label||"Story"):[x.year,x.recognition].filter(Boolean).join(" · "))}</p></div><div class="admin-actions"><button data-edit="${esc(x.id)}">EDIT</button><button data-delete="${esc(x.id)}">DELETE</button></div></article>`).join("");
-    $(target).querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>setMode(table,data.find(x=>x.id===b.dataset.edit))));
-    $(target).querySelectorAll("[data-delete]").forEach(b=>b.addEventListener("click",async()=>{if(!confirm("Delete this item?"))return;const {error}=await db.from(table).delete().eq("id",b.dataset.delete);if(error)alert(error.message);else refresh();}));
+
+  const $ = s => document.querySelector(s);
+  const dialog = $("#editorDialog");
+
+  let kind = "artworks";
+  let currentUser = null;
+  let dashboardLoading = false;
+
+  function esc(v = "") {
+    return String(v).replace(/[&<>"']/g, c => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    }[c]));
   }
-  async function refresh(){await list("artworks","#artworkAdminList");await list("stories","#storyAdminList");await list("awards","#awardAdminList");await loadInquiries();}
-  async function loadInquiries(){const {data,error}=await db.from("inquiries").select("*").order("created_at",{ascending:false}).limit(100);if(error){$("#inquiryList").textContent="Unable to load messages.";return;}if(!data?.length){$("#inquiryList").innerHTML='<p class="muted">No messages yet.</p>';return;}$("#inquiryList").innerHTML=data.map(x=>`<article class="inquiry-item"><div class="inquiry-top"><strong>${esc(x.name)}</strong><a href="mailto:${encodeURIComponent(x.email)}">${esc(x.email)}</a><span>${esc(new Date(x.created_at).toLocaleString())}</span></div><h3>${esc(x.subject||"General inquiry")}</h3><p>${esc(x.message)}</p></article>`).join("");}
-  async function loadProfile(){const {data}=await db.from("site_profile").select("*").eq("id",1).maybeSingle();if(data){const f=$("#profileForm");f.elements.artist_name.value=data.artist_name||"";f.elements.hero_intro.value=data.hero_intro||"";f.elements.bio.value=data.bio||"";}}
-  async function checkSession(){if(!db){status("#loginStatus","First complete the Supabase setup in README.md and config.js.");$("#googleLogin").disabled=true;return;}const {data}=await db.auth.getSession();if(data.session)showDashboard(data.session.user);db.auth.onAuthStateChange((_event,session)=>{if(session)showDashboard(session.user);else showLogin();});}
-  function showLogin(){$("#loginPanel").hidden=false;$("#dashboard").hidden=true;}
-  async function showDashboard(user){currentUser=user;$("#loginPanel").hidden=true;$("#dashboard").hidden=false;$("#userEmail").textContent=user.email||"";await refresh();await loadProfile();}
-  $("#googleLogin").addEventListener("click",async()=>{if(!db)return;const redirect=location.href.split("?")[0].split("#")[0];const {error}=await db.auth.signInWithOAuth({provider:"google",options:{redirectTo:redirect,queryParams:{access_type:"offline",prompt:"select_account"}}});if(error)status("#loginStatus",error.message);});
-  $("#logoutBtn").addEventListener("click",async()=>{await db.auth.signOut();showLogin();});
-  document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));document.querySelectorAll(".tab-panel").forEach(x=>x.hidden=true);b.classList.add("active");$("#panel-"+b.dataset.tab).hidden=false;}));
-  $("#newArtwork").addEventListener("click",()=>setMode("artworks"));$("#newStory").addEventListener("click",()=>setMode("stories"));$("#newAward").addEventListener("click",()=>setMode("awards"));
-  $("#closeDialog").addEventListener("click",()=>dialog.close());
-  $("#saveItem").addEventListener("click",async()=>{
-    const f=$("#editorForm"), fd=new FormData(f), id=fd.get("id");const payload={title:fd.get("title").trim(),published:fd.get("published")==="on"};
-    try{
-      if(kind==="artworks"){Object.assign(payload,{category:fd.get("category"),year:fd.get("artwork_year"),dimensions:fd.get("dimensions"),medium:fd.get("medium"),image_alt:fd.get("image_alt"),description:fd.get("description")});const file=f.elements.artwork_image.files[0];if(file)payload.image_path=await upload(file);}
-      if(kind==="stories"){Object.assign(payload,{date_label:fd.get("date_label"),body:fd.get("body")});const file=f.elements.story_image.files[0];if(file)payload.image_path=await upload(file);}
-      if(kind==="awards")Object.assign(payload,{organization:fd.get("organization"),year:fd.get("award_year"),recognition:fd.get("recognition"),description:fd.get("description")});
-      const result=id?await db.from(kind).update(payload).eq("id",id):await db.from(kind).insert(payload);
-      if(result.error)throw result.error;dialog.close();await refresh();
-   }catch(e){
-  console.error("MORS ART SAVE ERROR:", e);
-  status("#editorStatus",e.message||"Unable to save. Check your setup.");
-}
+
+  function status(el, msg) {
+    const node = $(el);
+    if (node) node.textContent = msg;
+  }
+
+  function setMode(k, item = null) {
+    kind = k;
+
+    $("#editorTitle").textContent =
+      (item ? "Edit " : "Add ") +
+      (k === "artworks" ? "artwork" :
+       k === "stories" ? "story" : "milestone");
+
+    $("#artworkFields").hidden = k !== "artworks";
+    $("#storyFields").hidden = k !== "stories";
+    $("#awardFields").hidden = k !== "awards";
+
+    const f = $("#editorForm");
+    f.reset();
+
+    f.elements.id.value = item?.id || "";
+    f.elements.title.value = item?.title || "";
+    f.elements.published.checked = item?.published ?? true;
+
+    if (k === "artworks") {
+      f.elements.category.value = item?.category || "Painting";
+      f.elements.artwork_year.value = item?.year || "";
+      f.elements.dimensions.value = item?.dimensions || "";
+      f.elements.medium.value = item?.medium || "";
+      f.elements.image_alt.value = item?.image_alt || "";
+      f.elements.description.value = item?.description || "";
+    }
+
+    if (k === "stories") {
+      f.elements.date_label.value = item?.date_label || "";
+      f.elements.body.value = item?.body || "";
+    }
+
+    if (k === "awards") {
+      f.elements.organization.value = item?.organization || "";
+      f.elements.award_year.value = item?.year || "";
+      f.elements.recognition.value = item?.recognition || "";
+      f.elements.description.value = item?.description || "";
+    }
+
+    status("#editorStatus", "");
+    dialog.showModal();
+  }
+
+  // Always verify the actual logged-in user before database operations.
+  async function ensureAdminUser() {
+    if (!db) {
+      throw new Error("Supabase is not configured. Check config.js.");
+    }
+
+    const { data, error } = await db.auth.getUser();
+
+    if (error) throw error;
+
+    const user = data?.user;
+
+    if (!user) {
+      throw new Error("Your session has expired. Please log in again.");
+    }
+
+    if (
+      (user.email || "").toLowerCase() !==
+      "morricarino7@gmail.com"
+    ) {
+      throw new Error(
+        "Access denied. Please log in using the authorized admin Google account."
+      );
+    }
+
+    currentUser = user;
+    console.log("MORS ART AUTHENTICATED:", user.email);
+
+    return user;
+  }
+
+  // Upload image to Supabase Storage.
+  async function upload(file) {
+    if (!file) return null;
+
+    if (file.size > 8 * 1024 * 1024) {
+      throw new Error("Please choose an image smaller than 8 MB.");
+    }
+
+    if (!file.type.startsWith("image/")) {
+      throw new Error("Please choose an image file.");
+    }
+
+    const user = await ensureAdminUser();
+
+    const ext = (file.name.split(".").pop() || "jpg")
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, "");
+
+    const path =
+      `${user.id}/${crypto.randomUUID()}.${ext}`;
+
+    console.log("MORS ART: Uploading image to Storage...");
+
+    const { data, error } = await db.storage
+      .from("portfolio-images")
+      .upload(path, file, {
+        upsert: false,
+        contentType: file.type
+      });
+
+    if (error) {
+      console.error("STORAGE UPLOAD ERROR:", error);
+      throw new Error("Image upload failed: " + error.message);
+    }
+
+    console.log("MORS ART: Image uploaded:", data.path);
+
+    return data.path;
+  }
+
+  async function list(table, target) {
+    const { data, error } = await db
+      .from(table)
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      console.error("LOAD ERROR - " + table + ":", error);
+      $(target).textContent = "Unable to load items: " + error.message;
+      return;
+    }
+
+    if (!data?.length) {
+      $(target).innerHTML =
+        '<p class="muted">Nothing here yet. Add your first item.</p>';
+      return;
+    }
+
+    $(target).innerHTML = data.map(x => `
+      <article class="admin-item">
+        <div>
+          <strong>${esc(x.title || x.name || "Untitled")}</strong>
+          <p>${esc(
+            table === "artworks"
+              ? [x.year, x.category, x.published ? "Published" : "Draft"]
+                  .filter(Boolean).join(" · ")
+              : table === "stories"
+                ? (x.date_label || "Story")
+                : [x.year, x.recognition].filter(Boolean).join(" · ")
+          )}</p>
+        </div>
+        <div class="admin-actions">
+          <button data-edit="${esc(x.id)}">EDIT</button>
+          <button data-delete="${esc(x.id)}">DELETE</button>
+        </div>
+      </article>
+    `).join("");
+
+    $(target).querySelectorAll("[data-edit]").forEach(b => {
+      b.addEventListener("click", () => {
+        setMode(table, data.find(x => x.id === b.dataset.edit));
+      });
+    });
+
+    $(target).querySelectorAll("[data-delete]").forEach(b => {
+      b.addEventListener("click", async () => {
+        if (!confirm("Delete this item?")) return;
+
+        try {
+          await ensureAdminUser();
+
+          const { error } = await db
+            .from(table)
+            .delete()
+            .eq("id", b.dataset.delete);
+
+          if (error) throw error;
+
+          await refresh();
+        } catch (e) {
+          console.error("DELETE ERROR:", e);
+          alert(e.message);
+        }
+      });
+    });
+  }
+
+  async function refresh() {
+    await list("artworks", "#artworkAdminList");
+    await list("stories", "#storyAdminList");
+    await list("awards", "#awardAdminList");
+    await loadInquiries();
+  }
+
+  async function loadInquiries() {
+    const { data, error } = await db
+      .from("inquiries")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(100);
+
+    if (error) {
+      console.error("INQUIRIES ERROR:", error);
+      $("#inquiryList").textContent = "Unable to load messages.";
+      return;
+    }
+
+    if (!data?.length) {
+      $("#inquiryList").innerHTML =
+        '<p class="muted">No messages yet.</p>';
+      return;
+    }
+
+    $("#inquiryList").innerHTML = data.map(x => `
+      <article class="inquiry-item">
+        <div class="inquiry-top">
+          <strong>${esc(x.name)}</strong>
+          <a href="mailto:${encodeURIComponent(x.email)}">${esc(x.email)}</a>
+          <span>${esc(new Date(x.created_at).toLocaleString())}</span>
+        </div>
+        <h3>${esc(x.subject || "General inquiry")}</h3>
+        <p>${esc(x.message)}</p>
+      </article>
+    `).join("");
+  }
+
+  async function loadProfile() {
+    const { data, error } = await db
+      .from("site_profile")
+      .select("*")
+      .eq("id", 1)
+      .maybeSingle();
+
+    if (error) {
+      console.error("PROFILE LOAD ERROR:", error);
+      return;
+    }
+
+    if (data) {
+      const f = $("#profileForm");
+      f.elements.artist_name.value = data.artist_name || "";
+      f.elements.hero_intro.value = data.hero_intro || "";
+      f.elements.bio.value = data.bio || "";
+    }
+  }
+
+  function showLogin() {
+    currentUser = null;
+    $("#loginPanel").hidden = false;
+    $("#dashboard").hidden = true;
+  }
+
+  async function showDashboard(user) {
+    if (dashboardLoading) return;
+
+    dashboardLoading = true;
+
+    try {
+      currentUser = user;
+
+      $("#loginPanel").hidden = true;
+      $("#dashboard").hidden = false;
+      $("#userEmail").textContent = user.email || "";
+
+      await refresh();
+      await loadProfile();
+
+      console.log("MORS ART DASHBOARD READY:", user.email);
+    } catch (e) {
+      console.error("DASHBOARD ERROR:", e);
+    } finally {
+      dashboardLoading = false;
+    }
+  }
+
+  async function checkSession() {
+    if (!db) {
+      status(
+        "#loginStatus",
+        "First complete the Supabase setup in README.md and config.js."
+      );
+      $("#googleLogin").disabled = true;
+      return;
+    }
+
+    // Register listener before checking the current session.
+    db.auth.onAuthStateChange((_event, session) => {
+      // Do not run Supabase queries directly inside this callback.
+      setTimeout(() => {
+        if (session?.user) {
+          showDashboard(session.user);
+        } else {
+          showLogin();
+        }
+      }, 0);
+    });
+
+    const { data, error } = await db.auth.getSession();
+
+    if (error) {
+      console.error("SESSION ERROR:", error);
+      status("#loginStatus", error.message);
+      return;
+    }
+
+    if (data.session?.user) {
+      await showDashboard(data.session.user);
+    } else {
+      showLogin();
+    }
+  }
+
+  $("#googleLogin").addEventListener("click", async () => {
+    if (!db) return;
+
+    const redirect = location.href
+      .split("?")[0]
+      .split("#")[0];
+
+    const { error } = await db.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: redirect,
+        queryParams: {
+          access_type: "offline",
+          prompt: "select_account"
+        }
+      }
+    });
+
+    if (error) {
+      status("#loginStatus", error.message);
+    }
   });
-  $("#profileForm").addEventListener("submit",async e=>{e.preventDefault();const f=e.currentTarget;const payload={id:1,artist_name:f.elements.artist_name.value,hero_intro:f.elements.hero_intro.value,bio:f.elements.bio.value};const {error}=await db.from("site_profile").upsert(payload);status("#profileStatus",error?error.message:"Profile saved.");});
+
+  $("#logoutBtn").addEventListener("click", async () => {
+    if (!db) return;
+
+    const { error } = await db.auth.signOut();
+
+    if (error) {
+      alert(error.message);
+      return;
+    }
+
+    showLogin();
+  });
+
+  document.querySelectorAll(".tab").forEach(b => {
+    b.addEventListener("click", () => {
+      document.querySelectorAll(".tab").forEach(x =>
+        x.classList.remove("active")
+      );
+
+      document.querySelectorAll(".tab-panel").forEach(x =>
+        x.hidden = true
+      );
+
+      b.classList.add("active");
+      $("#panel-" + b.dataset.tab).hidden = false;
+    });
+  });
+
+  $("#newArtwork").addEventListener("click", () =>
+    setMode("artworks")
+  );
+
+  $("#newStory").addEventListener("click", () =>
+    setMode("stories")
+  );
+
+  $("#newAward").addEventListener("click", () =>
+    setMode("awards")
+  );
+
+  $("#closeDialog").addEventListener("click", () =>
+    dialog.close()
+  );
+
+  // Save artwork, story, or award.
+  $("#saveItem").addEventListener("click", async () => {
+    const f = $("#editorForm");
+    const fd = new FormData(f);
+    const id = fd.get("id");
+
+    const button = $("#saveItem");
+    const originalText = button.textContent;
+
+    const payload = {
+      title: (fd.get("title") || "").trim(),
+      published: fd.get("published") === "on"
+    };
+
+    button.disabled = true;
+    button.textContent = "SAVING...";
+    status("#editorStatus", "Checking login...");
+
+    let stage = "Authentication";
+
+    try {
+      await ensureAdminUser();
+
+      if (kind === "artworks") {
+        Object.assign(payload, {
+          category: fd.get("category"),
+          year: fd.get("artwork_year"),
+          dimensions: fd.get("dimensions"),
+          medium: fd.get("medium"),
+          image_alt: fd.get("image_alt"),
+          description: fd.get("description")
+        });
+
+        const file = f.elements.artwork_image.files[0];
+
+        if (file) {
+          stage = "Artwork image upload";
+          status("#editorStatus", "Uploading artwork image...");
+          payload.image_path = await upload(file);
+        }
+      }
+
+      if (kind === "stories") {
+        Object.assign(payload, {
+          date_label: fd.get("date_label"),
+          body: fd.get("body")
+        });
+
+        const file = f.elements.story_image.files[0];
+
+        if (file) {
+          stage = "Story image upload";
+          status("#editorStatus", "Uploading story image...");
+          payload.image_path = await upload(file);
+        }
+      }
+
+      if (kind === "awards") {
+        Object.assign(payload, {
+          organization: fd.get("organization"),
+          year: fd.get("award_year"),
+          recognition: fd.get("recognition"),
+          description: fd.get("description")
+        });
+      }
+
+      stage = "Saving to database";
+      status("#editorStatus", "Saving information to database...");
+
+      console.log("MORS ART SAVE:", {
+        table: kind,
+        operation: id ? "UPDATE" : "INSERT",
+        user: currentUser?.email,
+        hasImage: !!payload.image_path
+      });
+
+      const result = id
+        ? await db.from(kind).update(payload).eq("id", id)
+        : await db.from(kind).insert(payload);
+
+      if (result.error) throw result.error;
+
+      status("#editorStatus", "Saved successfully!");
+
+      dialog.close();
+      await refresh();
+
+    } catch (e) {
+      console.error("MORS ART ERROR AT:", stage);
+      console.error("MORS ART ERROR DETAILS:", e);
+
+      status(
+        "#editorStatus",
+        stage + " failed: " + (e.message || "Unknown error")
+      );
+
+    } finally {
+      button.disabled = false;
+      button.textContent = originalText;
+    }
+  });
+
+  $("#profileForm").addEventListener("submit", async e => {
+    e.preventDefault();
+
+    try {
+      await ensureAdminUser();
+
+      const f = e.currentTarget;
+
+      const payload = {
+        id: 1,
+        artist_name: f.elements.artist_name.value,
+        hero_intro: f.elements.hero_intro.value,
+        bio: f.elements.bio.value
+      };
+
+      const { error } = await db
+        .from("site_profile")
+        .upsert(payload);
+
+      if (error) throw error;
+
+      status("#profileStatus", "Profile saved.");
+
+    } catch (error) {
+      console.error("PROFILE SAVE ERROR:", error);
+      status("#profileStatus", error.message);
+    }
+  });
+
   checkSession();
 })();
