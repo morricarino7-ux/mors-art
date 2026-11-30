@@ -345,3 +345,40 @@ button,input,textarea,select{font:inherit}
   padding: 12px 15px;
   margin: 0;
 }
+
+
+/* =========================================
+   MORS ART — LUXURY GOLD ARTWORK FRAME
+========================================= */
+
+.art-card .art-image {
+  border: 9px solid transparent !important;
+
+  background:
+    linear-gradient(#e1dfd8, #e1dfd8) padding-box,
+    linear-gradient(
+      135deg,
+      #f9e7a0 0%,
+      #bd9135 20%,
+      #f5d879 40%,
+      #9b7025 65%,
+      #e9c66a 85%,
+      #a87925 100%
+    ) border-box !important;
+
+  box-shadow:
+    0 5px 10px rgba(0,0,0,.12),
+    0 15px 28px rgba(0,0,0,.10),
+    inset 0 0 0 1px #fff2b5 !important;
+
+  overflow: hidden;
+}
+
+.art-card .art-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border: 1px solid rgba(255,255,255,.7);
+}
+
