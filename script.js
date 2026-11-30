@@ -57,7 +57,8 @@
   }
 
   // =========================================
-  // MORS ART — HERO ARTWORK GLITCH FLASH
+  // MORS ART — AUTOMATIC HERO ARTWORK SLIDESHOW
+  // 2 seconds display + 0.4 seconds glitch
   // =========================================
 
   async function loadHeroFlash() {
@@ -68,50 +69,99 @@
       .select("image_path, title")
       .eq("published", true)
       .not("image_path", "is", null)
-      .order("created_at", { ascending: false })
-      .limit(1);
+      .order("created_at", { ascending: false });
 
     if (error) {
       console.error("HERO ARTWORK ERROR:", error);
       return;
     }
 
-    const artwork = data?.[0];
+    const artworks = (data || [])
+      .map(artwork => ({
+        url: imageUrl(artwork.image_path),
+        title: artwork.title || ""
+      }))
+      .filter(artwork => artwork.url);
 
-    if (!artwork?.image_path) return;
-
-    const url = imageUrl(artwork.image_path);
-
-    if (!url) return;
+    if (!artworks.length) return;
 
     const heroInner = document.querySelector(".hero-art-inner");
 
     if (!heroInner) return;
 
     // Prevent duplicate overlays.
-    if (heroInner.querySelector(".hero-art-glitch")) return;
+    const existing = heroInner.querySelector(".hero-art-glitch");
+    if (existing) existing.remove();
 
     const flash = document.createElement("div");
     flash.className = "hero-art-glitch";
     flash.setAttribute("aria-hidden", "true");
 
     const img = document.createElement("img");
-    img.src = url;
     img.alt = "";
     img.draggable = false;
 
     const scanlines = document.createElement("div");
     scanlines.className = "hero-art-glitch-scanlines";
 
-    flash.style.setProperty(
-      "--glitch-image",
-      `url("${url.replace(/["\\]/g, "")}")`
-    );
-
     flash.appendChild(img);
     flash.appendChild(scanlines);
-
     heroInner.appendChild(flash);
+
+    // Preload artwork images.
+    artworks.forEach(artwork => {
+      const preload = new Image();
+      preload.src = artwork.url;
+    });
+
+    let currentIndex = 0;
+
+    const DISPLAY_TIME = 2000;
+    const GLITCH_TIME = 400;
+
+    function showArtwork(index) {
+      const artwork = artworks[index];
+
+      img.src = artwork.url;
+
+      flash.style.setProperty(
+        "--glitch-image",
+        `url("${artwork.url.replace(/["\\]/g, "")}")`
+      );
+    }
+
+    function nextArtwork() {
+      const nextIndex = (currentIndex + 1) % artworks.length;
+      const next = artworks[nextIndex];
+
+      // Prepare the next artwork for the glitch transition.
+      flash.style.setProperty(
+        "--glitch-image",
+        `url("${next.url.replace(/["\\]/g, "")}")`
+      );
+
+      // Start glitch effect.
+      flash.classList.add("is-changing");
+
+      setTimeout(() => {
+        // Show the next artwork after the transition.
+        currentIndex = nextIndex;
+        showArtwork(currentIndex);
+
+        // End glitch effect.
+        flash.classList.remove("is-changing");
+
+        // Display artwork for 2 seconds before the next transition.
+        setTimeout(nextArtwork, DISPLAY_TIME);
+
+      }, GLITCH_TIME);
+    }
+
+    // Show the first artwork immediately.
+    showArtwork(currentIndex);
+
+    // Start slideshow after 2 seconds.
+    setTimeout(nextArtwork, DISPLAY_TIME);
   }
 
   function emptyMessage(el, msg) {
