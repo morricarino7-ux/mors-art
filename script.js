@@ -3,21 +3,42 @@
   const cfg = window.MORS_CONFIG || {};
 
   const ready =
-    cfg.SUPABASE_URL?.startsWith("https://") &&
-    cfg.SUPABASE_ANON_KEY &&
+    typeof cfg.SUPABASE_URL === "string" &&
+    cfg.SUPABASE_URL.startsWith("https://") &&
+    typeof cfg.SUPABASE_ANON_KEY === "string" &&
+    cfg.SUPABASE_ANON_KEY.length > 0 &&
     !cfg.SUPABASE_ANON_KEY.includes("YOUR_");
 
-  // Reuse the existing client if available.
+  // =========================================
+  // SUPABASE INITIALIZATION
+  // =========================================
+
   let db = null;
 
-  if (ready && window.supabase) {
-    if (!window.MORS_DB) {
+  if (ready && window.supabase?.createClient) {
+    try {
+      // Create a fresh client to avoid reusing an old client.
       window.MORS_DB = window.supabase.createClient(
         cfg.SUPABASE_URL,
-        cfg.SUPABASE_ANON_KEY
+        cfg.SUPABASE_ANON_KEY,
+        {
+          global: {
+            headers: {
+              apikey: cfg.SUPABASE_ANON_KEY
+            }
+          }
+        }
       );
+
+      db = window.MORS_DB;
+      console.log("[MORS ART] Supabase connected.");
+    } catch (error) {
+      console.error("[MORS ART] Supabase initialization error:", error);
     }
-    db = window.MORS_DB;
+  } else {
+    console.error("[MORS ART] Supabase configuration or library is missing.");
+    console.log("Config loaded:", !!window.MORS_CONFIG);
+    console.log("Supabase library:", typeof window.supabase);
   }
 
   const $ = s => document.querySelector(s);
@@ -89,7 +110,6 @@
 
     if (!heroInner) return;
 
-    // Prevent duplicate overlays.
     const existing = heroInner.querySelector(".hero-art-glitch");
     if (existing) existing.remove();
 
@@ -134,33 +154,24 @@
       const nextIndex = (currentIndex + 1) % artworks.length;
       const next = artworks[nextIndex];
 
-      // Prepare the next artwork for the glitch transition.
       flash.style.setProperty(
         "--glitch-image",
         `url("${next.url.replace(/["\\]/g, "")}")`
       );
 
-      // Start glitch effect.
       flash.classList.add("is-changing");
 
       setTimeout(() => {
-        // Show the next artwork after the transition.
         currentIndex = nextIndex;
         showArtwork(currentIndex);
 
-        // End glitch effect.
         flash.classList.remove("is-changing");
 
-        // Display artwork for 2 seconds before the next transition.
         setTimeout(nextArtwork, DISPLAY_TIME);
-
       }, GLITCH_TIME);
     }
 
-    // Show the first artwork immediately.
     showArtwork(currentIndex);
-
-    // Start slideshow after 2 seconds.
     setTimeout(nextArtwork, DISPLAY_TIME);
   }
 
@@ -368,44 +379,75 @@
     });
   });
 
-  // Contact form.
+  // =========================================
+  // CONTACT FORM
+  // =========================================
+
   $("#contactForm").addEventListener("submit", async e => {
     e.preventDefault();
 
     const status = $("#contactStatus");
+    const submitButton = e.currentTarget.querySelector(
+      'button[type="submit"]'
+    );
+
     status.textContent = "";
 
     if (!db) {
       status.textContent =
         "The contact form is not connected yet. Please try again later.";
+      console.error("[MORS ART] Contact form has no Supabase client.");
       return;
     }
 
     const f = new FormData(e.currentTarget);
 
     const payload = {
-      name: f.get("name").trim(),
-      email: f.get("email").trim(),
-      subject: f.get("subject").trim(),
-      message: f.get("message").trim()
+      name: String(f.get("name") || "").trim(),
+      email: String(f.get("email") || "").trim(),
+      subject: String(f.get("subject") || "").trim(),
+      message: String(f.get("message") || "").trim()
     };
 
-    const { error } = await db
-      .from("inquiries")
-      .insert(payload);
+    if (submitButton) {
+      submitButton.disabled = true;
+      submitButton.textContent = "SENDING...";
+    }
 
-    if (error) {
-      console.error("CONTACT FORM ERROR:", error);
+    try {
+      const { error } = await db
+        .from("inquiries")
+        .insert(payload);
+
+      if (error) {
+        console.error("CONTACT FORM ERROR:", error);
+
+        status.textContent =
+          "Sorry, your message could not be sent. Please try again later.";
+
+        return;
+      }
+
+      e.currentTarget.reset();
+      status.textContent = "Thank you. Your message has been sent.";
+
+    } catch (error) {
+      console.error("CONTACT FORM UNEXPECTED ERROR:", error);
 
       status.textContent =
         "Sorry, your message could not be sent. Please try again later.";
 
-      return;
+    } finally {
+      if (submitButton) {
+        submitButton.disabled = false;
+        submitButton.innerHTML = 'SEND MESSAGE <span>↗</span>';
+      }
     }
-
-    e.currentTarget.reset();
-    status.textContent = "Thank you. Your message has been sent.";
   });
+
+  // =========================================
+  // INITIAL PAGE LOAD
+  // =========================================
 
   if (!db) {
     $("#artGrid").innerHTML = `
