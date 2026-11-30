@@ -17,7 +17,6 @@
 
   if (ready && window.supabase?.createClient) {
     try {
-      // Create a fresh client to avoid reusing an old client.
       window.MORS_DB = window.supabase.createClient(
         cfg.SUPABASE_URL,
         cfg.SUPABASE_ANON_KEY,
@@ -32,9 +31,11 @@
 
       db = window.MORS_DB;
       console.log("[MORS ART] Supabase connected.");
+
     } catch (error) {
       console.error("[MORS ART] Supabase initialization error:", error);
     }
+
   } else {
     console.error("[MORS ART] Supabase configuration or library is missing.");
     console.log("Config loaded:", !!window.MORS_CONFIG);
@@ -176,6 +177,7 @@
   }
 
   function emptyMessage(el, msg) {
+    if (!el) return;
     el.innerHTML = `<p class="muted">${esc(msg)}</p>`;
   }
 
@@ -203,6 +205,10 @@
     `;
   }
 
+  // =========================================
+  // PROFILE
+  // =========================================
+
   async function loadProfile() {
     if (!db) return;
 
@@ -228,6 +234,10 @@
         data.artist_name || "MORS ART.";
     }
   }
+
+  // =========================================
+  // ARTWORK GALLERY
+  // =========================================
 
   async function loadArtworks(filter = "all") {
     if (!db) {
@@ -295,6 +305,10 @@
     `).join("");
   }
 
+  // =========================================
+  // AWARDS
+  // =========================================
+
   async function loadAwards() {
     if (!db) {
       return emptyMessage(
@@ -336,6 +350,10 @@
     `).join("");
   }
 
+  // =========================================
+  // STORIES
+  // =========================================
+
   async function loadStories() {
     if (!db) return;
 
@@ -367,7 +385,10 @@
     `).join("");
   }
 
-  // Artwork category filters.
+  // =========================================
+  // ARTWORK CATEGORY FILTERS
+  // =========================================
+
   document.querySelectorAll(".filter").forEach(b => {
     b.addEventListener("click", () => {
       document.querySelectorAll(".filter").forEach(x =>
@@ -380,70 +401,79 @@
   });
 
   // =========================================
-  // CONTACT FORM
+  // CONTACT FORM — FIXED
   // =========================================
 
-  $("#contactForm").addEventListener("submit", async e => {
-    e.preventDefault();
+  const contactForm = $("#contactForm");
 
-    const status = $("#contactStatus");
-    const submitButton = e.currentTarget.querySelector(
-      'button[type="submit"]'
-    );
+  if (contactForm) {
+    contactForm.addEventListener("submit", async e => {
+      e.preventDefault();
 
-    status.textContent = "";
+      // Save the form reference BEFORE awaiting anything.
+      const form = e.currentTarget;
+      const status = $("#contactStatus");
+      const submitButton = form.querySelector('button[type="submit"]');
 
-    if (!db) {
-      status.textContent =
-        "The contact form is not connected yet. Please try again later.";
-      console.error("[MORS ART] Contact form has no Supabase client.");
-      return;
-    }
+      status.textContent = "";
 
-    const f = new FormData(e.currentTarget);
+      if (!db) {
+        status.textContent =
+          "The contact form is not connected yet. Please try again later.";
 
-    const payload = {
-      name: String(f.get("name") || "").trim(),
-      email: String(f.get("email") || "").trim(),
-      subject: String(f.get("subject") || "").trim(),
-      message: String(f.get("message") || "").trim()
-    };
+        console.error("[MORS ART] Contact form has no Supabase client.");
+        return;
+      }
 
-    if (submitButton) {
-      submitButton.disabled = true;
-      submitButton.textContent = "SENDING...";
-    }
+      const f = new FormData(form);
 
-    try {
-      const { error } = await db
-        .from("inquiries")
-        .insert(payload);
+      const payload = {
+        name: String(f.get("name") || "").trim(),
+        email: String(f.get("email") || "").trim(),
+        subject: String(f.get("subject") || "").trim(),
+        message: String(f.get("message") || "").trim()
+      };
 
-      if (error) {
-        console.error("CONTACT FORM ERROR:", error);
+      if (submitButton) {
+        submitButton.disabled = true;
+        submitButton.textContent = "SENDING...";
+      }
+
+      try {
+        const { error } = await db
+          .from("inquiries")
+          .insert(payload);
+
+        if (error) {
+          console.error("CONTACT FORM ERROR:", error);
+
+          status.textContent =
+            "Sorry, your message could not be sent. Please try again later.";
+
+          return;
+        }
+
+        // Reset the saved form reference, not e.currentTarget.
+        form.reset();
+
+        status.textContent = "Thank you. Your message has been sent.";
+
+        console.log("[MORS ART] Contact message submitted successfully.");
+
+      } catch (error) {
+        console.error("CONTACT FORM UNEXPECTED ERROR:", error);
 
         status.textContent =
           "Sorry, your message could not be sent. Please try again later.";
 
-        return;
+      } finally {
+        if (submitButton) {
+          submitButton.disabled = false;
+          submitButton.innerHTML = 'SEND MESSAGE <span>↗</span>';
+        }
       }
-
-      e.currentTarget.reset();
-      status.textContent = "Thank you. Your message has been sent.";
-
-    } catch (error) {
-      console.error("CONTACT FORM UNEXPECTED ERROR:", error);
-
-      status.textContent =
-        "Sorry, your message could not be sent. Please try again later.";
-
-    } finally {
-      if (submitButton) {
-        submitButton.disabled = false;
-        submitButton.innerHTML = 'SEND MESSAGE <span>↗</span>';
-      }
-    }
-  });
+    });
+  }
 
   // =========================================
   // INITIAL PAGE LOAD
@@ -463,4 +493,5 @@
     loadStories();
     loadHeroFlash();
   }
+
 })();
