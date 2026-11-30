@@ -276,6 +276,7 @@
 
     artGrid.innerHTML = items.map(x => `
       <article class="art-card">
+
         <div class="art-image">
           ${
             x.image_path
@@ -283,6 +284,12 @@
               : `<div class="image-placeholder">M.</div>`
           }
         </div>
+
+        ${
+          x.image_alt?.trim()
+            ? `<div class="art-image-alt">${esc(x.image_alt)}</div>`
+            : ""
+        }
 
         <div class="art-meta">
           <div>
@@ -302,11 +309,6 @@
             : ""
         }
 
-        ${
-          x.image_alt?.trim()
-            ? `<p class="art-image-alt">${esc(x.image_alt)}</p>`
-            : ""
-        }
       </article>
     `).join("");
 
