@@ -56,6 +56,64 @@
     return data?.publicUrl || "";
   }
 
+  // =========================================
+  // MORS ART — HERO ARTWORK GLITCH FLASH
+  // =========================================
+
+  async function loadHeroFlash() {
+    if (!db) return;
+
+    const { data, error } = await db
+      .from("artworks")
+      .select("image_path, title")
+      .eq("published", true)
+      .not("image_path", "is", null)
+      .order("created_at", { ascending: false })
+      .limit(1);
+
+    if (error) {
+      console.error("HERO ARTWORK ERROR:", error);
+      return;
+    }
+
+    const artwork = data?.[0];
+
+    if (!artwork?.image_path) return;
+
+    const url = imageUrl(artwork.image_path);
+
+    if (!url) return;
+
+    const heroInner = document.querySelector(".hero-art-inner");
+
+    if (!heroInner) return;
+
+    // Prevent duplicate overlays.
+    if (heroInner.querySelector(".hero-art-glitch")) return;
+
+    const flash = document.createElement("div");
+    flash.className = "hero-art-glitch";
+    flash.setAttribute("aria-hidden", "true");
+
+    const img = document.createElement("img");
+    img.src = url;
+    img.alt = "";
+    img.draggable = false;
+
+    const scanlines = document.createElement("div");
+    scanlines.className = "hero-art-glitch-scanlines";
+
+    flash.style.setProperty(
+      "--glitch-image",
+      `url("${url.replace(/["\\]/g, "")}")`
+    );
+
+    flash.appendChild(img);
+    flash.appendChild(scanlines);
+
+    heroInner.appendChild(flash);
+  }
+
   function emptyMessage(el, msg) {
     el.innerHTML = `<p class="muted">${esc(msg)}</p>`;
   }
@@ -311,5 +369,6 @@
     loadArtworks();
     loadAwards();
     loadStories();
+    loadHeroFlash();
   }
 })();
