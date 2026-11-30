@@ -56,3 +56,22 @@
     0 0.5px #000,
     0 -0.5px #000;
 }
+
+/* MORS ART — VISIBLE GALLERY FRAME */
+
+.art-card .art-image {
+  padding: 14px !important;
+  background: #ffffff !important;
+  border: 2px solid #171717 !important;
+  box-shadow: 0 8px 20px rgba(0,0,0,.18) !important;
+  overflow: hidden !important;
+}
+
+.art-card .art-image img {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  border: 1px solid #aaa !important;
+  outline: none !important;
+}
