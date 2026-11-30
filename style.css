@@ -137,7 +137,7 @@ button,input,textarea,select{font:inherit}
   opacity:0;
   pointer-events:none;
   background:#111;
-  animation:mors-glitch-flash 8s infinite;
+  animation:mors-glitch-flash 12s infinite;
 }
 
 .hero-art-glitch img{
@@ -164,13 +164,13 @@ button,input,textarea,select{font:inherit}
 .hero-art-glitch::before{
   mix-blend-mode:screen;
   filter:brightness(1.2);
-  animation:mors-glitch-red 8s infinite;
+  animation:mors-glitch-red 12s infinite;
 }
 
 .hero-art-glitch::after{
   mix-blend-mode:screen;
   filter:hue-rotate(120deg) brightness(1.2);
-  animation:mors-glitch-blue 8s infinite;
+  animation:mors-glitch-blue 12s infinite;
 }
 
 .hero-art-glitch-scanlines{
@@ -185,7 +185,7 @@ button,input,textarea,select{font:inherit}
     #ffffff35 4px,
     transparent 5px
   );
-  animation:mors-scanlines 8s infinite;
+  animation:mors-scanlines 12s infinite;
   pointer-events:none;
 }
 
