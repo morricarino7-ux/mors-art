@@ -64,7 +64,6 @@
     }[c]));
   }
 
-  // Safely display descriptions with paragraphs and line breaks.
   function formatDescription(value = "") {
     return esc(value)
       .replace(/\r\n/g, "\n")
@@ -364,36 +363,80 @@
     `).join("");
   }
 
-  // STORIES
+  // STORIES — VERTICAL EDITORIAL LAYOUT
   async function loadStories() {
-    if (!db) return;
+    const storyGrid = $("#storyGrid");
+    if (!storyGrid) return;
+
+    if (!db) {
+      return emptyMessage(
+        storyGrid,
+        "Stories will appear here."
+      );
+    }
 
     const { data, error } = await db
       .from("stories")
       .select("*")
       .eq("published", true)
-      .order("created_at", { ascending: false })
-      .limit(3);
+      .order("created_at", { ascending: false });
 
     if (error) {
       console.error("PUBLIC STORIES LOAD ERROR:", error);
-      return;
+
+      return emptyMessage(
+        storyGrid,
+        "Unable to load stories. Please try again later."
+      );
     }
 
-    if (!data?.length) return;
+    if (!data?.length) {
+      return emptyMessage(
+        storyGrid,
+        "New stories will be added here soon."
+      );
+    }
 
-    $("#storyGrid").innerHTML = data.map(x => `
-      <article class="story-card">
-        ${
-          x.image_path
-            ? clickableImage(x.image_path, x.title, "story-image-link")
-            : ""
-        }
-        <p class="eyebrow">${esc(x.date_label || "FROM THE JOURNAL")}</p>
-        <h3>${esc(x.title)}</h3>
-        <p>${esc(x.body || "")}</p>
-      </article>
-    `).join("");
+    storyGrid.innerHTML = data.map(x => {
+      const hasImage = Boolean(x.image_path);
+
+      return `
+        <article class="story-card ${hasImage ? "has-image" : "no-image"}">
+
+          ${
+            hasImage
+              ? clickableImage(
+                  x.image_path,
+                  x.title,
+                  "story-image-link"
+                )
+              : ""
+          }
+
+          <div class="story-content">
+
+            <p class="eyebrow">
+              ${esc(x.date_label || "FROM THE JOURNAL")}
+            </p>
+
+            <h3>${esc(x.title || "")}</h3>
+
+            ${
+              x.body?.trim()
+                ? `<div class="story-body">${formatDescription(x.body)}</div>`
+                : ""
+            }
+
+          </div>
+
+        </article>
+      `;
+    }).join("");
+
+    console.log(
+      "[MORS ART] Loaded stories:",
+      data.length
+    );
   }
 
   // ARTWORK CATEGORY FILTERS
