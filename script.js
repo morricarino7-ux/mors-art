@@ -234,7 +234,8 @@
     }
   }
 
-  // ARTWORK GALLERY
+  
+  // ARTWORK GALLERY — EXPANDABLE DESCRIPTIONS
   async function loadArtworks(filter = "all") {
     if (!db) {
       return emptyMessage(
@@ -273,13 +274,16 @@
     const artGrid = $("#artGrid");
     if (!artGrid) return;
 
-    artGrid.innerHTML = items.map(x => `
+    artGrid.innerHTML = items.map((x, index) => `
       <article class="art-card">
 
         <div class="art-image">
           ${
             x.image_path
-              ? clickableImage(x.image_path, x.image_alt || x.title)
+              ? clickableImage(
+                  x.image_path,
+                  x.image_alt || x.title
+                )
               : `<div class="image-placeholder">M.</div>`
           }
         </div>
@@ -291,35 +295,77 @@
         }
 
         <div class="art-meta">
-          <div>
+
+          <div class="art-meta-content">
             <h3>${esc(x.title)}</h3>
+
             <p>${esc([
               x.medium,
               x.dimensions,
               x.year
             ].filter(Boolean).join(" · "))}</p>
           </div>
-          <span>↗</span>
+
+          <button
+            type="button"
+            class="art-toggle"
+            aria-expanded="false"
+            aria-controls="art-description-${index}"
+            aria-label="View artwork details: ${esc(x.title)}"
+          >
+            <span class="art-arrow">↗</span>
+          </button>
+
         </div>
 
-        ${
-          x.description?.trim()
-            ? `<div class="art-description"><p>${formatDescription(x.description)}</p></div>`
-            : ""
-        }
+        <div
+          class="art-description"
+          id="art-description-${index}"
+          hidden
+        >
+          ${
+            x.description?.trim()
+              ? `<p>${formatDescription(x.description)}</p>`
+              : `<p class="muted">No additional description available.</p>`
+          }
+        </div>
 
       </article>
     `).join("");
+
+    // INDIVIDUAL ARTWORK TOGGLES
+    artGrid.querySelectorAll(".art-toggle").forEach(button => {
+      button.addEventListener("click", () => {
+        const id = button.getAttribute("aria-controls");
+        const description = document.getElementById(id);
+
+        if (!description) return;
+
+        const isOpening = description.hidden;
+
+        description.hidden = !isOpening;
+
+        button.setAttribute(
+          "aria-expanded",
+          String(isOpening)
+        );
+
+        button.classList.toggle(
+          "is-open",
+          isOpening
+        );
+      });
+    });
 
     console.log(
       "[MORS ART] Loaded artworks:",
       items.length,
       "| Descriptions:",
-      items.filter(x => x.description?.trim()).length,
-      "| Image alt texts:",
-      items.filter(x => x.image_alt?.trim()).length
+      items.filter(x => x.description?.trim()).length
     );
   }
+
+ 
 
   // AWARDS — EXPANDABLE MILESTONE DETAILS
   async function loadAwards() {
