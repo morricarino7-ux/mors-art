@@ -1036,3 +1036,17 @@ section {
     gap: 20px;
   }
 }
+
+.site-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.site-logo-img {
+  display: block;
+  height: 34px;
+  width: auto;
+  max-width: 120px;
+  object-fit: contain;
+}
