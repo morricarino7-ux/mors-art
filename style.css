@@ -1144,3 +1144,10 @@ section {
   visibility: visible;
 }
 
+
+/* MORS ART — BRONZE SAGE HEADER LOGO */
+.site-logo-img {
+  filter: brightness(0) saturate(100%)
+    invert(52%) sepia(9%) saturate(650%)
+    hue-rotate(22deg) brightness(91%) contrast(86%);
+}
