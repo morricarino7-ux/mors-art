@@ -1,3 +1,4 @@
+
 (() => {
   "use strict";
 
@@ -65,6 +66,123 @@
   }
 
   // =========================================
+  // CATEGORY & DISPLAY STATUS
+  // =========================================
+
+  function normalizeCategory(value) {
+    const category = String(value || "Beyond Canvas")
+      .trim()
+      .toLowerCase()
+      .replace(/[\s-]+/g, "_");
+
+    if (category === "other") return "beyond_canvas";
+
+    return category;
+  }
+
+  function normalizeDisplayStatus(value) {
+    const status = String(value || "published")
+      .trim()
+      .toLowerCase()
+      .replace(/[\s-]+/g, "_");
+
+    const allowed = [
+      "published",
+      "upcoming_release",
+      "work_in_progress",
+      "study_of_artworks"
+    ];
+
+    return allowed.includes(status) ? status : "published";
+  }
+
+  function getDisplayStatusLabel(status) {
+    const labels = {
+      published: "",
+      upcoming_release: "COMING SOON",
+      work_in_progress: "WORK IN PROGRESS",
+      study_of_artworks: "STUDY OF ARTWORKS"
+    };
+
+    return labels[normalizeDisplayStatus(status)];
+  }
+
+  // =========================================
+  // DISPLAY STATUS STYLES
+  // Injected here so no separate CSS edit
+  // is required for these new features.
+  // =========================================
+
+  function installArtworkStatusStyles() {
+    if ($("#mors-art-status-styles")) return;
+
+    const style = document.createElement("style");
+    style.id = "mors-art-status-styles";
+
+    style.textContent = `
+      .art-image {
+        position: relative;
+        overflow: hidden;
+      }
+
+      .art-status-label {
+        position: absolute;
+        z-index: 5;
+        top: 18px;
+        left: 18px;
+        display: inline-block;
+        padding: 10px 15px;
+        background: #171717;
+        color: #fff;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 2px;
+        pointer-events: none;
+      }
+
+      .status-work_in_progress .art-status-label {
+        background: #a47d39;
+      }
+
+      .status-study_of_artworks .art-status-label {
+        background: #555;
+      }
+
+      .upcoming-image {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+      }
+
+      .upcoming-image img {
+        filter: blur(9px);
+        transform: scale(1.06);
+      }
+
+      #workFilters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      @media (max-width: 600px) {
+        #workFilters {
+          flex-wrap: nowrap;
+          overflow-x: auto;
+          padding-bottom: 12px;
+          scrollbar-width: thin;
+        }
+
+        #workFilters .filter {
+          flex: 0 0 auto;
+        }
+      }
+    `;
+
+    document.head.appendChild(style);
+  }
+
+  // =========================================
   // DYNAMIC ARTWORK FRAME PALETTE
   // =========================================
 
@@ -84,11 +202,15 @@
 
           const canvas = document.createElement("canvas");
           const ctx = canvas.getContext("2d");
+
           canvas.width = 32;
           canvas.height = 32;
 
           ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          const { data } = ctx.getImageData(0, 0, canvas.width, canvas.height);
+
+          const { data } = ctx.getImageData(
+            0, 0, canvas.width, canvas.height
+          );
 
           const buckets = new Map();
 
@@ -108,24 +230,33 @@
             buckets.set(key, (buckets.get(key) || 0) + 1);
           }
 
-          const sorted = [...buckets.entries()].sort((a, b) => b[1] - a[1]);
+          const sorted = [...buckets.entries()]
+            .sort((a, b) => b[1] - a[1]);
+
           const palette = [];
 
           const isDistinct = (rgbA, rgbB) => {
             const [r1, g1, b1] = rgbA.split(",").map(Number);
             const [r2, g2, b2] = rgbB.split(",").map(Number);
-            return Math.hypot(r1 - r2, g1 - g2, b1 - b2) > 45;
+
+            return Math.hypot(
+              r1 - r2,
+              g1 - g2,
+              b1 - b2
+            ) > 45;
           };
 
           for (const [rgb] of sorted) {
             if (palette.every((chosen) => isDistinct(chosen, rgb))) {
               palette.push(rgb);
             }
+
             if (palette.length === 4) break;
           }
 
           if (palette.length > 0) {
             const fallback = palette[palette.length - 1];
+
             const c1 = palette[0] || fallback;
             const c2 = palette[1] || c1;
             const c3 = palette[2] || c2;
@@ -137,7 +268,7 @@
             frameBox.style.setProperty("--c4", c4);
           }
         } catch (_err) {
-          // Mananatili ang default --c1..--c4 kung naka-block ang cross-origin pixel access
+          // Keep default frame colors if canvas access is blocked.
         }
       };
 
@@ -233,7 +364,6 @@
     if (!layer || !heroGlitchImage) return;
 
     heroGlitchImage.src = url;
-
     layer.style.setProperty("--glitch-image", `url("${url}")`);
 
     hero.setAttribute(
@@ -288,7 +418,7 @@
 
     const { data, error } = await db
       .from("artworks")
-      .select("id,title,image_path")
+      .select("id,title,image_path,display_status")
       .eq("published", true)
       .not("image_path", "is", null)
       .order("created_at", { ascending: false });
@@ -298,9 +428,12 @@
       return;
     }
 
-    heroArtworkList = (data || []).filter(
-      (artwork) => artwork.image_path
-    );
+    heroArtworkList = (data || []).filter((artwork) => {
+      return (
+        artwork.image_path &&
+        normalizeDisplayStatus(artwork.display_status) === "published"
+      );
+    });
 
     startHeroSlideshow();
   }
@@ -337,6 +470,7 @@
       if (!artworkPhotos[photo.artwork_id]) {
         artworkPhotos[photo.artwork_id] = [];
       }
+
       artworkPhotos[photo.artwork_id].push(photo);
     });
   }
@@ -374,7 +508,10 @@
                 >
                   <img
                     src="${esc(url)}"
-                    alt="${esc(photo.image_alt || artwork.title + " detail " + (index + 1))}"
+                    alt="${esc(
+                      photo.image_alt ||
+                      artwork.title + " detail " + (index + 1)
+                    )}"
                     loading="lazy"
                   >
                   <span>VIEW CLOSE-UP ↗</span>
@@ -493,21 +630,44 @@
   function renderArtwork(artwork) {
     const url = imageUrl(artwork.image_path);
 
+    const category = normalizeCategory(artwork.category);
+    const displayStatus = normalizeDisplayStatus(artwork.display_status);
+    const statusLabel = getDisplayStatusLabel(displayStatus);
+
     const image = url ? `
       <div class="art-image">
-        <a
-          href="${esc(url)}"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="View ${esc(artwork.title)} full image"
-        >
-          <img
-            src="${esc(url)}"
-            alt="${esc(artwork.image_alt || artwork.title)}"
-            crossorigin="anonymous"
-            loading="lazy"
+
+        ${displayStatus === "upcoming_release" ? `
+          <div class="upcoming-image">
+            <img
+              src="${esc(url)}"
+              alt="${esc(artwork.image_alt || artwork.title)}"
+              crossorigin="anonymous"
+              loading="lazy"
+            >
+          </div>
+        ` : `
+          <a
+            href="${esc(url)}"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="View ${esc(artwork.title)} full image"
           >
-        </a>
+            <img
+              src="${esc(url)}"
+              alt="${esc(artwork.image_alt || artwork.title)}"
+              crossorigin="anonymous"
+              loading="lazy"
+            >
+          </a>
+        `}
+
+        ${statusLabel ? `
+          <span class="art-status-label">
+            ${esc(statusLabel)}
+          </span>
+        ` : ""}
+
       </div>
     ` : "";
 
@@ -535,12 +695,16 @@
       description || information || photos || social || inquiry;
 
     return `
-      <article class="art-card" data-category="${esc(
-        (artwork.category || "other").toLowerCase()
-      )}">
+      <article
+        class="art-card status-${esc(displayStatus)}"
+        data-category="${esc(category)}"
+        data-display-status="${esc(displayStatus)}"
+      >
+
         ${image}
 
         <div class="art-card-content">
+
           ${caption}
 
           <div class="art-card-heading">
@@ -570,6 +734,7 @@
               ${inquiry}
             </div>
           ` : ""}
+
         </div>
       </article>
     `;
@@ -593,32 +758,69 @@
 
     if (error) {
       console.error("Artwork loading error:", error.message);
+
       grid.innerHTML =
         '<p class="muted">Unable to load the artwork collection. Please try again later.</p>';
+
       return;
     }
 
     allArtworks = data || [];
+
     await loadAdditionalArtworkPhotos(allArtworks);
+
     renderArtworkGrid(filter);
   }
+
+  // =========================================
+  // RENDER ARTWORK GRID
+  // =========================================
 
   function renderArtworkGrid(filter = "all") {
     const grid = $("#artGrid");
     if (!grid) return;
 
+    const categoryFilters = [
+      "painting",
+      "mixed_media",
+      "sculpture",
+      "digital_arts",
+      "beyond_canvas"
+    ];
+
+    const statusFilters = [
+      "upcoming_release",
+      "work_in_progress",
+      "study_of_artworks"
+    ];
+
     const filtered = allArtworks.filter((artwork) => {
-      if (filter === "all") return true;
-      return (artwork.category || "other").toLowerCase() === filter;
+      const category = normalizeCategory(artwork.category);
+      const status = normalizeDisplayStatus(artwork.display_status);
+
+      if (filter === "all") {
+        return status === "published";
+      }
+
+      if (categoryFilters.includes(filter)) {
+        return status === "published" && category === filter;
+      }
+
+      if (statusFilters.includes(filter)) {
+        return status === filter;
+      }
+
+      return false;
     });
 
     if (!filtered.length) {
       grid.innerHTML =
-        '<p class="muted">No artworks found in this category.</p>';
+        '<p class="muted">No artworks found in this collection yet.</p>';
       return;
     }
 
     grid.innerHTML = filtered.map(renderArtwork).join("");
+
     applyPicturePaletteToFrames(grid);
   }
 
@@ -626,17 +828,44 @@
   // ARTWORK FILTERS
   // =========================================
 
-  document.querySelectorAll("#workFilters [data-filter]").forEach((button) => {
-    button.addEventListener("click", () => {
+  const workFilters = $("#workFilters");
+
+  const artworkFilters = [
+    { label: "ALL WORKS", value: "all" },
+    { label: "PAINTING", value: "painting" },
+    { label: "MIXED MEDIA", value: "mixed_media" },
+    { label: "SCULPTURE", value: "sculpture" },
+    { label: "DIGITAL ARTS", value: "digital_arts" },
+    { label: "BEYOND CANVAS", value: "beyond_canvas" },
+    { label: "UPCOMING RELEASE", value: "upcoming_release" },
+    { label: "WORK IN PROGRESS", value: "work_in_progress" },
+    { label: "STUDY OF ARTWORKS", value: "study_of_artworks" }
+  ];
+
+  if (workFilters) {
+    workFilters.innerHTML = artworkFilters.map((filter) => `
+      <button
+        type="button"
+        class="filter ${filter.value === "all" ? "active" : ""}"
+        data-filter="${filter.value}"
+      >
+        ${filter.label}
+      </button>
+    `).join("");
+
+    workFilters.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-filter]");
+      if (!button || !workFilters.contains(button)) return;
+
       const filter = button.dataset.filter;
 
-      document.querySelectorAll("#workFilters [data-filter]").forEach((item) => {
+      workFilters.querySelectorAll("[data-filter]").forEach((item) => {
         item.classList.toggle("active", item === button);
       });
 
       renderArtworkGrid(filter);
     });
-  });
+  }
 
   // =========================================
   // ARTWORK DETAILS EXPANSION
@@ -736,8 +965,10 @@
 
     if (error) {
       console.error("Awards loading error:", error.message);
+
       container.innerHTML =
         '<p class="muted">Unable to load milestones.</p>';
+
       return;
     }
 
@@ -819,8 +1050,10 @@
 
     if (error) {
       console.error("Stories loading error:", error.message);
+
       container.innerHTML =
         '<p class="muted">Unable to load artist stories.</p>';
+
       return;
     }
 
@@ -969,14 +1202,18 @@
   // =========================================
 
   async function initializeWebsite() {
+    installArtworkStatusStyles();
+
     if (!db) {
       console.error("MORS ART: Supabase is not configured.");
 
       const grid = $("#artGrid");
+
       if (grid) {
         grid.innerHTML =
           '<p class="muted">Artwork collection is temporarily unavailable.</p>';
       }
+
       return;
     }
 
