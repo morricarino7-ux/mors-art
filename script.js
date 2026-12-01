@@ -321,11 +321,15 @@
     );
   }
 
-  // AWARDS
+  // AWARDS — EXPANDABLE MILESTONE DETAILS
   async function loadAwards() {
+    const awardList = $("#awardList");
+
+    if (!awardList) return;
+
     if (!db) {
       return emptyMessage(
-        $("#awardList"),
+        awardList,
         "Awards and exhibitions will appear here."
       );
     }
@@ -336,33 +340,91 @@
       .eq("published", true)
       .order("year", { ascending: false });
 
-    if (error || !data?.length) {
+    if (error) {
+      console.error("[MORS ART] AWARDS LOAD ERROR:", error);
+
       return emptyMessage(
-        $("#awardList"),
+        awardList,
+        "Unable to load awards. Please try again later."
+      );
+    }
+
+    if (!data?.length) {
+      return emptyMessage(
+        awardList,
         "Awards and exhibitions will appear here."
       );
     }
 
-    $("#awardList").innerHTML = data.map(x => `
-      <article class="award-row">
-        <span class="award-year">${esc(x.year || "")}</span>
-        <div>
-          <h3>${esc(x.title)}</h3>
-          <p>${esc([
-            x.organization,
-            x.recognition
-          ].filter(Boolean).join(" · "))}</p>
-          ${
-            x.description
-              ? `<p class="award-description">${formatDescription(x.description)}</p>`
-              : ""
-          }
-        </div>
-        <span>↗</span>
-      </article>
-    `).join("");
-  }
+    awardList.innerHTML = data.map((x, index) => {
+      const details = [
+        x.organization
+          ? `<p class="award-organization">${esc(x.organization)}</p>`
+          : "",
 
+        x.recognition
+          ? `<p class="award-recognition">${esc(x.recognition)}</p>`
+          : "",
+
+        x.description?.trim()
+          ? `<div class="award-description">${formatDescription(x.description)}</div>`
+          : ""
+      ].filter(Boolean).join("");
+
+      return `
+        <article class="award-row">
+
+          <span class="award-year">
+            ${esc(x.year || "")}
+          </span>
+
+          <div class="award-main">
+
+            <h3>${esc(x.title || "")}</h3>
+
+            <div class="award-details" id="award-details-${index}" hidden>
+              ${details || '<p class="muted">No additional details available.</p>'}
+            </div>
+
+          </div>
+
+          <button
+            type="button"
+            class="award-toggle"
+            aria-expanded="false"
+            aria-controls="award-details-${index}"
+            aria-label="View details for ${esc(x.title || "milestone")}"
+          >
+            <span class="award-arrow">↗</span>
+          </button>
+
+        </article>
+      `;
+    }).join("");
+
+    // INDIVIDUAL MILESTONE TOGGLE
+    awardList.querySelectorAll(".award-toggle").forEach(button => {
+      button.addEventListener("click", () => {
+        const detailsId = button.getAttribute("aria-controls");
+        const details = document.getElementById(detailsId);
+
+        if (!details) return;
+
+        const isOpening = details.hidden;
+
+        details.hidden = !isOpening;
+        button.setAttribute("aria-expanded", String(isOpening));
+
+        button.classList.toggle("is-open", isOpening);
+      });
+    });
+
+    console.log(
+      "[MORS ART] Loaded milestones:",
+      data.length
+    );
+  }
+  
   // STORIES — VERTICAL EDITORIAL LAYOUT
   async function loadStories() {
     const storyGrid = $("#storyGrid");
