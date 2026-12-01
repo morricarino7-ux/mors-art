@@ -1050,3 +1050,97 @@ section {
   max-width: 120px;
   object-fit: contain;
 }
+
+
+/* MORS ART - FLOATING STATUS LOGO */
+
+.art-image {
+  position: relative;
+}
+
+.artwork-status-marker {
+  position: absolute;
+  right: 12px;
+  bottom: 16px;
+  z-index: 10;
+
+  width: 30px;
+  height: 30px;
+  padding: 7px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.88);
+  cursor: pointer;
+}
+
+.artwork-status-logo {
+  display: block;
+  width: 100%;
+  height: 100%;
+
+  background-color: #514941;
+
+  -webkit-mask-image: url("https://dkzfznznpmcgtqcglgni.supabase.co/storage/v1/object/public/portfolio-images/06a9c57e-c355-458b-a15b-ec9629ea1e18/branding/output-onlinepngtools%20(1).png");
+  mask-image: url("https://dkzfznznpmcgtqcglgni.supabase.co/storage/v1/object/public/portfolio-images/06a9c57e-c355-458b-a15b-ec9629ea1e18/branding/output-onlinepngtools%20(1).png");
+
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+
+  -webkit-mask-position: center;
+  mask-position: center;
+
+  -webkit-mask-size: contain;
+  mask-size: contain;
+}
+
+.artwork-status-marker.status-available .artwork-status-logo {
+  background-color: #27834c;
+}
+
+.artwork-status-marker.status-sold .artwork-status-logo {
+  background-color: #bd3838;
+}
+
+.artwork-status-marker.status-collection .artwork-status-logo {
+  background-color: #c99b32;
+}
+
+.artwork-status-marker.status-on-loan .artwork-status-logo {
+  background-color: #397da9;
+}
+
+.artwork-status-marker.status-default .artwork-status-logo {
+  background-color: #514941;
+}
+
+.artwork-status-tooltip {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 9px);
+
+  padding: 7px 10px;
+  background: #171717;
+  color: #fff;
+
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  white-space: nowrap;
+
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s ease;
+}
+
+.artwork-status-marker:hover .artwork-status-tooltip,
+.artwork-status-marker:focus-visible .artwork-status-tooltip,
+.artwork-status-marker:active .artwork-status-tooltip {
+  opacity: 1;
+  visibility: visible;
+}
+
