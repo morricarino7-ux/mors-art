@@ -916,3 +916,28 @@ button,input,textarea,select{font:inherit}
     max-height: 360px;
   }
 }
+
+.artwork-gallery-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 1px 6px;
+  background: transparent;
+  border: 3px solid rgb(209 168 70 / 55%);
+  color: inherit;
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: lowercase;
+  cursor: pointer;
+  transition: background .25s ease, border-color .25s ease;
+}
+
+.artwork-gallery-toggle:hover,
+.artwork-gallery-toggle.active {
+  background: rgba(201, 163, 74, 0.12);
+  border-color: #ffb300;
+}
+
+.artwork-gallery-panel {
+  margin-top: 7px;
+}
