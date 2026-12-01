@@ -640,3 +640,80 @@ button,input,textarea,select{font:inherit}
     padding: 14px;
   }
 }
+
+
+/* =========================================
+   MORS ART — EXPANDABLE ARTWORK DETAILS
+========================================= */
+
+.art-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.art-meta-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.art-toggle {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #c9b77d;
+  border-radius: 50%;
+  background: transparent;
+  color: #9b7934;
+  cursor: pointer;
+  transition: background .3s, color .3s;
+}
+
+.art-toggle:hover {
+  background: #b99a54;
+  color: #fff;
+}
+
+.art-arrow {
+  display: inline-block;
+  font-size: 17px;
+  transition: transform .3s ease;
+}
+
+.art-toggle.is-open .art-arrow {
+  transform: rotate(90deg);
+}
+
+.art-description[hidden] {
+  display: none !important;
+}
+
+.art-card .art-description {
+  margin-top: 16px;
+  padding: 16px 18px;
+  border-left: 2px solid #b99a54;
+  background: rgba(185, 154, 84, .07);
+  animation: artReveal .3s ease;
+}
+
+.art-card .art-description p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.9;
+  color: #6b6963;
+}
+
+@keyframes artReveal {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
