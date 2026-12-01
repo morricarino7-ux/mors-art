@@ -28,6 +28,7 @@
 
   <main class="admin-wrap">
 
+    <!-- LOGIN -->
     <section class="login-panel" id="loginPanel">
       <p class="eyebrow">PRIVATE AREA</p>
       <h1>Welcome <em>back.</em></h1>
@@ -38,6 +39,7 @@
       <p class="form-status" id="loginStatus"></p>
     </section>
 
+    <!-- DASHBOARD -->
     <section id="dashboard" hidden>
 
       <div class="dashboard-top">
@@ -59,6 +61,7 @@
 
       <div class="admin-content">
 
+        <!-- ARTWORKS -->
         <section class="tab-panel" id="panel-artworks">
           <div class="panel-heading">
             <h2>Artwork collection</h2>
@@ -67,6 +70,7 @@
           <div id="artworkAdminList" class="admin-list"></div>
         </section>
 
+        <!-- STORIES -->
         <section class="tab-panel" id="panel-stories" hidden>
           <div class="panel-heading">
             <h2>Artist stories</h2>
@@ -75,6 +79,7 @@
           <div id="storyAdminList" class="admin-list"></div>
         </section>
 
+        <!-- AWARDS -->
         <section class="tab-panel" id="panel-awards" hidden>
           <div class="panel-heading">
             <h2>Awards & exhibitions</h2>
@@ -83,6 +88,7 @@
           <div id="awardAdminList" class="admin-list"></div>
         </section>
 
+        <!-- PROFILE -->
         <section class="tab-panel" id="panel-profile" hidden>
           <h2>Artist profile</h2>
 
@@ -107,6 +113,7 @@
           </form>
         </section>
 
+        <!-- INQUIRIES -->
         <section class="tab-panel" id="panel-inquiries" hidden>
           <h2>Messages from visitors</h2>
           <div id="inquiryList" class="admin-list"></div>
@@ -116,6 +123,7 @@
     </section>
   </main>
 
+  <!-- EDITOR DIALOG -->
   <dialog id="editorDialog" class="editor-dialog">
     <form id="editorForm" method="dialog">
 
@@ -166,7 +174,7 @@
         </label>
 
         <label>
-          Image description
+          Main image description
           <input name="image_alt" maxlength="200">
         </label>
 
@@ -175,6 +183,7 @@
           <textarea name="artwork_description" rows="5" maxlength="4000"></textarea>
         </label>
 
+        <!-- ARTWORK INFORMATION -->
         <div class="editor-subsection">
           <h3>Artwork information</h3>
 
@@ -185,32 +194,46 @@
 
           <label>
             Current holder / collector
-            <input name="collector" maxlength="180" placeholder="e.g. Private Collection">
+            <input name="current_holder" maxlength="180" placeholder="e.g. Private Collection">
           </label>
 
           <label>
-            Availability
-            <select name="availability">
-              <option>Available</option>
-              <option>Sold</option>
-              <option>On Loan</option>
-              <option>In Collection</option>
+            Artwork status
+            <select name="artwork_status">
+              <option value="">Select status</option>
+              <option value="Available">Available</option>
+              <option value="Sold">Sold</option>
+              <option value="On Loan">On Loan</option>
+              <option value="In Collection">In Collection</option>
             </select>
           </label>
         </div>
 
+        <!-- ADDITIONAL PHOTOS -->
         <div class="editor-subsection">
           <h3>Additional artwork photos</h3>
-          <p class="muted">Upload close-ups, details, back view, installation photos, and other views.</p>
+          <p class="muted">
+            Upload close-ups, details, back views, installation photos,
+            and other views of this artwork.
+          </p>
 
           <label>
             Select multiple photos
-            <input type="file" name="additional_images" accept="image/*" multiple>
+            <input
+              type="file"
+              name="additional_images"
+              accept="image/*"
+              multiple
+            >
           </label>
 
-          <div id="existingArtworkImages" class="existing-artwork-images"></div>
+          <div
+            id="existingArtworkImages"
+            class="existing-artwork-images"
+          ></div>
         </div>
 
+        <!-- SOCIAL LINKS -->
         <div class="editor-subsection">
           <h3>External links</h3>
 
@@ -230,30 +253,34 @@
           </label>
         </div>
 
+        <!-- VISIBILITY SETTINGS -->
         <div class="editor-subsection">
-          <div class="panel-heading">
-            <h3>Public visibility settings</h3>
-          </div>
+          <h3>Public visibility settings</h3>
+          <p class="muted">
+            Choose which information visitors can see on your website.
+            You can control each item independently.
+          </p>
 
           <div class="visibility-controls">
+
             <label class="check-label">
               <input type="checkbox" name="show_price">
               Show price publicly
             </label>
 
             <label class="check-label">
-              <input type="checkbox" name="show_collector">
+              <input type="checkbox" name="show_current_holder">
               Show collector / current holder
             </label>
 
             <label class="check-label">
-              <input type="checkbox" name="show_additional_images" checked>
-              Show additional photos
+              <input type="checkbox" name="show_status">
+              Show artwork status
             </label>
 
             <label class="check-label">
-              <input type="checkbox" name="show_social_links" checked>
-              Show social media links
+              <input type="checkbox" name="show_gallery" checked>
+              Show additional photos
             </label>
 
             <label class="check-label">
@@ -262,16 +289,41 @@
             </label>
 
             <label class="check-label">
+              <input type="checkbox" name="show_youtube" checked>
+              Show YouTube link
+            </label>
+
+            <label class="check-label">
+              <input type="checkbox" name="show_facebook" checked>
+              Show Facebook link
+            </label>
+
+            <label class="check-label">
+              <input type="checkbox" name="show_instagram" checked>
+              Show Instagram link
+            </label>
+
+            <label class="check-label">
               <input type="checkbox" name="show_inquiry" checked>
               Show inquiry button
             </label>
+
           </div>
 
           <div class="visibility-actions">
-            <button type="button" class="button button-outline" id="showAllArtworkSettings">
+            <button
+              type="button"
+              class="button button-outline"
+              id="showAllArtworkSettings"
+            >
               SHOW ALL
             </button>
-            <button type="button" class="button button-outline" id="hideAllArtworkSettings">
+
+            <button
+              type="button"
+              class="button button-outline"
+              id="hideAllArtworkSettings"
+            >
               HIDE ALL
             </button>
           </div>
@@ -299,7 +351,7 @@
 
       </div>
 
-      <!-- MILESTONE FIELDS -->
+      <!-- AWARD FIELDS -->
       <div id="awardFields" hidden>
 
         <label>
@@ -326,6 +378,7 @@
 
       </div>
 
+      <!-- PUBLISHING -->
       <label class="check-label">
         <input type="checkbox" name="published" checked>
         Publish on website
