@@ -1,21 +1,29 @@
 
 (() => {
   const cfg = window.MORS_CONFIG || {};
+
   const ready =
-    cfg.SUPABASE_URL?.startsWith("https://") &&
-    cfg.SUPABASE_ANON_KEY &&
+    typeof cfg.SUPABASE_URL === "string" &&
+    cfg.SUPABASE_URL.startsWith("https://") &&
+    typeof cfg.SUPABASE_ANON_KEY === "string" &&
+    cfg.SUPABASE_ANON_KEY.length > 0 &&
     !cfg.SUPABASE_ANON_KEY.includes("YOUR_");
 
   let db = null;
 
-  if (ready && window.supabase) {
-    if (!window.MORS_DB) {
-      window.MORS_DB = window.supabase.createClient(
-        cfg.SUPABASE_URL,
-        cfg.SUPABASE_ANON_KEY
-      );
+  if (ready && window.supabase?.createClient) {
+    try {
+      if (!window.MORS_DB) {
+        window.MORS_DB = window.supabase.createClient(
+          cfg.SUPABASE_URL,
+          cfg.SUPABASE_ANON_KEY
+        );
+      }
+
+      db = window.MORS_DB;
+    } catch (error) {
+      console.error("SUPABASE INITIALIZATION ERROR:", error);
     }
-    db = window.MORS_DB;
   }
 
   const $ = s => document.querySelector(s);
@@ -51,13 +59,17 @@
     return data?.publicUrl || "";
   }
 
+  // EDITOR MODE
   function setMode(k, item = null) {
     kind = k;
 
     $("#editorTitle").textContent =
       (item ? "Edit " : "Add ") +
-      (k === "artworks" ? "artwork" :
-       k === "stories" ? "story" : "milestone");
+      (k === "artworks"
+        ? "artwork"
+        : k === "stories"
+          ? "story"
+          : "milestone");
 
     $("#artworkFields").hidden = k !== "artworks";
     $("#storyFields").hidden = k !== "stories";
@@ -66,47 +78,75 @@
     const f = $("#editorForm");
     f.reset();
 
-    f.elements.id.value = item?.id || "";
-    f.elements.title.value = item?.title || "";
-    f.elements.published.checked = item?.published ?? true;
+    f.elements.namedItem("id").value = item?.id || "";
+    f.elements.namedItem("title").value = item?.title || "";
+    f.elements.namedItem("published").checked =
+      item?.published ?? true;
 
     if (k === "artworks") {
-      f.elements.category.value = item?.category || "Painting";
-      f.elements.artwork_year.value = item?.year || "";
-      f.elements.dimensions.value = item?.dimensions || "";
-      f.elements.medium.value = item?.medium || "";
-      f.elements.image_alt.value = item?.image_alt || "";
-      f.elements.description.value = item?.description || "";
+      f.elements.namedItem("category").value =
+        item?.category || "Painting";
+
+      f.elements.namedItem("artwork_year").value =
+        item?.year || "";
+
+      f.elements.namedItem("dimensions").value =
+        item?.dimensions || "";
+
+      f.elements.namedItem("medium").value =
+        item?.medium || "";
+
+      f.elements.namedItem("image_alt").value =
+        item?.image_alt || "";
+
+      f.elements.namedItem("artwork_description").value =
+        item?.description || "";
     }
 
     if (k === "stories") {
-      f.elements.date_label.value = item?.date_label || "";
-      f.elements.body.value = item?.body || "";
+      f.elements.namedItem("date_label").value =
+        item?.date_label || "";
+
+      f.elements.namedItem("body").value =
+        item?.body || "";
     }
 
     if (k === "awards") {
-      f.elements.organization.value = item?.organization || "";
-      f.elements.award_year.value = item?.year || "";
-      f.elements.recognition.value = item?.recognition || "";
-      f.elements.description.value = item?.description || "";
+      f.elements.namedItem("organization").value =
+        item?.organization || "";
+
+      f.elements.namedItem("award_year").value =
+        item?.year || "";
+
+      f.elements.namedItem("recognition").value =
+        item?.recognition || "";
+
+      f.elements.namedItem("award_description").value =
+        item?.description || "";
     }
 
     status("#editorStatus", "");
     dialog.showModal();
   }
 
+  // ADMIN AUTHENTICATION
   async function ensureAdminUser() {
     if (!db) {
-      throw new Error("Supabase is not configured. Check config.js.");
+      throw new Error(
+        "Supabase is not configured. Check config.js."
+      );
     }
 
     const { data, error } = await db.auth.getUser();
+
     if (error) throw error;
 
     const user = data?.user;
 
     if (!user) {
-      throw new Error("Your session has expired. Please log in again.");
+      throw new Error(
+        "Your session has expired. Please log in again."
+      );
     }
 
     if (
@@ -119,16 +159,23 @@
     }
 
     currentUser = user;
-    console.log("MORS ART AUTHENTICATED:", user.email);
+
+    console.log(
+      "MORS ART AUTHENTICATED:",
+      user.email
+    );
 
     return user;
   }
 
+  // IMAGE UPLOAD
   async function upload(file) {
     if (!file) return null;
 
     if (file.size > 8 * 1024 * 1024) {
-      throw new Error("Please choose an image smaller than 8 MB.");
+      throw new Error(
+        "Please choose an image smaller than 8 MB."
+      );
     }
 
     if (!file.type.startsWith("image/")) {
@@ -141,7 +188,8 @@
       .toLowerCase()
       .replace(/[^a-z0-9]/g, "");
 
-    const path = `${user.id}/${crypto.randomUUID()}.${ext}`;
+    const path =
+      `${user.id}/${crypto.randomUUID()}.${ext}`;
 
     const { data, error } = await db.storage
       .from("portfolio-images")
@@ -152,14 +200,18 @@
 
     if (error) {
       console.error("STORAGE UPLOAD ERROR:", error);
-      throw new Error("Image upload failed: " + error.message);
+      throw new Error(
+        "Image upload failed: " + error.message
+      );
     }
 
     return data.path;
   }
 
+  // LOAD ADMIN LISTS
   async function list(table, target) {
     const container = $(target);
+
     if (!container || !db) return;
 
     const { data, error } = await db
@@ -169,13 +221,17 @@
 
     if (error) {
       console.error("LOAD ERROR - " + table + ":", error);
-      container.textContent = "Unable to load items: " + error.message;
+
+      container.textContent =
+        "Unable to load items: " + error.message;
+
       return;
     }
 
     if (!data?.length) {
       container.innerHTML =
         '<p class="muted">Nothing here yet. Add your first item.</p>';
+
       return;
     }
 
@@ -184,10 +240,13 @@
         (table === "artworks" || table === "stories") &&
         !!x.image_path;
 
-      const url = hasImage ? imageUrl(x.image_path) : "";
+      const url = hasImage
+        ? imageUrl(x.image_path)
+        : "";
 
       return `
         <article class="admin-item">
+
           ${hasImage ? `
             <a
               class="admin-thumb"
@@ -201,40 +260,63 @@
                 src="${esc(url)}"
                 alt="${esc(x.title || "Uploaded image")}"
                 loading="lazy"
-                style="width:84px;height:84px;object-fit:cover;border-radius:6px;display:block;"
+                style="
+                  width:84px;
+                  height:84px;
+                  object-fit:cover;
+                  border-radius:6px;
+                  display:block;
+                "
                 onerror="this.style.display='none';"
               >
             </a>
           ` : ""}
 
           <div style="flex:1;min-width:0;">
+
             <strong>${esc(x.title || x.name || "Untitled")}</strong>
+
             <p>${esc(
               table === "artworks"
-                ? [x.year, x.category, x.published ? "Published" : "Draft"]
-                    .filter(Boolean).join(" · ")
+                ? [
+                    x.year,
+                    x.category,
+                    x.published ? "Published" : "Draft"
+                  ].filter(Boolean).join(" · ")
+
                 : table === "stories"
                   ? (x.date_label || "Story")
-                  : [x.year, x.recognition].filter(Boolean).join(" · ")
+
+                  : [
+                      x.year,
+                      x.organization,
+                      x.recognition
+                    ].filter(Boolean).join(" · ")
             )}</p>
+
           </div>
 
           <div class="admin-actions">
             <button data-edit="${esc(x.id)}">EDIT</button>
             <button data-delete="${esc(x.id)}">DELETE</button>
           </div>
+
         </article>
       `;
     }).join("");
 
-    container.querySelectorAll("[data-edit]").forEach(b => {
-      b.addEventListener("click", () => {
-        setMode(table, data.find(x => x.id === b.dataset.edit));
+    container.querySelectorAll("[data-edit]").forEach(button => {
+      button.addEventListener("click", () => {
+        const item = data.find(
+          x => x.id === button.dataset.edit
+        );
+
+        if (item) setMode(table, item);
       });
     });
 
-    container.querySelectorAll("[data-delete]").forEach(b => {
-      b.addEventListener("click", async () => {
+    container.querySelectorAll("[data-delete]").forEach(button => {
+      button.addEventListener("click", async () => {
         if (!confirm("Delete this item?")) return;
 
         try {
@@ -243,9 +325,10 @@
           const { error } = await db
             .from(table)
             .delete()
-            .eq("id", b.dataset.delete);
+            .eq("id", button.dataset.delete);
 
           if (error) throw error;
+
           await refresh();
 
         } catch (e) {
@@ -256,6 +339,7 @@
     });
   }
 
+  // REFRESH DASHBOARD
   async function refresh() {
     await list("artworks", "#artworkAdminList");
     await list("stories", "#storyAdminList");
@@ -266,6 +350,7 @@
   // INBOX MANAGEMENT
   async function loadInquiries() {
     const container = $("#inquiryList");
+
     if (!container || !db) return;
 
     const { data, error } = await db
@@ -276,19 +361,25 @@
 
     if (error) {
       console.error("INQUIRIES ERROR:", error);
+
       container.textContent =
         "Unable to load messages: " + error.message;
+
       return;
     }
 
     if (!data?.length) {
       container.innerHTML =
         '<p class="muted">No messages yet.</p>';
+
       return;
     }
 
-    const unreadCount = data.filter(x => !x.is_read).length;
-    const priorityCount = data.filter(x => x.is_priority).length;
+    const unreadCount =
+      data.filter(x => !x.is_read).length;
+
+    const priorityCount =
+      data.filter(x => x.is_priority).length;
 
     container.innerHTML = `
       <div class="inbox-summary" style="
@@ -297,6 +388,7 @@
         gap:10px;
         margin-bottom:22px;
       ">
+
         <span style="
           padding:7px 12px;
           background:#f1eee6;
@@ -317,21 +409,27 @@
           border-radius:4px;
           font-size:12px;
         ">${data.length} TOTAL</span>
+
       </div>
 
       <div class="inbox-messages">
+
         ${data.map(x => `
           <article class="inquiry-item" style="
             padding:20px;
             margin-bottom:14px;
             border:1px solid ${x.is_priority ? "#b58b3b" : "#dedbd4"};
             border-left:4px solid ${
-              x.is_priority ? "#b58b3b" :
-              !x.is_read ? "#555" : "#d5d2ca"
+              x.is_priority
+                ? "#b58b3b"
+                : !x.is_read
+                  ? "#555"
+                  : "#d5d2ca"
             };
             background:${x.is_read ? "#fff" : "#faf9f5"};
             border-radius:5px;
           ">
+
             <div style="
               display:flex;
               flex-wrap:wrap;
@@ -340,7 +438,13 @@
               gap:8px;
               margin-bottom:12px;
             ">
-              <div style="display:flex;gap:7px;flex-wrap:wrap;">
+
+              <div style="
+                display:flex;
+                gap:7px;
+                flex-wrap:wrap;
+              ">
+
                 ${!x.is_read ? `
                   <span style="
                     background:#eee9dc;
@@ -366,11 +470,13 @@
                     letter-spacing:1px;
                   ">★ PRIORITY</span>
                 ` : ""}
+
               </div>
 
               <span style="font-size:11px;color:#777;">
                 ${esc(new Date(x.created_at).toLocaleString())}
               </span>
+
             </div>
 
             <div class="inquiry-top">
@@ -396,6 +502,7 @@
               gap:8px;
               margin-top:18px;
             ">
+
               <button
                 type="button"
                 data-read="${esc(x.id)}"
@@ -425,17 +532,20 @@
               >
                 DELETE
               </button>
+
             </div>
           </article>
         `).join("")}
+
       </div>
     `;
 
-    // Mark read / unread.
+    // MARK READ / UNREAD
     container.querySelectorAll("[data-read]").forEach(button => {
       button.addEventListener("click", async () => {
         const id = button.dataset.read;
-        const currentValue = button.dataset.value === "true";
+        const currentValue =
+          button.dataset.value === "true";
 
         button.disabled = true;
 
@@ -453,17 +563,22 @@
 
         } catch (e) {
           console.error("READ STATUS ERROR:", e);
-          alert("Unable to update message status: " + e.message);
+
+          alert(
+            "Unable to update message status: " + e.message
+          );
+
           button.disabled = false;
         }
       });
     });
 
-    // Mark / remove priority.
+    // MARK / REMOVE PRIORITY
     container.querySelectorAll("[data-priority]").forEach(button => {
       button.addEventListener("click", async () => {
         const id = button.dataset.priority;
-        const currentValue = button.dataset.value === "true";
+        const currentValue =
+          button.dataset.value === "true";
 
         button.disabled = true;
 
@@ -481,13 +596,17 @@
 
         } catch (e) {
           console.error("PRIORITY ERROR:", e);
-          alert("Unable to update priority: " + e.message);
+
+          alert(
+            "Unable to update priority: " + e.message
+          );
+
           button.disabled = false;
         }
       });
     });
 
-    // Delete inquiry.
+    // DELETE INQUIRY
     container.querySelectorAll("[data-inquiry-delete]").forEach(button => {
       button.addEventListener("click", async () => {
         const confirmed = confirm(
@@ -512,19 +631,25 @@
 
         } catch (e) {
           console.error("INQUIRY DELETE ERROR:", e);
-          alert("Unable to delete message: " + e.message);
+
+          alert(
+            "Unable to delete message: " + e.message
+          );
+
           button.disabled = false;
         }
       });
     });
   }
 
-  // Load profile.
+  // LOAD PROFILE
   async function loadProfile() {
     const f = $("#profileForm");
 
     if (!f || !db) {
-      console.error("PROFILE LOAD: Form or Supabase client is missing.");
+      console.error(
+        "PROFILE LOAD: Form or Supabase client is missing."
+      );
       return;
     }
 
@@ -551,8 +676,10 @@
     }
   }
 
+  // LOGIN / DASHBOARD
   function showLogin() {
     currentUser = null;
+
     $("#loginPanel").hidden = false;
     $("#dashboard").hidden = true;
   }
@@ -572,7 +699,10 @@
       await refresh();
       await loadProfile();
 
-      console.log("MORS ART DASHBOARD READY:", user.email);
+      console.log(
+        "MORS ART DASHBOARD READY:",
+        user.email
+      );
 
     } catch (e) {
       console.error("DASHBOARD ERROR:", e);
@@ -588,6 +718,7 @@
         "#loginStatus",
         "First complete the Supabase setup in README.md and config.js."
       );
+
       $("#googleLogin").disabled = true;
       return;
     }
@@ -617,6 +748,7 @@
     }
   }
 
+  // GOOGLE LOGIN
   $("#googleLogin").addEventListener("click", async () => {
     if (!db) return;
 
@@ -640,6 +772,7 @@
     }
   });
 
+  // LOGOUT
   $("#logoutBtn").addEventListener("click", async () => {
     if (!db) return;
 
@@ -653,8 +786,9 @@
     showLogin();
   });
 
-  document.querySelectorAll(".tab").forEach(b => {
-    b.addEventListener("click", () => {
+  // DASHBOARD TABS
+  document.querySelectorAll(".tab").forEach(button => {
+    button.addEventListener("click", () => {
       document.querySelectorAll(".tab").forEach(x =>
         x.classList.remove("active")
       );
@@ -663,11 +797,15 @@
         x.hidden = true
       );
 
-      b.classList.add("active");
-      $("#panel-" + b.dataset.tab).hidden = false;
+      button.classList.add("active");
+
+      const panel = $("#panel-" + button.dataset.tab);
+
+      if (panel) panel.hidden = false;
     });
   });
 
+  // NEW ITEMS
   $("#newArtwork").addEventListener("click", () =>
     setMode("artworks")
   );
@@ -680,11 +818,12 @@
     setMode("awards")
   );
 
+  // CLOSE EDITOR
   $("#closeDialog").addEventListener("click", () =>
     dialog.close()
   );
 
-  // Save artwork, story, or award.
+  // SAVE ARTWORK, STORY, OR MILESTONE
   $("#saveItem").addEventListener("click", async () => {
     const f = $("#editorForm");
     const fd = new FormData(f);
@@ -694,12 +833,13 @@
     const originalText = button.textContent;
 
     const payload = {
-      title: (fd.get("title") || "").trim(),
+      title: String(fd.get("title") || "").trim(),
       published: fd.get("published") === "on"
     };
 
     button.disabled = true;
     button.textContent = "SAVING...";
+
     status("#editorStatus", "Checking login...");
 
     let stage = "Authentication";
@@ -707,6 +847,7 @@
     try {
       await ensureAdminUser();
 
+      // ARTWORK
       if (kind === "artworks") {
         Object.assign(payload, {
           category: fd.get("category"),
@@ -714,55 +855,87 @@
           dimensions: fd.get("dimensions"),
           medium: fd.get("medium"),
           image_alt: fd.get("image_alt"),
-          description: fd.get("description")
+          description: fd.get("artwork_description")
         });
 
-        const file = f.elements.artwork_image.files[0];
+        const file =
+          f.elements.namedItem("artwork_image").files[0];
 
         if (file) {
           stage = "Artwork image upload";
-          status("#editorStatus", "Uploading artwork image...");
+
+          status(
+            "#editorStatus",
+            "Uploading artwork image..."
+          );
+
           payload.image_path = await upload(file);
         }
       }
 
+      // STORY
       if (kind === "stories") {
         Object.assign(payload, {
           date_label: fd.get("date_label"),
           body: fd.get("body")
         });
 
-        const file = f.elements.story_image.files[0];
+        const file =
+          f.elements.namedItem("story_image").files[0];
 
         if (file) {
           stage = "Story image upload";
-          status("#editorStatus", "Uploading story image...");
+
+          status(
+            "#editorStatus",
+            "Uploading story image..."
+          );
+
           payload.image_path = await upload(file);
         }
       }
 
+      // MILESTONE / AWARD
       if (kind === "awards") {
         Object.assign(payload, {
           organization: fd.get("organization"),
           year: fd.get("award_year"),
           recognition: fd.get("recognition"),
-          description: fd.get("description")
+          description: fd.get("award_description")
         });
       }
 
       stage = "Saving to database";
-      status("#editorStatus", "Saving information to database...");
 
-      const result = id
-        ? await db.from(kind).update(payload).eq("id", id)
-        : await db.from(kind).insert(payload);
+      status(
+        "#editorStatus",
+        "Saving information to database..."
+      );
 
-      if (result.error) throw result.error;
+      let result;
 
-      status("#editorStatus", "Saved successfully!");
+      if (id) {
+        result = await db
+          .from(kind)
+          .update(payload)
+          .eq("id", id);
+      } else {
+        result = await db
+          .from(kind)
+          .insert(payload);
+      }
 
-      dialog.close();
+      if (result.error) {
+        throw result.error;
+      }
+
+      status(
+        "#editorStatus",
+        "Saved successfully!"
+      );
+
       await refresh();
+      dialog.close();
 
     } catch (e) {
       console.error("MORS ART ERROR AT:", stage);
@@ -770,7 +943,8 @@
 
       status(
         "#editorStatus",
-        stage + " failed: " + (e.message || "Unknown error")
+        stage + " failed: " +
+        (e.message || "Unknown error")
       );
 
     } finally {
@@ -779,17 +953,17 @@
     }
   });
 
-  // Save profile.
+  // SAVE PROFILE
   const profileForm = $("#profileForm");
 
   if (profileForm) {
     profileForm.addEventListener("submit", async e => {
       e.preventDefault();
 
-      // Capture the form before awaiting authentication.
       const f = e.currentTarget;
       const saveButton = f.querySelector("button");
-      const originalText = saveButton?.textContent || "";
+      const originalText =
+        saveButton?.textContent || "";
 
       if (saveButton) {
         saveButton.disabled = true;
@@ -803,9 +977,14 @@
 
         const payload = {
           id: 1,
-          artist_name: f.elements.namedItem("artist_name").value,
-          hero_intro: f.elements.namedItem("hero_intro").value,
-          bio: f.elements.namedItem("bio").value
+          artist_name:
+            f.elements.namedItem("artist_name").value,
+
+          hero_intro:
+            f.elements.namedItem("hero_intro").value,
+
+          bio:
+            f.elements.namedItem("bio").value
         };
 
         const { error } = await db
@@ -814,11 +993,18 @@
 
         if (error) throw error;
 
-        status("#profileStatus", "Profile saved successfully!");
+        status(
+          "#profileStatus",
+          "Profile saved successfully!"
+        );
 
       } catch (error) {
         console.error("PROFILE SAVE ERROR:", error);
-        status("#profileStatus", error.message || "Unable to save profile.");
+
+        status(
+          "#profileStatus",
+          error.message || "Unable to save profile."
+        );
 
       } finally {
         if (saveButton) {
@@ -827,9 +1013,14 @@
         }
       }
     });
+
   } else {
-    console.error("PROFILE FORM NOT FOUND: #profileForm");
+    console.error(
+      "PROFILE FORM NOT FOUND: #profileForm"
+    );
   }
 
+  // START
   checkSession();
+
 })();
