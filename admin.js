@@ -6,7 +6,6 @@
     cfg.SUPABASE_ANON_KEY &&
     !cfg.SUPABASE_ANON_KEY.includes("YOUR_");
 
-  // Reuse one Supabase client.
   let db = null;
 
   if (ready && window.supabase) {
@@ -41,13 +40,9 @@
     if (node) node.textContent = msg;
   }
 
-  // Generate public image URL from Supabase Storage.
   function imageUrl(path) {
     if (!path || !db) return "";
-
-    if (path.startsWith("http")) {
-      return path;
-    }
+    if (path.startsWith("http")) return path;
 
     const { data } = db.storage
       .from("portfolio-images")
@@ -100,14 +95,12 @@
     dialog.showModal();
   }
 
-  // Verify authorized admin account.
   async function ensureAdminUser() {
     if (!db) {
       throw new Error("Supabase is not configured. Check config.js.");
     }
 
     const { data, error } = await db.auth.getUser();
-
     if (error) throw error;
 
     const user = data?.user;
@@ -131,7 +124,6 @@
     return user;
   }
 
-  // Upload image to Supabase Storage.
   async function upload(file) {
     if (!file) return null;
 
@@ -149,10 +141,7 @@
       .toLowerCase()
       .replace(/[^a-z0-9]/g, "");
 
-    const path =
-      `${user.id}/${crypto.randomUUID()}.${ext}`;
-
-    console.log("MORS ART: Uploading image to Storage...");
+    const path = `${user.id}/${crypto.randomUUID()}.${ext}`;
 
     const { data, error } = await db.storage
       .from("portfolio-images")
@@ -166,15 +155,11 @@
       throw new Error("Image upload failed: " + error.message);
     }
 
-    console.log("MORS ART: Image uploaded:", data.path);
-
     return data.path;
   }
 
-  // Load items and display image thumbnails.
   async function list(table, target) {
     const container = $(target);
-
     if (!container || !db) return;
 
     const { data, error } = await db
@@ -242,14 +227,12 @@
       `;
     }).join("");
 
-    // Edit buttons.
     container.querySelectorAll("[data-edit]").forEach(b => {
       b.addEventListener("click", () => {
         setMode(table, data.find(x => x.id === b.dataset.edit));
       });
     });
 
-    // Delete buttons.
     container.querySelectorAll("[data-delete]").forEach(b => {
       b.addEventListener("click", async () => {
         if (!confirm("Delete this item?")) return;
@@ -263,8 +246,8 @@
             .eq("id", b.dataset.delete);
 
           if (error) throw error;
-
           await refresh();
+
         } catch (e) {
           console.error("DELETE ERROR:", e);
           alert(e.message);
@@ -280,9 +263,9 @@
     await loadInquiries();
   }
 
+  // INBOX MANAGEMENT
   async function loadInquiries() {
     const container = $("#inquiryList");
-
     if (!container || !db) return;
 
     const { data, error } = await db
@@ -293,7 +276,8 @@
 
     if (error) {
       console.error("INQUIRIES ERROR:", error);
-      container.textContent = "Unable to load messages: " + error.message;
+      container.textContent =
+        "Unable to load messages: " + error.message;
       return;
     }
 
@@ -303,20 +287,239 @@
       return;
     }
 
-    container.innerHTML = data.map(x => `
-      <article class="inquiry-item">
-        <div class="inquiry-top">
-          <strong>${esc(x.name)}</strong>
-          <a href="mailto:${encodeURIComponent(x.email)}">${esc(x.email)}</a>
-          <span>${esc(new Date(x.created_at).toLocaleString())}</span>
-        </div>
-        <h3>${esc(x.subject || "General inquiry")}</h3>
-        <p>${esc(x.message)}</p>
-      </article>
-    `).join("");
+    const unreadCount = data.filter(x => !x.is_read).length;
+    const priorityCount = data.filter(x => x.is_priority).length;
+
+    container.innerHTML = `
+      <div class="inbox-summary" style="
+        display:flex;
+        flex-wrap:wrap;
+        gap:10px;
+        margin-bottom:22px;
+      ">
+        <span style="
+          padding:7px 12px;
+          background:#f1eee6;
+          border-radius:4px;
+          font-size:12px;
+        ">${unreadCount} UNREAD</span>
+
+        <span style="
+          padding:7px 12px;
+          background:#f8e9e7;
+          border-radius:4px;
+          font-size:12px;
+        ">${priorityCount} PRIORITY</span>
+
+        <span style="
+          padding:7px 12px;
+          background:#eee;
+          border-radius:4px;
+          font-size:12px;
+        ">${data.length} TOTAL</span>
+      </div>
+
+      <div class="inbox-messages">
+        ${data.map(x => `
+          <article class="inquiry-item" style="
+            padding:20px;
+            margin-bottom:14px;
+            border:1px solid ${x.is_priority ? "#b58b3b" : "#dedbd4"};
+            border-left:4px solid ${
+              x.is_priority ? "#b58b3b" :
+              !x.is_read ? "#555" : "#d5d2ca"
+            };
+            background:${x.is_read ? "#fff" : "#faf9f5"};
+            border-radius:5px;
+          ">
+            <div style="
+              display:flex;
+              flex-wrap:wrap;
+              justify-content:space-between;
+              align-items:center;
+              gap:8px;
+              margin-bottom:12px;
+            ">
+              <div style="display:flex;gap:7px;flex-wrap:wrap;">
+                ${!x.is_read ? `
+                  <span style="
+                    background:#eee9dc;
+                    padding:5px 9px;
+                    font-size:10px;
+                    letter-spacing:1px;
+                  ">UNREAD</span>
+                ` : `
+                  <span style="
+                    background:#eee;
+                    padding:5px 9px;
+                    font-size:10px;
+                    letter-spacing:1px;
+                  ">READ</span>
+                `}
+
+                ${x.is_priority ? `
+                  <span style="
+                    background:#f5e5c7;
+                    color:#79551d;
+                    padding:5px 9px;
+                    font-size:10px;
+                    letter-spacing:1px;
+                  ">★ PRIORITY</span>
+                ` : ""}
+              </div>
+
+              <span style="font-size:11px;color:#777;">
+                ${esc(new Date(x.created_at).toLocaleString())}
+              </span>
+            </div>
+
+            <div class="inquiry-top">
+              <strong>${esc(x.name)}</strong>
+              <a href="mailto:${encodeURIComponent(x.email)}">
+                ${esc(x.email)}
+              </a>
+            </div>
+
+            <h3 style="margin:14px 0 8px;">
+              ${esc(x.subject || "General inquiry")}
+            </h3>
+
+            <p style="
+              white-space:pre-wrap;
+              line-height:1.8;
+              overflow-wrap:anywhere;
+            ">${esc(x.message)}</p>
+
+            <div style="
+              display:flex;
+              flex-wrap:wrap;
+              gap:8px;
+              margin-top:18px;
+            ">
+              <button
+                type="button"
+                data-read="${esc(x.id)}"
+                data-value="${x.is_read ? "true" : "false"}"
+                style="padding:9px 12px;cursor:pointer;"
+              >
+                ${x.is_read ? "MARK UNREAD" : "MARK READ"}
+              </button>
+
+              <button
+                type="button"
+                data-priority="${esc(x.id)}"
+                data-value="${x.is_priority ? "true" : "false"}"
+                style="padding:9px 12px;cursor:pointer;"
+              >
+                ${x.is_priority ? "★ REMOVE PRIORITY" : "☆ MARK PRIORITY"}
+              </button>
+
+              <button
+                type="button"
+                data-inquiry-delete="${esc(x.id)}"
+                style="
+                  padding:9px 12px;
+                  cursor:pointer;
+                  color:#a33;
+                "
+              >
+                DELETE
+              </button>
+            </div>
+          </article>
+        `).join("")}
+      </div>
+    `;
+
+    // Mark read / unread.
+    container.querySelectorAll("[data-read]").forEach(button => {
+      button.addEventListener("click", async () => {
+        const id = button.dataset.read;
+        const currentValue = button.dataset.value === "true";
+
+        button.disabled = true;
+
+        try {
+          await ensureAdminUser();
+
+          const { error } = await db
+            .from("inquiries")
+            .update({ is_read: !currentValue })
+            .eq("id", id);
+
+          if (error) throw error;
+
+          await loadInquiries();
+
+        } catch (e) {
+          console.error("READ STATUS ERROR:", e);
+          alert("Unable to update message status: " + e.message);
+          button.disabled = false;
+        }
+      });
+    });
+
+    // Mark / remove priority.
+    container.querySelectorAll("[data-priority]").forEach(button => {
+      button.addEventListener("click", async () => {
+        const id = button.dataset.priority;
+        const currentValue = button.dataset.value === "true";
+
+        button.disabled = true;
+
+        try {
+          await ensureAdminUser();
+
+          const { error } = await db
+            .from("inquiries")
+            .update({ is_priority: !currentValue })
+            .eq("id", id);
+
+          if (error) throw error;
+
+          await loadInquiries();
+
+        } catch (e) {
+          console.error("PRIORITY ERROR:", e);
+          alert("Unable to update priority: " + e.message);
+          button.disabled = false;
+        }
+      });
+    });
+
+    // Delete inquiry.
+    container.querySelectorAll("[data-inquiry-delete]").forEach(button => {
+      button.addEventListener("click", async () => {
+        const confirmed = confirm(
+          "Are you sure you want to permanently delete this message?"
+        );
+
+        if (!confirmed) return;
+
+        button.disabled = true;
+
+        try {
+          await ensureAdminUser();
+
+          const { error } = await db
+            .from("inquiries")
+            .delete()
+            .eq("id", button.dataset.inquiryDelete);
+
+          if (error) throw error;
+
+          await loadInquiries();
+
+        } catch (e) {
+          console.error("INQUIRY DELETE ERROR:", e);
+          alert("Unable to delete message: " + e.message);
+          button.disabled = false;
+        }
+      });
+    });
   }
 
-  // Load profile information.
+  // Load profile.
   async function loadProfile() {
     const f = $("#profileForm");
 
@@ -370,8 +573,10 @@
       await loadProfile();
 
       console.log("MORS ART DASHBOARD READY:", user.email);
+
     } catch (e) {
       console.error("DASHBOARD ERROR:", e);
+
     } finally {
       dashboardLoading = false;
     }
@@ -548,13 +753,6 @@
       stage = "Saving to database";
       status("#editorStatus", "Saving information to database...");
 
-      console.log("MORS ART SAVE:", {
-        table: kind,
-        operation: id ? "UPDATE" : "INSERT",
-        user: currentUser?.email,
-        hasImage: !!payload.image_path
-      });
-
       const result = id
         ? await db.from(kind).update(payload).eq("id", id)
         : await db.from(kind).insert(payload);
@@ -588,7 +786,7 @@
     profileForm.addEventListener("submit", async e => {
       e.preventDefault();
 
-      // IMPORTANT: Capture the form BEFORE the first await.
+      // Capture the form before awaiting authentication.
       const f = e.currentTarget;
       const saveButton = f.querySelector("button");
       const originalText = saveButton?.textContent || "";
