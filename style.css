@@ -1045,8 +1045,8 @@ section {
 
 .site-logo-img {
   display: block;
-  height: 34px;
-  width: auto;
+  width: 75px;
+  height: 75px;
   max-width: 120px;
   object-fit: contain;
 }
@@ -1146,18 +1146,24 @@ section {
 
 
 /* MORS ART — BRONZE SAGE HEADER LOGO */
+/* MORS ART — BRONZE SAGE HEADER LOGO */
 .site-logo-img {
+  width: 75px;
+  height: 75px;
+  object-fit: contain;
   filter: none;
+
   -webkit-mask-image: url("https://dkzfznznpmcgtqcglgni.supabase.co/storage/v1/object/public/portfolio-images/06a9c57e-c355-458b-a15b-ec9629ea1e18/branding/output-onlinepngtools%20(1).png");
   mask-image: url("https://dkzfznznpmcgtqcglgni.supabase.co/storage/v1/object/public/portfolio-images/06a9c57e-c355-458b-a15b-ec9629ea1e18/branding/output-onlinepngtools%20(1).png");
+
   -webkit-mask-size: contain;
   mask-size: contain;
   -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
   -webkit-mask-position: center;
   mask-position: center;
+
   background-color: #85816B;
-  object-fit: contain;
 }
 
 
