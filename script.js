@@ -349,29 +349,39 @@
 
     return `
       <div class="artwork-gallery">
-        <h4>DETAILS & CLOSE-UPS</h4>
-        <div class="artwork-gallery-grid">
-          ${photos.map((photo, index) => {
-            const url = imageUrl(photo.image_path);
-            if (!url) return "";
+        <button
+          type="button"
+          class="artwork-gallery-toggle"
+          aria-expanded="false"
+        >
+          <span>DETAILS & CLOSE-UPS (${photos.length})</span>
+          <span class="gallery-toggle-icon">↓</span>
+        </button>
 
-            return `
-              <a
-                class="artwork-gallery-photo"
-                href="${esc(url)}"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Open artwork detail photo ${index + 1}"
-              >
-                <img
-                  src="${esc(url)}"
-                  alt="${esc(photo.image_alt || artwork.title + " detail " + (index + 1))}"
-                  loading="lazy"
+        <div class="artwork-gallery-panel" hidden>
+          <div class="artwork-gallery-grid">
+            ${photos.map((photo, index) => {
+              const url = imageUrl(photo.image_path);
+              if (!url) return "";
+
+              return `
+                <a
+                  class="artwork-gallery-photo"
+                  href="${esc(url)}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Open artwork detail photo ${index + 1}"
                 >
-                <span>VIEW CLOSE-UP ↗</span>
-              </a>
-            `;
-          }).join("")}
+                  <img
+                    src="${esc(url)}"
+                    alt="${esc(photo.image_alt || artwork.title + " detail " + (index + 1))}"
+                    loading="lazy"
+                  >
+                  <span>VIEW CLOSE-UP ↗</span>
+                </a>
+              `;
+            }).join("")}
+          </div>
         </div>
       </div>
     `;
@@ -648,6 +658,28 @@
 
     const arrow = button.querySelector("span");
     if (arrow) arrow.textContent = isOpen ? "↓" : "↑";
+  });
+
+  // =========================================
+  // ARTWORK CLOSE-UPS TOGGLE
+  // =========================================
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest(".artwork-gallery-toggle");
+    if (!button) return;
+
+    const gallery = button.closest(".artwork-gallery");
+    const panel = gallery?.querySelector(".artwork-gallery-panel");
+    if (!panel) return;
+
+    const isOpen = !panel.hidden;
+    panel.hidden = isOpen;
+
+    button.setAttribute("aria-expanded", String(!isOpen));
+    button.classList.toggle("active", !isOpen);
+
+    const icon = button.querySelector(".gallery-toggle-icon");
+    if (icon) icon.textContent = isOpen ? "↓" : "↑";
   });
 
   // =========================================
