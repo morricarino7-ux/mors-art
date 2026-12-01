@@ -210,6 +210,44 @@ function installArtworkStatusStyles() {
     }
   `;
 
+  
+    /* ARTWORK AVAILABILITY COLOR CODING */
+    .artwork-availability {
+      display: inline-block;
+      width: fit-content;
+      padding: 5px 10px;
+      border-radius: 3px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    .artwork-availability.status-available {
+      color: #236b43;
+      background: #e0f1e6;
+    }
+
+    .artwork-availability.status-sold {
+      color: #a52d2d;
+      background: #f8e2e0;
+    }
+
+    .artwork-availability.status-collection {
+      color: #85631b;
+      background: #f5ebc9;
+    }
+
+    .artwork-availability.status-on-loan {
+      color: #315f82;
+      background: #e1edf6;
+    }
+
+    .artwork-availability.status-default {
+      color: #514941;
+      background: #e2ded9;
+    }
+
+
   document.head.appendChild(style);
 }
 
