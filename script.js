@@ -112,13 +112,42 @@
     setText("#heroIntro", data.hero_intro);
   }
 
+  
   // =========================================
-  // HERO ARTWORK SLIDESHOW
+  // HERO ARTWORK SLIDESHOW + GLITCH
   // =========================================
 
   let heroArtworkList = [];
   let heroArtworkIndex = 0;
   let heroTimer = null;
+  let heroGlitchLayer = null;
+  let heroGlitchImage = null;
+
+  function setupHeroGlitch() {
+    const inner = $(".hero-art-inner");
+
+    if (!inner) return null;
+
+    if (heroGlitchLayer && heroGlitchLayer.isConnected) {
+      return heroGlitchLayer;
+    }
+
+    heroGlitchLayer = document.createElement("div");
+    heroGlitchLayer.className = "hero-art-glitch";
+
+    heroGlitchImage = document.createElement("img");
+    heroGlitchImage.alt = "MORS ART featured artwork";
+    heroGlitchImage.draggable = false;
+
+    const scanlines = document.createElement("div");
+    scanlines.className = "hero-art-glitch-scanlines";
+
+    heroGlitchLayer.appendChild(heroGlitchImage);
+    heroGlitchLayer.appendChild(scanlines);
+    inner.appendChild(heroGlitchLayer);
+
+    return heroGlitchLayer;
+  }
 
   function showHeroArtwork(index) {
     const hero = $(".hero-art");
@@ -134,12 +163,16 @@
 
     if (!url) return;
 
-    inner.style.backgroundImage = `url("${url}")`;
-    inner.style.backgroundSize = "cover";
-    inner.style.backgroundPosition = "center";
-    inner.style.backgroundRepeat = "no-repeat";
+    const layer = setupHeroGlitch();
 
-    inner.classList.remove("hero-glitch");
+    if (!layer || !heroGlitchImage) return;
+
+    heroGlitchImage.src = url;
+
+    layer.style.setProperty(
+      "--glitch-image",
+      `url("${url}")`
+    );
 
     hero.setAttribute(
       "aria-label",
@@ -156,26 +189,43 @@
   function startHeroSlideshow() {
     const inner = $(".hero-art-inner");
 
-    if (!inner || heroArtworkList.length === 0) return;
+    if (!inner || !heroArtworkList.length) return;
 
     if (heroTimer) {
       clearInterval(heroTimer);
+      heroTimer = null;
     }
 
     heroArtworkIndex = 0;
+
     showHeroArtwork(heroArtworkIndex);
 
     if (heroArtworkList.length < 2) return;
 
     heroTimer = setInterval(() => {
-      inner.classList.add("hero-glitch");
+      const layer = setupHeroGlitch();
 
+      if (!layer) return;
+
+      layer.classList.remove("is-changing");
+
+      // Restart animation
+      void layer.offsetWidth;
+
+      layer.classList.add("is-changing");
+
+      // Change artwork during the glitch effect
       setTimeout(() => {
         heroArtworkIndex =
           (heroArtworkIndex + 1) % heroArtworkList.length;
 
         showHeroArtwork(heroArtworkIndex);
-      }, 400);
+      }, 200);
+
+      // End glitch animation
+      setTimeout(() => {
+        layer.classList.remove("is-changing");
+      }, 450);
 
     }, 2400);
   }
@@ -718,6 +768,7 @@
     }
   });
 
+ 
   // =========================================
   // ARTIST STORIES
   // =========================================
@@ -727,7 +778,8 @@
 
     if (!container || !db) return;
 
-    container.innerHTML = '<p class="muted">Loading stories...</p>';
+    container.innerHTML =
+      '<p class="muted">Loading stories...</p>';
 
     const { data, error } = await db
       .from("stories")
@@ -753,10 +805,10 @@
       const url = imageUrl(story.image_path);
 
       return `
-        <article class="story-item">
+        <article class="story-card ${url ? "" : "no-image"}">
 
           ${url ? `
-            <div class="story-image">
+            <div class="story-image-link">
               <img
                 src="${esc(url)}"
                 alt="${esc(story.title || "Artist story")}"
@@ -765,7 +817,7 @@
             </div>
           ` : ""}
 
-          <div class="story-copy">
+          <div class="story-content">
 
             <p class="eyebrow">
               ${esc(story.date_label || "")}
@@ -773,7 +825,9 @@
 
             <h3>${esc(story.title || "")}</h3>
 
-            <p>${esc(story.body || "")}</p>
+            <div class="story-body">
+              <p>${esc(story.body || "")}</p>
+            </div>
 
           </div>
 
@@ -781,6 +835,7 @@
       `;
     }).join("");
   }
+
 
   // =========================================
   // CONTACT FORM
