@@ -1,4 +1,3 @@
-
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:#f4f3ef;color:#111;font-family:"DM Sans",sans-serif}
@@ -40,59 +39,15 @@ button,input,textarea,select{font:inherit}
 .art-grid{
   display:grid;
   grid-template-columns:repeat(3,minmax(0,1fr));
-  align-items:stretch;
+  align-items:start;
   gap:42px 22px;
 }
 
 .art-card:nth-child(3n+2){margin-top:65px}
 .art-card{
   min-width:0;
-  height:100%;
   display:flex;
   flex-direction:column;
-}
-
-/* Consistent artwork image frame */
-.art-image{
-  width:100%;
-  aspect-ratio:4/5;
-  height:auto;
-  flex-shrink:0;
-  background:#fff;
-  overflow:hidden;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-}
-
-.art-image img{
-  width:100%;
-  height:100%;
-  object-fit:contain;
-  display:block;
-  transition:transform .6s;
-}
-
-.art-card:hover .art-image img{
-  transform:scale(1.015);
-}
-
-/* White frame - no black outline */
-.art-card .art-image{
-  box-sizing:border-box!important;
-  border:8px solid #fff!important;
-  outline:none!important;
-  outline-offset:0;
-  box-shadow:0 4px 12px rgba(0,0,0,.10)!important;
-  overflow:hidden!important;
-  background:#fff!important;
-}
-
-.art-card .art-image img{
-  width:100%;
-  height:100%;
-  object-fit:contain!important;
-  display:block;
 }
 
 .image-placeholder{height:100%;width:100%;display:grid;place-items:center;font:italic 100px "Playfair Display";color:#a9a397}
@@ -199,9 +154,9 @@ button,input,textarea,select{font:inherit}
   aspect-ratio:5/3;
   height:auto;
   overflow:hidden;
-  background:#fff;
-  border:8px solid #fff;
-  box-shadow:0 4px 12px rgba(0,0,0,.10);
+  background:#111;
+  border:10px solid #111;
+  box-shadow:0 12px 30px rgba(0,0,0,.22);
 }
 
 .story-image-link img{
@@ -458,45 +413,74 @@ button,input,textarea,select{font:inherit}
 
 /* =========================================
    MORS ART — FINAL IMAGE & COMPONENT FIXES
-   Matches the current script.js
+   Black Box Type Frame (Fits Picture Size)
 ========================================= */
-
-/* ARTWORK IMAGE FRAME */
+/* ARTWORK FRAME USING PICTURE'S COLOR PALETTE (FITS PICTURE SIZE) */
 .art-card .art-image {
-  width: 100%;
-  aspect-ratio: 4 / 5;
+  --c1: 42, 38, 33;
+  --c2: 115, 88, 56;
+  --c3: 54, 62, 68;
+  --c4: 26, 24, 22;
+
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
   height: auto;
   min-width: 0;
   flex-shrink: 0;
-  padding: 8px;
-  border: 0 !important;
-  outline: none !important;
-  background: #fff !important;
-  box-shadow: 0 4px 12px rgba(0,0,0,.10) !important;
+  padding: 11px;
+  margin: 0 auto;
+  /* Frame surface na may palette mula sa picture */
+  background: linear-gradient(
+    135deg,
+    rgb(var(--c1)) 0%,
+    rgb(var(--c2)) 36%,
+    rgb(var(--c3)) 72%,
+    rgb(var(--c4)) 100%
+  ) !important;
+  border: 6px solid transparent !important;
+  border-image: linear-gradient(
+    145deg,
+    rgba(var(--c2), 0.9),
+    rgba(var(--c4), 0.95),
+    rgba(var(--c3), 0.9),
+    rgba(var(--c1), 0.95)
+  ) 1 !important;
+  outline: 1px solid rgba(0, 0, 0, 0.35);
+  box-shadow:
+    inset 0 0 12px rgba(0, 0, 0, 0.45),
+    0 14px 28px rgba(0, 0, 0, 0.24) !important;
   overflow: hidden !important;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: block;
+  transition: box-shadow .45s ease, transform .45s ease;
+}
+
+.art-card:hover .art-image {
+  box-shadow:
+    inset 0 0 14px rgba(0, 0, 0, 0.55),
+    0 18px 34px rgba(0, 0, 0, 0.32) !important;
 }
 
 .art-image > a {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
+  position: relative;
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
   min-width: 0;
   min-height: 0;
   overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
 }
 
 .art-image > a img {
   display: block;
   width: 100%;
-  height: 100%;
+  height: auto;
   max-width: 100%;
-  max-height: 100%;
-  object-fit: contain !important;
+  max-height: 520px;
+  object-fit: initial !important;
   transition: transform .6s;
 }
 
@@ -521,10 +505,10 @@ button,input,textarea,select{font:inherit}
   height: auto;
   grid-column: 1;
   grid-row: 1;
-  padding: 8px;
-  border: 0;
-  background: #fff;
-  box-shadow: 0 4px 12px rgba(0,0,0,.10);
+  padding: 10px;
+  border: 2px solid #262522;
+  background: #111110;
+  box-shadow: 0 12px 30px rgba(0,0,0,.22);
   overflow: hidden;
 }
 
