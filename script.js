@@ -163,35 +163,36 @@ function installArtworkStatusStyles() {
     /* SELECTED WORKS FILTERS */
     #workFilters {
       display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
+      flex-wrap: nowrap;
+      gap: 8px;
+      align-items: center;
+      overflow-x: auto;
+      padding-bottom: 12px;
+      scrollbar-width: thin;
+      width: 100%;
     }
 
     #workFilters .filter {
+      flex: 0 0 auto;
+      white-space: nowrap;
       background: #e2ded9;
       color: #514941;
       border: 1px solid #d0c9c2;
       border-radius: 3px;
-      padding: 11px 17px;
+      padding: 11px 14px;
       font-size: 10px;
       font-weight: 600;
-      letter-spacing: 1.3px;
+      letter-spacing: 1px;
       cursor: pointer;
-      transition:
-        background 0.25s ease,
-        color 0.25s ease,
-        border-color 0.25s ease,
-        transform 0.25s ease;
+      transition: all 0.25s ease;
     }
 
-    /* ACTIVE / SELECTED */
     #workFilters .filter.active {
       background: #6b625b;
       color: #f5f1ec;
       border-color: #6b625b;
     }
 
-    /* HOVER */
     #workFilters .filter:hover {
       background: #82776e;
       color: #fff;
@@ -207,23 +208,12 @@ function installArtworkStatusStyles() {
       outline: 2px solid #8b7e72;
       outline-offset: 3px;
     }
-
-    @media (max-width: 600px) {
-      #workFilters {
-        flex-wrap: nowrap;
-        overflow-x: auto;
-        padding-bottom: 12px;
-        scrollbar-width: thin;
-      }
-
-      #workFilters .filter {
-        flex: 0 0 auto;
-      }
-    }
   `;
 
   document.head.appendChild(style);
 }
+
+
 
 
   // =========================================
