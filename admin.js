@@ -1,5 +1,11 @@
 
 (() => {
+  "use strict";
+
+  // =========================================
+  // MORS ART ADMIN
+  // =========================================
+
   const cfg = window.MORS_CONFIG || {};
 
   const ready =
@@ -11,236 +17,114 @@
 
   let db = null;
 
-  if (ready && window.supabase?.createClient) {
-    try {
-      if (!window.MORS_DB) {
-        window.MORS_DB = window.supabase.createClient(
-          cfg.SUPABASE_URL,
-          cfg.SUPABASE_ANON_KEY
-        );
-      }
-
-      db = window.MORS_DB;
-    } catch (error) {
-      console.error("SUPABASE INITIALIZATION ERROR:", error);
+  if (ready && window.supabase) {
+    if (!window.MORS_DB) {
+      window.MORS_DB = window.supabase.createClient(
+        cfg.SUPABASE_URL,
+        cfg.SUPABASE_ANON_KEY
+      );
     }
+
+    db = window.MORS_DB;
   }
 
-  const $ = s => document.querySelector(s);
-  const dialog = $("#editorDialog");
+  // =========================================
+  // SETTINGS
+  // =========================================
 
-  let kind = "artworks";
+  const ADMIN_EMAIL = "morricarino7@gmail.com";
+  const BUCKET = "portfolio-images";
+
   let currentUser = null;
+  let currentKind = "artworks";
+  let currentItem = null;
   let dashboardLoading = false;
 
-  // TRACK EXISTING ADDITIONAL PHOTOS
-  let currentAdditionalImages = [];
+  // =========================================
+  // HELPERS
+  // =========================================
 
-  function esc(v = "") {
-    return String(v).replace(/[&<>"']/g, c => ({
+  const $ = (selector) => document.querySelector(selector);
+
+  const editorDialog = $("#editorDialog");
+  const editorForm = $("#editorForm");
+
+  const esc = (value = "") =>
+    String(value).replace(/[&<>"']/g, (char) => ({
       "&": "&amp;",
       "<": "&lt;",
       ">": "&gt;",
       '"': "&quot;",
-      "'": "&#39;"
-    }[c]));
-  }
+      "'": "&#039;"
+    })[char]);
 
-  function status(el, msg) {
-    const node = $(el);
-    if (node) node.textContent = msg;
+  function setStatus(target, message, type = "") {
+    const element = typeof target === "string" ? $(target) : target;
+
+    if (!element) return;
+
+    element.textContent = message;
+    element.className = "form-status";
+
+    if (type) {
+      element.classList.add(type);
+    }
   }
 
   function imageUrl(path) {
     if (!path || !db) return "";
 
-    if (path.startsWith("http")) return path;
-
-    const { data } = db.storage
-      .from("portfolio-images")
-      .getPublicUrl(path);
-
-    return data?.publicUrl || "";
+    return db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
   }
 
-  function getField(name) {
-    return $("#editorForm").elements.namedItem(name);
-  }
+  function formatDate(value) {
+    if (!value) return "";
 
-  // ADDITIONAL IMAGE PREVIEW
-  function renderAdditionalImages() {
-    const container = $("#existingArtworkImages");
-
-    if (!container) return;
-
-    if (!currentAdditionalImages.length) {
-      container.innerHTML =
-        '<p class="muted">No additional photos added yet.</p>';
-      return;
-    }
-
-    container.innerHTML = currentAdditionalImages.map((path, index) => {
-      const url = imageUrl(path);
-
-      return `
-        <div class="existing-image-item">
-          <a
-            href="${esc(url)}"
-            target="_blank"
-            rel="noopener noreferrer"
-            title="Open full-size image"
-          >
-            <img
-              src="${esc(url)}"
-              alt="Additional artwork photo ${index + 1}"
-              loading="lazy"
-            >
-          </a>
-
-          <button
-            type="button"
-            data-remove-art-image="${index}"
-            aria-label="Remove photo ${index + 1}"
-          >
-            REMOVE
-          </button>
-        </div>
-      `;
-    }).join("");
-
-    container.querySelectorAll("[data-remove-art-image]").forEach(button => {
-      button.addEventListener("click", () => {
-        const index = Number(button.dataset.removeArtImage);
-
-        if (!Number.isInteger(index)) return;
-
-        currentAdditionalImages.splice(index, 1);
-
-        renderAdditionalImages();
-      });
+    return new Date(value).toLocaleDateString("en-PH", {
+      year: "numeric",
+      month: "short",
+      day: "numeric"
     });
   }
 
-  // EDITOR MODE
-  function setMode(k, item = null) {
-    kind = k;
+  function setField(name, value) {
+    const field = editorForm.elements.namedItem(name);
 
-    currentAdditionalImages = Array.isArray(item?.additional_images)
-      ? item.additional_images.filter(x => typeof x === "string")
-      : [];
+    if (!field) return;
 
-    $("#editorTitle").textContent =
-      (item ? "Edit " : "Add ") +
-      (k === "artworks"
-        ? "artwork"
-        : k === "stories"
-          ? "story"
-          : "milestone");
-
-    $("#artworkFields").hidden = k !== "artworks";
-    $("#storyFields").hidden = k !== "stories";
-    $("#awardFields").hidden = k !== "awards";
-
-    const f = $("#editorForm");
-    f.reset();
-
-    f.elements.namedItem("id").value = item?.id || "";
-    f.elements.namedItem("title").value = item?.title || "";
-
-    f.elements.namedItem("published").checked =
-      item?.published ?? true;
-
-    if (k === "artworks") {
-      getField("category").value =
-        item?.category || "Painting";
-
-      getField("artwork_year").value =
-        item?.year || "";
-
-      getField("dimensions").value =
-        item?.dimensions || "";
-
-      getField("medium").value =
-        item?.medium || "";
-
-      getField("image_alt").value =
-        item?.image_alt || "";
-
-      getField("artwork_description").value =
-        item?.description || "";
-
-      getField("price").value =
-        item?.price || "";
-
-      getField("collector").value =
-        item?.collector || "";
-
-      getField("availability").value =
-        item?.availability || "Available";
-
-      getField("youtube_url").value =
-        item?.youtube_url || "";
-
-      getField("facebook_url").value =
-        item?.facebook_url || "";
-
-      getField("instagram_url").value =
-        item?.instagram_url || "";
-
-      getField("show_price").checked =
-        item?.show_price ?? false;
-
-      getField("show_collector").checked =
-        item?.show_collector ?? false;
-
-      getField("show_additional_images").checked =
-        item?.show_additional_images ?? true;
-
-      getField("show_social_links").checked =
-        item?.show_social_links ?? true;
-
-      getField("show_description").checked =
-        item?.show_description ?? true;
-
-      getField("show_inquiry").checked =
-        item?.show_inquiry ?? true;
-
-      renderAdditionalImages();
+    if (field.type === "checkbox") {
+      field.checked = Boolean(value);
+    } else if (field.type !== "file") {
+      field.value = value ?? "";
     }
-
-    if (k === "stories") {
-      getField("date_label").value =
-        item?.date_label || "";
-
-      getField("body").value =
-        item?.body || "";
-    }
-
-    if (k === "awards") {
-      getField("organization").value =
-        item?.organization || "";
-
-      getField("award_year").value =
-        item?.year || "";
-
-      getField("recognition").value =
-        item?.recognition || "";
-
-      getField("award_description").value =
-        item?.description || "";
-    }
-
-    status("#editorStatus", "");
-
-    dialog.showModal();
   }
 
-  // ADMIN AUTHENTICATION
+  function getField(name) {
+    return editorForm.elements.namedItem(name);
+  }
+
+  function getValue(name) {
+    return getField(name)?.value?.trim() || "";
+  }
+
+  function isChecked(name) {
+    return Boolean(getField(name)?.checked);
+  }
+
+  function setButtonLoading(button, loading, originalText = "SAVE") {
+    if (!button) return;
+
+    button.disabled = loading;
+    button.textContent = loading ? "SAVING..." : originalText;
+  }
+
+  // =========================================
+  // AUTHORIZATION
+  // =========================================
+
   async function ensureAdminUser() {
     if (!db) {
-      throw new Error(
-        "Supabase is not configured. Check config.js."
-      );
+      throw new Error("Supabase configuration is missing.");
     }
 
     const { data, error } = await db.auth.getUser();
@@ -250,18 +134,14 @@
     const user = data?.user;
 
     if (!user) {
-      throw new Error(
-        "Your session has expired. Please log in again."
-      );
+      throw new Error("Please sign in first.");
     }
 
     if (
-      (user.email || "").toLowerCase() !==
-      "morricarino7@gmail.com"
+      String(user.email || "").toLowerCase() !== ADMIN_EMAIL.toLowerCase()
     ) {
-      throw new Error(
-        "Access denied. Please log in using the authorized admin Google account."
-      );
+      await db.auth.signOut();
+      throw new Error("This Google account is not authorized.");
     }
 
     currentUser = user;
@@ -269,684 +149,265 @@
     return user;
   }
 
-  // IMAGE UPLOAD
+  // =========================================
+  // STORAGE UPLOAD
+  // =========================================
+
   async function upload(file) {
     if (!file) return null;
 
+    if (!file.type || !file.type.startsWith("image/")) {
+      throw new Error("Please select an image file.");
+    }
+
     if (file.size > 8 * 1024 * 1024) {
-      throw new Error(
-        "Each image must be smaller than 8 MB."
-      );
+      throw new Error(`"${file.name}" exceeds the 8 MB limit.`);
     }
 
-    if (!file.type.startsWith("image/")) {
-      throw new Error("Please choose an image file.");
-    }
+    const user = currentUser || await ensureAdminUser();
 
-    const user = await ensureAdminUser();
+    const extension =
+      file.name.split(".").pop()?.toLowerCase() || "jpg";
 
-    const ext = (file.name.split(".").pop() || "jpg")
-      .toLowerCase()
-      .replace(/[^a-z0-9]/g, "");
+    const safeExtension = /^[a-z0-9]+$/.test(extension)
+      ? extension
+      : "jpg";
 
     const path =
-      `${user.id}/${crypto.randomUUID()}.${ext}`;
+      `${user.id}/${crypto.randomUUID()}.${safeExtension}`;
 
-    const { data, error } = await db.storage
-      .from("portfolio-images")
+    const { error } = await db.storage
+      .from(BUCKET)
       .upload(path, file, {
+        cacheControl: "3600",
         upsert: false,
         contentType: file.type
       });
 
-    if (error) {
-      console.error("STORAGE UPLOAD ERROR:", error);
+    if (error) throw error;
 
-      throw new Error(
-        "Image upload failed: " + error.message
-      );
-    }
-
-    return data.path;
+    return path;
   }
 
-  // DELETE REMOVED ADDITIONAL PHOTOS FROM STORAGE
-  async function deleteStorageImages(paths) {
-    const validPaths = paths.filter(path =>
-      typeof path === "string" &&
-      path &&
-      !path.startsWith("http")
-    );
+  async function removeStorageFiles(paths) {
+    const validPaths = [...new Set((paths || []).filter(Boolean))];
 
     if (!validPaths.length) return;
 
     const { error } = await db.storage
-      .from("portfolio-images")
+      .from(BUCKET)
       .remove(validPaths);
 
     if (error) {
-      console.warn(
-        "SOME REMOVED IMAGES COULD NOT BE DELETED:",
-        error
-      );
+      console.warn("Storage cleanup warning:", error.message);
     }
   }
 
-  // LOAD ADMIN LISTS
-  async function list(table, target) {
-    const container = $(target);
+  // =========================================
+  // ARTWORK ADDITIONAL PHOTOS
+  // =========================================
 
-    if (!container || !db) return;
+  async function loadArtworkImages(artworkId) {
+    const container = $("#existingArtworkImages");
+
+    if (!container) return;
+
+    if (!artworkId) {
+      container.innerHTML =
+        '<p class="muted">Save the artwork first before managing its additional photos.</p>';
+      return;
+    }
+
+    container.innerHTML = '<p class="muted">Loading photos...</p>';
 
     const { data, error } = await db
-      .from(table)
+      .from("artwork_images")
       .select("*")
-      .order("created_at", { ascending: false });
+      .eq("artwork_id", artworkId)
+      .order("sort_order", { ascending: true });
 
     if (error) {
-      console.error("LOAD ERROR - " + table + ":", error);
-
-      container.textContent =
-        "Unable to load items: " + error.message;
-
-      return;
-    }
-
-    if (!data?.length) {
       container.innerHTML =
-        '<p class="muted">Nothing here yet. Add your first item.</p>';
-
+        `<p class="form-status">Unable to load photos: ${esc(error.message)}</p>`;
       return;
     }
 
-    container.innerHTML = data.map(x => {
-      const hasImage =
-        (table === "artworks" || table === "stories") &&
-        !!x.image_path;
+    if (!data || data.length === 0) {
+      container.innerHTML =
+        '<p class="muted">No additional photos uploaded yet.</p>';
+      return;
+    }
 
-      const url = hasImage
-        ? imageUrl(x.image_path)
-        : "";
-
-      const meta = table === "artworks"
-        ? [
-            x.year,
-            x.category,
-            x.published ? "Published" : "Draft",
-            x.availability || "Available",
-            Array.isArray(x.additional_images)
-              ? `${x.additional_images.length} extra photos`
-              : ""
-          ].filter(Boolean).join(" · ")
-
-        : table === "stories"
-          ? (x.date_label || "Story")
-
-          : [
-              x.year,
-              x.organization,
-              x.recognition
-            ].filter(Boolean).join(" · ");
+    container.innerHTML = data.map((photo) => {
+      const url = imageUrl(photo.image_path);
 
       return `
-        <article class="admin-item">
+        <div class="existing-artwork-image" data-image-id="${esc(photo.id)}">
+          <img
+            src="${esc(url)}"
+            alt="${esc(photo.image_alt || "Artwork detail")}"
+            loading="lazy"
+          >
 
-          ${hasImage ? `
-            <a
-              class="admin-thumb"
-              href="${esc(url)}"
-              target="_blank"
-              rel="noopener noreferrer"
-              title="Open full-size image"
-              style="display:block;flex-shrink:0;"
+          <div class="existing-artwork-image-info">
+            <span>${esc(photo.image_alt || "Artwork photo")}</span>
+
+            <button
+              type="button"
+              class="button button-outline remove-artwork-image"
+              data-image-id="${esc(photo.id)}"
+              data-image-path="${esc(photo.image_path)}"
             >
-              <img
-                src="${esc(url)}"
-                alt="${esc(x.title || "Uploaded image")}"
-                loading="lazy"
-                style="
-                  width:84px;
-                  height:84px;
-                  object-fit:cover;
-                  border-radius:6px;
-                  display:block;
-                "
-              >
-            </a>
-          ` : ""}
-
-          <div style="flex:1;min-width:0;">
-
-            <strong>${esc(x.title || x.name || "Untitled")}</strong>
-
-            <p>${esc(meta)}</p>
-
+              REMOVE
+            </button>
           </div>
-
-          <div class="admin-actions">
-            <button data-edit="${esc(x.id)}">EDIT</button>
-            <button data-delete="${esc(x.id)}">DELETE</button>
-          </div>
-
-        </article>
+        </div>
       `;
     }).join("");
-
-    container.querySelectorAll("[data-edit]").forEach(button => {
-      button.addEventListener("click", () => {
-        const item = data.find(
-          x => x.id === button.dataset.edit
-        );
-
-        if (item) setMode(table, item);
-      });
-    });
-
-    container.querySelectorAll("[data-delete]").forEach(button => {
-      button.addEventListener("click", async () => {
-        if (!confirm("Delete this item?")) return;
-
-        try {
-          await ensureAdminUser();
-
-          const { error } = await db
-            .from(table)
-            .delete()
-            .eq("id", button.dataset.delete);
-
-          if (error) throw error;
-
-          await refresh();
-
-        } catch (e) {
-          console.error("DELETE ERROR:", e);
-          alert(e.message);
-        }
-      });
-    });
   }
 
-  // REFRESH DASHBOARD
-  async function refresh() {
-    await list("artworks", "#artworkAdminList");
-    await list("stories", "#storyAdminList");
-    await list("awards", "#awardAdminList");
-    await loadInquiries();
-  }
+  async function saveAdditionalImages(artworkId, files) {
+    const selectedFiles = Array.from(files || []);
 
-  // INBOX MANAGEMENT
-  async function loadInquiries() {
-    const container = $("#inquiryList");
+    if (!selectedFiles.length) return;
 
-    if (!container || !db) return;
-
-    const { data, error } = await db
-      .from("inquiries")
-      .select("*")
-      .order("created_at", { ascending: false })
-      .limit(100);
-
-    if (error) {
-      console.error("INQUIRIES ERROR:", error);
-
-      container.textContent =
-        "Unable to load messages: " + error.message;
-
-      return;
-    }
-
-    if (!data?.length) {
-      container.innerHTML =
-        '<p class="muted">No messages yet.</p>';
-
-      return;
-    }
-
-    const unreadCount =
-      data.filter(x => !x.is_read).length;
-
-    const priorityCount =
-      data.filter(x => x.is_priority).length;
-
-    container.innerHTML = `
-      <div class="inbox-summary" style="
-        display:flex;
-        flex-wrap:wrap;
-        gap:10px;
-        margin-bottom:22px;
-      ">
-
-        <span style="
-          padding:7px 12px;
-          background:#f1eee6;
-          border-radius:4px;
-          font-size:12px;
-        ">${unreadCount} UNREAD</span>
-
-        <span style="
-          padding:7px 12px;
-          background:#f8e9e7;
-          border-radius:4px;
-          font-size:12px;
-        ">${priorityCount} PRIORITY</span>
-
-        <span style="
-          padding:7px 12px;
-          background:#eee;
-          border-radius:4px;
-          font-size:12px;
-        ">${data.length} TOTAL</span>
-
-      </div>
-
-      <div class="inbox-messages">
-
-        ${data.map(x => `
-          <article class="inquiry-item" style="
-            padding:20px;
-            margin-bottom:14px;
-            border:1px solid ${x.is_priority ? "#b58b3b" : "#dedbd4"};
-            border-left:4px solid ${
-              x.is_priority
-                ? "#b58b3b"
-                : !x.is_read
-                  ? "#555"
-                  : "#d5d2ca"
-            };
-            background:${x.is_read ? "#fff" : "#faf9f5"};
-            border-radius:5px;
-          ">
-
-            <div style="
-              display:flex;
-              flex-wrap:wrap;
-              justify-content:space-between;
-              align-items:center;
-              gap:8px;
-              margin-bottom:12px;
-            ">
-
-              <div style="
-                display:flex;
-                gap:7px;
-                flex-wrap:wrap;
-              ">
-
-                ${!x.is_read ? `
-                  <span style="
-                    background:#eee9dc;
-                    padding:5px 9px;
-                    font-size:10px;
-                    letter-spacing:1px;
-                  ">UNREAD</span>
-                ` : `
-                  <span style="
-                    background:#eee;
-                    padding:5px 9px;
-                    font-size:10px;
-                    letter-spacing:1px;
-                  ">READ</span>
-                `}
-
-                ${x.is_priority ? `
-                  <span style="
-                    background:#f5e5c7;
-                    color:#79551d;
-                    padding:5px 9px;
-                    font-size:10px;
-                    letter-spacing:1px;
-                  ">★ PRIORITY</span>
-                ` : ""}
-
-              </div>
-
-              <span style="font-size:11px;color:#777;">
-                ${esc(new Date(x.created_at).toLocaleString())}
-              </span>
-
-            </div>
-
-            <div class="inquiry-top">
-              <strong>${esc(x.name)}</strong>
-              <a href="mailto:${encodeURIComponent(x.email)}">
-                ${esc(x.email)}
-              </a>
-            </div>
-
-            <h3 style="margin:14px 0 8px;">
-              ${esc(x.subject || "General inquiry")}
-            </h3>
-
-            <p style="
-              white-space:pre-wrap;
-              line-height:1.8;
-              overflow-wrap:anywhere;
-            ">${esc(x.message)}</p>
-
-            <div style="
-              display:flex;
-              flex-wrap:wrap;
-              gap:8px;
-              margin-top:18px;
-            ">
-
-              <button
-                type="button"
-                data-read="${esc(x.id)}"
-                data-value="${x.is_read ? "true" : "false"}"
-                style="padding:9px 12px;cursor:pointer;"
-              >
-                ${x.is_read ? "MARK UNREAD" : "MARK READ"}
-              </button>
-
-              <button
-                type="button"
-                data-priority="${esc(x.id)}"
-                data-value="${x.is_priority ? "true" : "false"}"
-                style="padding:9px 12px;cursor:pointer;"
-              >
-                ${x.is_priority ? "★ REMOVE PRIORITY" : "☆ MARK PRIORITY"}
-              </button>
-
-              <button
-                type="button"
-                data-inquiry-delete="${esc(x.id)}"
-                style="
-                  padding:9px 12px;
-                  cursor:pointer;
-                  color:#a33;
-                "
-              >
-                DELETE
-              </button>
-
-            </div>
-          </article>
-        `).join("")}
-
-      </div>
-    `;
-
-    container.querySelectorAll("[data-read]").forEach(button => {
-      button.addEventListener("click", async () => {
-        const id = button.dataset.read;
-        const currentValue =
-          button.dataset.value === "true";
-
-        button.disabled = true;
-
-        try {
-          await ensureAdminUser();
-
-          const { error } = await db
-            .from("inquiries")
-            .update({ is_read: !currentValue })
-            .eq("id", id);
-
-          if (error) throw error;
-
-          await loadInquiries();
-
-        } catch (e) {
-          console.error("READ STATUS ERROR:", e);
-          alert("Unable to update message status: " + e.message);
-          button.disabled = false;
-        }
-      });
-    });
-
-    container.querySelectorAll("[data-priority]").forEach(button => {
-      button.addEventListener("click", async () => {
-        const id = button.dataset.priority;
-        const currentValue =
-          button.dataset.value === "true";
-
-        button.disabled = true;
-
-        try {
-          await ensureAdminUser();
-
-          const { error } = await db
-            .from("inquiries")
-            .update({ is_priority: !currentValue })
-            .eq("id", id);
-
-          if (error) throw error;
-
-          await loadInquiries();
-
-        } catch (e) {
-          console.error("PRIORITY ERROR:", e);
-          alert("Unable to update priority: " + e.message);
-          button.disabled = false;
-        }
-      });
-    });
-
-    container.querySelectorAll("[data-inquiry-delete]").forEach(button => {
-      button.addEventListener("click", async () => {
-        const confirmed = confirm(
-          "Are you sure you want to permanently delete this message?"
-        );
-
-        if (!confirmed) return;
-
-        button.disabled = true;
-
-        try {
-          await ensureAdminUser();
-
-          const { error } = await db
-            .from("inquiries")
-            .delete()
-            .eq("id", button.dataset.inquiryDelete);
-
-          if (error) throw error;
-
-          await loadInquiries();
-
-        } catch (e) {
-          console.error("INQUIRY DELETE ERROR:", e);
-          alert("Unable to delete message: " + e.message);
-          button.disabled = false;
-        }
-      });
-    });
-  }
-
-  // LOAD PROFILE
-  async function loadProfile() {
-    const f = $("#profileForm");
-
-    if (!f || !db) {
-      console.error(
-        "PROFILE LOAD: Form or Supabase client is missing."
-      );
-      return;
-    }
-
-    const { data, error } = await db
-      .from("site_profile")
-      .select("*")
-      .eq("id", 1)
-      .maybeSingle();
-
-    if (error) {
-      console.error("PROFILE LOAD ERROR:", error);
-      return;
-    }
-
-    if (data) {
-      f.elements.namedItem("artist_name").value =
-        data.artist_name || "";
-
-      f.elements.namedItem("hero_intro").value =
-        data.hero_intro || "";
-
-      f.elements.namedItem("bio").value =
-        data.bio || "";
-    }
-  }
-
-  // LOGIN / DASHBOARD
-  function showLogin() {
-    currentUser = null;
-
-    $("#loginPanel").hidden = false;
-    $("#dashboard").hidden = true;
-  }
-
-  async function showDashboard(user) {
-    if (dashboardLoading) return;
-
-    dashboardLoading = true;
+    const uploadedPaths = [];
 
     try {
-      currentUser = user;
+      for (let index = 0; index < selectedFiles.length; index++) {
+        const file = selectedFiles[index];
 
-      $("#loginPanel").hidden = true;
-      $("#dashboard").hidden = false;
-      $("#userEmail").textContent = user.email || "";
+        const path = await upload(file);
 
-      await refresh();
-      await loadProfile();
+        if (!path) continue;
 
-      console.log(
-        "MORS ART DASHBOARD READY:",
-        user.email
-      );
+        uploadedPaths.push(path);
 
-    } catch (e) {
-      console.error("DASHBOARD ERROR:", e);
+        const { error } = await db
+          .from("artwork_images")
+          .insert({
+            artwork_id: artworkId,
+            image_path: path,
+            image_alt: file.name.replace(/\.[^/.]+$/, ""),
+            sort_order: Date.now() + index
+          });
 
-    } finally {
-      dashboardLoading = false;
-    }
-  }
-
-  async function checkSession() {
-    if (!db) {
-      status(
-        "#loginStatus",
-        "First complete the Supabase setup in README.md and config.js."
-      );
-
-      $("#googleLogin").disabled = true;
-      return;
-    }
-
-    db.auth.onAuthStateChange((_event, session) => {
-      setTimeout(() => {
-        if (session?.user) {
-          showDashboard(session.user);
-        } else {
-          showLogin();
-        }
-      }, 0);
-    });
-
-    const { data, error } = await db.auth.getSession();
-
-    if (error) {
-      console.error("SESSION ERROR:", error);
-      status("#loginStatus", error.message);
-      return;
-    }
-
-    if (data.session?.user) {
-      await showDashboard(data.session.user);
-    } else {
-      showLogin();
-    }
-  }
-
-  // GOOGLE LOGIN
-  $("#googleLogin").addEventListener("click", async () => {
-    if (!db) return;
-
-    const redirect = location.href
-      .split("?")[0]
-      .split("#")[0];
-
-    const { error } = await db.auth.signInWithOAuth({
-      provider: "google",
-      options: {
-        redirectTo: redirect,
-        queryParams: {
-          access_type: "offline",
-          prompt: "select_account"
-        }
+        if (error) throw error;
       }
-    });
-
-    if (error) {
-      status("#loginStatus", error.message);
+    } catch (error) {
+      await removeStorageFiles(uploadedPaths);
+      throw error;
     }
-  });
+  }
 
-  // LOGOUT
-  $("#logoutBtn").addEventListener("click", async () => {
-    if (!db) return;
+  async function deleteArtworkImage(imageId, imagePath) {
+    if (!confirm("Remove this additional artwork photo?")) return;
 
-    const { error } = await db.auth.signOut();
+    try {
+      const { error } = await db
+        .from("artwork_images")
+        .delete()
+        .eq("id", imageId);
 
-    if (error) {
-      alert(error.message);
-      return;
+      if (error) throw error;
+
+      await removeStorageFiles([imagePath]);
+
+      await loadArtworkImages(currentItem?.id);
+
+      setStatus("#editorStatus", "Photo removed successfully.", "success");
+
+    } catch (error) {
+      setStatus("#editorStatus", error.message, "error");
+    }
+  }
+
+  // =========================================
+  // EDITOR MODE
+  // =========================================
+
+  function setMode(kind, item = null) {
+    currentKind = kind;
+    currentItem = item;
+
+    editorForm.reset();
+
+    setStatus("#editorStatus", "");
+
+    const artworkFields = $("#artworkFields");
+    const storyFields = $("#storyFields");
+    const awardFields = $("#awardFields");
+
+    artworkFields.hidden = kind !== "artworks";
+    storyFields.hidden = kind !== "stories";
+    awardFields.hidden = kind !== "awards";
+
+    $("#editorTitle").textContent =
+      item ? `Edit ${kind === "artworks" ? "artwork" : kind.slice(0, -1)}` :
+      `Add ${kind === "artworks" ? "artwork" : kind.slice(0, -1)}`;
+
+    setField("id", item?.id || "");
+    setField("title", item?.title || "");
+    setField("published", item?.published ?? true);
+
+    if (kind === "artworks") {
+      setField("category", item?.category || "Painting");
+      setField("artwork_year", item?.year || "");
+      setField("dimensions", item?.dimensions || "");
+      setField("medium", item?.medium || "");
+      setField("image_alt", item?.image_alt || "");
+      setField("artwork_description", item?.description || "");
+
+      setField("price", item?.price || "");
+      setField("current_holder", item?.current_holder || "");
+      setField("artwork_status", item?.artwork_status || "");
+
+      setField("youtube_url", item?.youtube_url || "");
+      setField("facebook_url", item?.facebook_url || "");
+      setField("instagram_url", item?.instagram_url || "");
+
+      setField("show_price", item?.show_price ?? false);
+      setField("show_current_holder", item?.show_current_holder ?? false);
+      setField("show_status", item?.show_status ?? false);
+
+      setField("show_gallery", item?.show_gallery ?? true);
+      setField("show_description", item?.show_description ?? true);
+
+      setField("show_youtube", item?.show_youtube ?? true);
+      setField("show_facebook", item?.show_facebook ?? true);
+      setField("show_instagram", item?.show_instagram ?? true);
+
+      setField("show_inquiry", item?.show_inquiry ?? true);
+
+      loadArtworkImages(item?.id || null);
+
+    } else if (kind === "stories") {
+      setField("date_label", item?.date_label || "");
+      setField("body", item?.body || "");
+
+    } else if (kind === "awards") {
+      setField("organization", item?.organization || "");
+      setField("award_year", item?.year || "");
+      setField("recognition", item?.recognition || "");
+      setField("award_description", item?.description || "");
     }
 
-    showLogin();
-  });
+    if (editorDialog && !editorDialog.open) {
+      editorDialog.showModal();
+    }
+  }
 
-  // DASHBOARD TABS
-  document.querySelectorAll(".tab").forEach(button => {
-    button.addEventListener("click", () => {
-      document.querySelectorAll(".tab").forEach(x =>
-        x.classList.remove("active")
-      );
+  // =========================================
+  // SHOW ALL / HIDE ALL VISIBILITY
+  // =========================================
 
-      document.querySelectorAll(".tab-panel").forEach(x =>
-        x.hidden = true
-      );
+  function setAllArtworkVisibility(visible) {
+    const controls = editorForm.querySelectorAll(
+      '#artworkFields input[type="checkbox"][name^="show_"]'
+    );
 
-      button.classList.add("active");
-
-      const panel = $("#panel-" + button.dataset.tab);
-
-      if (panel) panel.hidden = false;
-    });
-  });
-
-  // NEW ITEMS
-  $("#newArtwork").addEventListener("click", () =>
-    setMode("artworks")
-  );
-
-  $("#newStory").addEventListener("click", () =>
-    setMode("stories")
-  );
-
-  $("#newAward").addEventListener("click", () =>
-    setMode("awards")
-  );
-
-  // CLOSE EDITOR
-  $("#closeDialog").addEventListener("click", () =>
-    dialog.close()
-  );
-
-  // SHOW ALL / HIDE ALL VISIBILITY SETTINGS
-  function setAllArtworkVisibility(value) {
-    [
-      "show_price",
-      "show_collector",
-      "show_additional_images",
-      "show_social_links",
-      "show_description",
-      "show_inquiry"
-    ].forEach(name => {
-      const field = getField(name);
-      if (field) field.checked = value;
+    controls.forEach((checkbox) => {
+      checkbox.checked = visible;
     });
   }
 
@@ -958,307 +419,799 @@
     setAllArtworkVisibility(false);
   });
 
-  // SAVE ARTWORK, STORY, OR MILESTONE
-  $("#saveItem").addEventListener("click", async () => {
-    const f = $("#editorForm");
-    const fd = new FormData(f);
-    const id = fd.get("id");
+  // =========================================
+  // ADMIN LISTS
+  // =========================================
 
-    const button = $("#saveItem");
-    const originalText = button.textContent;
+  async function list(table, target) {
+    const container = $(target);
 
-    const payload = {
-      title: String(fd.get("title") || "").trim(),
-      published: fd.get("published") === "on"
-    };
+    if (!container) return;
 
-    button.disabled = true;
-    button.textContent = "SAVING...";
+    container.innerHTML = '<p class="muted">Loading...</p>';
 
-    status("#editorStatus", "Checking login...");
+    const { data, error } = await db
+      .from(table)
+      .select("*")
+      .order("created_at", { ascending: false });
 
-    let stage = "Authentication";
-    let uploadedPaths = [];
+    if (error) {
+      container.innerHTML =
+        `<p class="form-status">Unable to load ${esc(table)}: ${esc(error.message)}</p>`;
+      return;
+    }
+
+    if (!data || data.length === 0) {
+      container.innerHTML = '<p class="muted">No items yet.</p>';
+      return;
+    }
+
+    container.innerHTML = data.map((item) => {
+      const imagePath = item.image_path;
+      const url = imagePath ? imageUrl(imagePath) : "";
+
+      let meta = "";
+
+      if (table === "artworks") {
+        meta = [
+          item.category,
+          item.year,
+          item.medium,
+          item.published ? "Published" : "Draft"
+        ].filter(Boolean).join(" · ");
+
+      } else if (table === "stories") {
+        meta = [
+          item.date_label,
+          item.published ? "Published" : "Draft"
+        ].filter(Boolean).join(" · ");
+
+      } else {
+        meta = [
+          item.organization,
+          item.year,
+          item.recognition,
+          item.published ? "Published" : "Draft"
+        ].filter(Boolean).join(" · ");
+      }
+
+      return `
+        <article class="admin-item" data-id="${esc(item.id)}">
+
+          ${url ? `
+            <img
+              class="admin-thumb"
+              src="${esc(url)}"
+              alt=""
+              loading="lazy"
+            >
+          ` : ""}
+
+          <div class="admin-item-copy">
+            <strong>${esc(item.title || "Untitled")}</strong>
+            <p class="muted">${esc(meta)}</p>
+          </div>
+
+          <div class="admin-item-actions">
+            <button
+              type="button"
+              class="button button-outline edit-item"
+              data-id="${esc(item.id)}"
+              data-kind="${esc(table)}"
+            >
+              EDIT
+            </button>
+
+            <button
+              type="button"
+              class="button button-outline delete-item"
+              data-id="${esc(item.id)}"
+              data-kind="${esc(table)}"
+            >
+              DELETE
+            </button>
+          </div>
+
+        </article>
+      `;
+    }).join("");
+  }
+
+  async function refresh() {
+    await Promise.all([
+      list("artworks", "#artworkAdminList"),
+      list("stories", "#storyAdminList"),
+      list("awards", "#awardAdminList"),
+      loadInquiries()
+    ]);
+  }
+
+  // =========================================
+  // DELETE CONTENT
+  // =========================================
+
+  async function deleteItem(table, id) {
+    if (!confirm("Are you sure you want to delete this item?")) {
+      return;
+    }
+
+    try {
+      if (table === "artworks") {
+        const { data: photos, error: photoError } = await db
+          .from("artwork_images")
+          .select("image_path")
+          .eq("artwork_id", id);
+
+        if (photoError) throw photoError;
+
+        const { data: artwork, error: artworkError } = await db
+          .from("artworks")
+          .select("image_path")
+          .eq("id", id)
+          .single();
+
+        if (artworkError) throw artworkError;
+
+        const paths = [
+          artwork?.image_path,
+          ...(photos || []).map((photo) => photo.image_path)
+        ].filter(Boolean);
+
+        const { error } = await db
+          .from("artworks")
+          .delete()
+          .eq("id", id);
+
+        if (error) throw error;
+
+        await removeStorageFiles(paths);
+
+      } else {
+        const { data: item, error: findError } = await db
+          .from(table)
+          .select("image_path")
+          .eq("id", id)
+          .maybeSingle();
+
+        if (findError) throw findError;
+
+        const { error } = await db
+          .from(table)
+          .delete()
+          .eq("id", id);
+
+        if (error) throw error;
+
+        if (item?.image_path) {
+          await removeStorageFiles([item.image_path]);
+        }
+      }
+
+      await refresh();
+
+    } catch (error) {
+      alert(`Delete failed: ${error.message}`);
+    }
+  }
+
+  // =========================================
+  // SAVE CONTENT
+  // =========================================
+
+  async function saveItem() {
+    const saveButton = $("#saveItem");
+
+    setButtonLoading(saveButton, true);
+
+    setStatus("#editorStatus", "Saving...");
 
     try {
       await ensureAdminUser();
 
-      // ARTWORK
-      if (kind === "artworks") {
-        const oldImages = [...currentAdditionalImages];
+      const id = getValue("id");
+      const title = getValue("title");
 
-        Object.assign(payload, {
-          category: fd.get("category"),
-          year: fd.get("artwork_year"),
-          dimensions: fd.get("dimensions"),
-          medium: fd.get("medium"),
-          image_alt: fd.get("image_alt"),
-          description: fd.get("artwork_description"),
-
-          price: String(fd.get("price") || "").trim(),
-          collector: String(fd.get("collector") || "").trim(),
-          availability: fd.get("availability") || "Available",
-
-          youtube_url: String(fd.get("youtube_url") || "").trim(),
-          facebook_url: String(fd.get("facebook_url") || "").trim(),
-          instagram_url: String(fd.get("instagram_url") || "").trim(),
-
-          show_price: fd.get("show_price") === "on",
-          show_collector: fd.get("show_collector") === "on",
-          show_additional_images: fd.get("show_additional_images") === "on",
-          show_social_links: fd.get("show_social_links") === "on",
-          show_description: fd.get("show_description") === "on",
-          show_inquiry: fd.get("show_inquiry") === "on"
-        });
-
-        // MAIN IMAGE
-        const mainFile =
-          f.elements.namedItem("artwork_image").files[0];
-
-        if (mainFile) {
-          stage = "Main artwork image upload";
-
-          status(
-            "#editorStatus",
-            "Uploading main artwork image..."
-          );
-
-          payload.image_path = await upload(mainFile);
-
-          if (payload.image_path) {
-            uploadedPaths.push(payload.image_path);
-          }
-        }
-
-        // ADDITIONAL IMAGES
-        const additionalFiles = Array.from(
-          f.elements.namedItem("additional_images").files || []
-        );
-
-        if (additionalFiles.length) {
-          stage = "Additional photo upload";
-
-          if (additionalFiles.length > 20) {
-            throw new Error(
-              "You can upload a maximum of 20 additional photos at a time."
-            );
-          }
-
-          const newPaths = [];
-
-          for (let i = 0; i < additionalFiles.length; i++) {
-            status(
-              "#editorStatus",
-              `Uploading additional photo ${i + 1} of ${additionalFiles.length}...`
-            );
-
-            const path = await upload(additionalFiles[i]);
-
-            if (path) {
-              newPaths.push(path);
-              uploadedPaths.push(path);
-            }
-          }
-
-          currentAdditionalImages = [
-            ...currentAdditionalImages,
-            ...newPaths
-          ];
-        }
-
-        payload.additional_images = currentAdditionalImages;
-
-        // SAVE DATABASE
-        stage = "Saving artwork information";
-
-        status(
-          "#editorStatus",
-          "Saving artwork information..."
-        );
-
-        let result;
-
-        if (id) {
-          result = await db
-            .from("artworks")
-            .update(payload)
-            .eq("id", id);
-        } else {
-          result = await db
-            .from("artworks")
-            .insert(payload);
-        }
-
-        if (result.error) throw result.error;
-
-        // DELETE PHOTOS REMOVED FROM THE EDITOR
-        const removedImages = oldImages.filter(
-          path => !currentAdditionalImages.includes(path)
-        );
-
-        if (removedImages.length) {
-          await deleteStorageImages(removedImages);
-        }
-
-      } else {
-        // STORY
-        if (kind === "stories") {
-          Object.assign(payload, {
-            date_label: fd.get("date_label"),
-            body: fd.get("body")
-          });
-
-          const file =
-            f.elements.namedItem("story_image").files[0];
-
-          if (file) {
-            stage = "Story image upload";
-
-            status(
-              "#editorStatus",
-              "Uploading story image..."
-            );
-
-            payload.image_path = await upload(file);
-
-            if (payload.image_path) {
-              uploadedPaths.push(payload.image_path);
-            }
-          }
-        }
-
-        // MILESTONE / AWARD
-        if (kind === "awards") {
-          Object.assign(payload, {
-            organization: fd.get("organization"),
-            year: fd.get("award_year"),
-            recognition: fd.get("recognition"),
-            description: fd.get("award_description")
-          });
-        }
-
-        stage = "Saving to database";
-
-        status(
-          "#editorStatus",
-          "Saving information to database..."
-        );
-
-        let result;
-
-        if (id) {
-          result = await db
-            .from(kind)
-            .update(payload)
-            .eq("id", id);
-        } else {
-          result = await db
-            .from(kind)
-            .insert(payload);
-        }
-
-        if (result.error) throw result.error;
+      if (!title) {
+        throw new Error("Please enter a title.");
       }
 
-      status(
-        "#editorStatus",
-        "Saved successfully!"
-      );
+      let table = currentKind;
+      let payload = {
+        title,
+        published: isChecked("published")
+      };
 
-      currentAdditionalImages = [];
+      if (currentKind === "artworks") {
+        payload = {
+          ...payload,
 
-      await refresh();
-      dialog.close();
+          category: getValue("category") || "Painting",
+          year: getValue("artwork_year"),
+          dimensions: getValue("dimensions"),
+          medium: getValue("medium"),
+          image_alt: getValue("image_alt"),
+          description: getValue("artwork_description"),
 
-    } catch (e) {
-      console.error("MORS ART ERROR AT:", stage);
-      console.error("MORS ART ERROR DETAILS:", e);
+          price: getValue("price"),
+          current_holder: getValue("current_holder"),
+          artwork_status: getValue("artwork_status"),
 
-      // CLEAN UP NEWLY UPLOADED FILES IF SAVE FAILED
-      if (uploadedPaths.length) {
-        await deleteStorageImages(uploadedPaths);
-      }
+          youtube_url: getValue("youtube_url"),
+          facebook_url: getValue("facebook_url"),
+          instagram_url: getValue("instagram_url"),
 
-      status(
-        "#editorStatus",
-        stage + " failed: " +
-        (e.message || "Unknown error")
-      );
+          show_price: isChecked("show_price"),
+          show_current_holder: isChecked("show_current_holder"),
+          show_status: isChecked("show_status"),
 
-    } finally {
-      button.disabled = false;
-      button.textContent = originalText;
-    }
-  });
+          show_gallery: isChecked("show_gallery"),
+          show_description: isChecked("show_description"),
 
-  // SAVE PROFILE
-  const profileForm = $("#profileForm");
+          show_youtube: isChecked("show_youtube"),
+          show_facebook: isChecked("show_facebook"),
+          show_instagram: isChecked("show_instagram"),
 
-  if (profileForm) {
-    profileForm.addEventListener("submit", async e => {
-      e.preventDefault();
+          show_inquiry: isChecked("show_inquiry"),
 
-      const f = e.currentTarget;
-      const saveButton = f.querySelector("button");
-      const originalText =
-        saveButton?.textContent || "";
-
-      if (saveButton) {
-        saveButton.disabled = true;
-        saveButton.textContent = "SAVING...";
-      }
-
-      status("#profileStatus", "Saving profile...");
-
-      try {
-        await ensureAdminUser();
-
-        const payload = {
-          id: 1,
-          artist_name:
-            f.elements.namedItem("artist_name").value,
-
-          hero_intro:
-            f.elements.namedItem("hero_intro").value,
-
-          bio:
-            f.elements.namedItem("bio").value
+          image_path: currentItem?.image_path || null
         };
 
-        const { error } = await db
-          .from("site_profile")
-          .upsert(payload, { onConflict: "id" });
+        const mainImage = getField("artwork_image")?.files?.[0];
+
+        if (mainImage) {
+          const newPath = await upload(mainImage);
+          payload.image_path = newPath;
+        }
+
+      } else if (currentKind === "stories") {
+        payload = {
+          ...payload,
+          date_label: getValue("date_label"),
+          body: getValue("body"),
+          image_path: currentItem?.image_path || null
+        };
+
+        const storyImage = getField("story_image")?.files?.[0];
+
+        if (storyImage) {
+          payload.image_path = await upload(storyImage);
+        }
+
+      } else if (currentKind === "awards") {
+        payload = {
+          ...payload,
+          organization: getValue("organization"),
+          year: getValue("award_year"),
+          recognition: getValue("recognition"),
+          description: getValue("award_description")
+        };
+      }
+
+      let savedItem;
+
+      if (id) {
+        const { data, error } = await db
+          .from(table)
+          .update(payload)
+          .eq("id", id)
+          .select()
+          .single();
 
         if (error) throw error;
 
-        status(
-          "#profileStatus",
-          "Profile saved successfully!"
-        );
+        savedItem = data;
 
-      } catch (error) {
-        console.error("PROFILE SAVE ERROR:", error);
+      } else {
+        const { data, error } = await db
+          .from(table)
+          .insert(payload)
+          .select()
+          .single();
 
-        status(
-          "#profileStatus",
-          error.message || "Unable to save profile."
-        );
+        if (error) throw error;
 
-      } finally {
-        if (saveButton) {
-          saveButton.disabled = false;
-          saveButton.textContent = originalText;
+        savedItem = data;
+      }
+
+      // Save additional artwork photos after the artwork exists.
+      if (currentKind === "artworks") {
+        const additionalFiles =
+          getField("additional_images")?.files || [];
+
+        if (additionalFiles.length) {
+          await saveAdditionalImages(savedItem.id, additionalFiles);
         }
+      }
+
+      currentItem = savedItem;
+
+      await refresh();
+
+      setStatus(
+        "#editorStatus",
+        "Saved successfully!",
+        "success"
+      );
+
+      editorDialog.close();
+
+      editorForm.reset();
+
+    } catch (error) {
+      console.error("Save error:", error);
+
+      setStatus(
+        "#editorStatus",
+        error.message || "Unable to save. Please try again.",
+        "error"
+      );
+
+    } finally {
+      setButtonLoading(saveButton, false, "SAVE");
+    }
+  }
+
+  // =========================================
+  // PROFILE
+  // =========================================
+
+  async function loadProfile() {
+    const { data, error } = await db
+      .from("site_profile")
+      .select("*")
+      .limit(1)
+      .maybeSingle();
+
+    if (error) {
+      setStatus("#profileStatus", error.message, "error");
+      return;
+    }
+
+    if (!data) return;
+
+    setField("artist_name", data.artist_name || "");
+    setField("hero_intro", data.hero_intro || "");
+    setField("bio", data.bio || "");
+  }
+
+  async function saveProfile(event) {
+    event.preventDefault();
+
+    const form = event.currentTarget;
+    const button = form.querySelector('button[type="submit"], button:not([type])');
+
+    setButtonLoading(button, true, "SAVE PROFILE");
+
+    setStatus("#profileStatus", "Saving profile...");
+
+    try {
+      await ensureAdminUser();
+
+      const { data: existing, error: readError } = await db
+        .from("site_profile")
+        .select("id")
+        .limit(1)
+        .maybeSingle();
+
+      if (readError) throw readError;
+
+      const payload = {
+        artist_name: form.elements.artist_name.value.trim(),
+        hero_intro: form.elements.hero_intro.value.trim(),
+        bio: form.elements.bio.value.trim()
+      };
+
+      let result;
+
+      if (existing?.id) {
+        result = await db
+          .from("site_profile")
+          .update(payload)
+          .eq("id", existing.id);
+
+      } else {
+        result = await db
+          .from("site_profile")
+          .insert(payload);
+      }
+
+      if (result.error) throw result.error;
+
+      setStatus("#profileStatus", "Profile saved successfully!", "success");
+
+    } catch (error) {
+      setStatus("#profileStatus", error.message, "error");
+
+    } finally {
+      setButtonLoading(button, false, "SAVE PROFILE");
+    }
+  }
+
+  // =========================================
+  // INQUIRIES
+  // =========================================
+
+  async function loadInquiries() {
+    const container = $("#inquiryList");
+
+    if (!container) return;
+
+    container.innerHTML = '<p class="muted">Loading messages...</p>';
+
+    const { data, error } = await db
+      .from("inquiries")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      container.innerHTML =
+        `<p class="form-status">${esc(error.message)}</p>`;
+      return;
+    }
+
+    if (!data || data.length === 0) {
+      container.innerHTML = '<p class="muted">No messages yet.</p>';
+      return;
+    }
+
+    const unread = data.filter((item) => !item.is_read).length;
+    const priority = data.filter((item) => item.is_priority).length;
+
+    container.innerHTML = `
+      <div class="inquiry-summary">
+        <p><strong>${unread}</strong> unread messages</p>
+        <p><strong>${priority}</strong> priority messages</p>
+      </div>
+
+      ${data.map((item) => `
+        <article class="admin-item inquiry-item">
+
+          <div class="admin-item-copy">
+            <strong>${esc(item.name || "Visitor")}</strong>
+
+            <p class="muted">
+              ${esc(item.email || "")}
+              · ${esc(formatDate(item.created_at))}
+            </p>
+
+            <p><strong>${esc(item.subject || "General Inquiry")}</strong></p>
+
+            <p>${esc(item.message || "")}</p>
+
+            <p class="muted">
+              ${item.is_read ? "READ" : "UNREAD"}
+              ${item.is_priority ? " · PRIORITY" : ""}
+            </p>
+
+            <div class="inquiry-actions">
+              <button
+                type="button"
+                class="button button-outline inquiry-read"
+                data-id="${esc(item.id)}"
+                data-value="${!item.is_read}"
+              >
+                ${item.is_read ? "MARK UNREAD" : "MARK READ"}
+              </button>
+
+              <button
+                type="button"
+                class="button button-outline inquiry-priority"
+                data-id="${esc(item.id)}"
+                data-value="${!item.is_priority}"
+              >
+                ${item.is_priority ? "REMOVE PRIORITY" : "MARK PRIORITY"}
+              </button>
+
+              <button
+                type="button"
+                class="button button-outline inquiry-delete"
+                data-id="${esc(item.id)}"
+              >
+                DELETE
+              </button>
+
+              <a
+                class="button button-outline"
+                href="mailto:${esc(item.email || "")}?subject=${encodeURIComponent("Re: " + (item.subject || "Your inquiry"))}"
+              >
+                REPLY
+              </a>
+            </div>
+          </div>
+
+        </article>
+      `).join("")}
+    `;
+  }
+
+  async function updateInquiry(id, changes) {
+    const { error } = await db
+      .from("inquiries")
+      .update(changes)
+      .eq("id", id);
+
+    if (error) {
+      alert(error.message);
+      return;
+    }
+
+    await loadInquiries();
+  }
+
+  async function deleteInquiry(id) {
+    if (!confirm("Permanently delete this message?")) return;
+
+    const { error } = await db
+      .from("inquiries")
+      .delete()
+      .eq("id", id);
+
+    if (error) {
+      alert(error.message);
+      return;
+    }
+
+    await loadInquiries();
+  }
+
+  // =========================================
+  // DASHBOARD
+  // =========================================
+
+  function showDashboard(user) {
+    $("#loginPanel").hidden = true;
+    $("#dashboard").hidden = false;
+
+    $("#userEmail").textContent = user.email || "";
+
+    refresh();
+  }
+
+  async function checkSession() {
+    if (!db) {
+      setStatus(
+        "#loginStatus",
+        "Supabase is not configured. Check config.js.",
+        "error"
+      );
+      return;
+    }
+
+    const { data, error } = await db.auth.getSession();
+
+    if (error) {
+      setStatus("#loginStatus", error.message, "error");
+      return;
+    }
+
+    if (data?.session?.user) {
+      try {
+        await ensureAdminUser();
+        showDashboard(currentUser);
+      } catch (error) {
+        setStatus("#loginStatus", error.message, "error");
+      }
+    }
+  }
+
+  // =========================================
+  // GOOGLE LOGIN
+  // =========================================
+
+  $("#googleLogin")?.addEventListener("click", async () => {
+    if (!db) {
+      setStatus("#loginStatus", "Supabase is not configured.", "error");
+      return;
+    }
+
+    setStatus("#loginStatus", "Connecting to Google...");
+
+    const { error } = await db.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: window.location.origin + window.location.pathname
       }
     });
 
-  } else {
-    console.error(
-      "PROFILE FORM NOT FOUND: #profileForm"
-    );
+    if (error) {
+      setStatus("#loginStatus", error.message, "error");
+    }
+  });
+
+  // =========================================
+  // LOGOUT
+  // =========================================
+
+  $("#logoutBtn")?.addEventListener("click", async () => {
+    if (!db) return;
+
+    await db.auth.signOut();
+
+    currentUser = null;
+
+    $("#dashboard").hidden = true;
+    $("#loginPanel").hidden = false;
+  });
+
+  // =========================================
+  // TAB NAVIGATION
+  // =========================================
+
+  document.querySelectorAll(".admin-tabs [data-tab]").forEach((button) => {
+    button.addEventListener("click", async () => {
+      const tab = button.dataset.tab;
+
+      document.querySelectorAll(".admin-tabs .tab").forEach((item) => {
+        item.classList.toggle("active", item === button);
+      });
+
+      document.querySelectorAll(".tab-panel").forEach((panel) => {
+        panel.hidden = panel.id !== `panel-${tab}`;
+      });
+
+      if (tab === "profile") {
+        await loadProfile();
+      }
+
+      if (tab === "inquiries") {
+        await loadInquiries();
+      }
+    });
+  });
+
+  // =========================================
+  // NEW CONTENT BUTTONS
+  // =========================================
+
+  $("#newArtwork")?.addEventListener("click", () => {
+    setMode("artworks");
+  });
+
+  $("#newStory")?.addEventListener("click", () => {
+    setMode("stories");
+  });
+
+  $("#newAward")?.addEventListener("click", () => {
+    setMode("awards");
+  });
+
+  // =========================================
+  // EDIT / DELETE BUTTONS
+  // =========================================
+
+  document.addEventListener("click", async (event) => {
+    const editButton = event.target.closest(".edit-item");
+
+    if (editButton) {
+      const table = editButton.dataset.kind;
+      const id = editButton.dataset.id;
+
+      const { data, error } = await db
+        .from(table)
+        .select("*")
+        .eq("id", id)
+        .single();
+
+      if (error) {
+        alert(error.message);
+        return;
+      }
+
+      setMode(table, data);
+      return;
+    }
+
+    const deleteButton = event.target.closest(".delete-item");
+
+    if (deleteButton) {
+      await deleteItem(
+        deleteButton.dataset.kind,
+        deleteButton.dataset.id
+      );
+      return;
+    }
+
+    const removePhotoButton = event.target.closest(".remove-artwork-image");
+
+    if (removePhotoButton) {
+      await deleteArtworkImage(
+        removePhotoButton.dataset.imageId,
+        removePhotoButton.dataset.imagePath
+      );
+      return;
+    }
+
+    const readButton = event.target.closest(".inquiry-read");
+
+    if (readButton) {
+      await updateInquiry(readButton.dataset.id, {
+        is_read: readButton.dataset.value === "true"
+      });
+      return;
+    }
+
+    const priorityButton = event.target.closest(".inquiry-priority");
+
+    if (priorityButton) {
+      await updateInquiry(priorityButton.dataset.id, {
+        is_priority: priorityButton.dataset.value === "true"
+      });
+      return;
+    }
+
+    const inquiryDeleteButton = event.target.closest(".inquiry-delete");
+
+    if (inquiryDeleteButton) {
+      await deleteInquiry(inquiryDeleteButton.dataset.id);
+    }
+  });
+
+  // =========================================
+  // EDITOR CLOSE
+  // =========================================
+
+  $("#closeDialog")?.addEventListener("click", () => {
+    editorDialog.close();
+  });
+
+  editorDialog?.addEventListener("click", (event) => {
+    if (event.target === editorDialog) {
+      editorDialog.close();
+    }
+  });
+
+  // =========================================
+  // SAVE BUTTON
+  // =========================================
+
+  $("#saveItem")?.addEventListener("click", saveItem);
+
+  editorForm?.addEventListener("submit", (event) => {
+    event.preventDefault();
+  });
+
+  // =========================================
+  // PROFILE SAVE
+  // =========================================
+
+  $("#profileForm")?.addEventListener("submit", saveProfile);
+
+  // =========================================
+  // AUTH STATE CHANGES
+  // =========================================
+
+  if (db) {
+    db.auth.onAuthStateChange(async (event, session) => {
+      if (event === "SIGNED_OUT") {
+        currentUser = null;
+
+        $("#dashboard").hidden = true;
+        $("#loginPanel").hidden = false;
+      }
+
+      if (
+        event === "SIGNED_IN" &&
+        session?.user &&
+        !dashboardLoading
+      ) {
+        dashboardLoading = true;
+
+        try {
+          await ensureAdminUser();
+          showDashboard(currentUser);
+        } catch (error) {
+          setStatus("#loginStatus", error.message, "error");
+        } finally {
+          dashboardLoading = false;
+        }
+      }
+    });
   }
 
+  // =========================================
   // START
+  // =========================================
+
   checkSession();
 
 })();
