@@ -208,9 +208,7 @@ function installArtworkStatusStyles() {
       outline: 2px solid #8b7e72;
       outline-offset: 3px;
     }
-  `;
 
-  
     /* ARTWORK AVAILABILITY COLOR CODING */
     .artwork-availability {
       display: inline-block;
@@ -246,12 +244,10 @@ function installArtworkStatusStyles() {
       color: #514941;
       background: #e2ded9;
     }
-
+  `;
 
   document.head.appendChild(style);
 }
-
-
 
 
   // =========================================
