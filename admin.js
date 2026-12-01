@@ -173,6 +173,10 @@
 
   // Load items and display image thumbnails.
   async function list(table, target) {
+    const container = $(target);
+
+    if (!container || !db) return;
+
     const { data, error } = await db
       .from(table)
       .select("*")
@@ -180,17 +184,17 @@
 
     if (error) {
       console.error("LOAD ERROR - " + table + ":", error);
-      $(target).textContent = "Unable to load items: " + error.message;
+      container.textContent = "Unable to load items: " + error.message;
       return;
     }
 
     if (!data?.length) {
-      $(target).innerHTML =
+      container.innerHTML =
         '<p class="muted">Nothing here yet. Add your first item.</p>';
       return;
     }
 
-    $(target).innerHTML = data.map(x => {
+    container.innerHTML = data.map(x => {
       const hasImage =
         (table === "artworks" || table === "stories") &&
         !!x.image_path;
@@ -239,14 +243,14 @@
     }).join("");
 
     // Edit buttons.
-    $(target).querySelectorAll("[data-edit]").forEach(b => {
+    container.querySelectorAll("[data-edit]").forEach(b => {
       b.addEventListener("click", () => {
         setMode(table, data.find(x => x.id === b.dataset.edit));
       });
     });
 
     // Delete buttons.
-    $(target).querySelectorAll("[data-delete]").forEach(b => {
+    container.querySelectorAll("[data-delete]").forEach(b => {
       b.addEventListener("click", async () => {
         if (!confirm("Delete this item?")) return;
 
@@ -277,6 +281,10 @@
   }
 
   async function loadInquiries() {
+    const container = $("#inquiryList");
+
+    if (!container || !db) return;
+
     const { data, error } = await db
       .from("inquiries")
       .select("*")
@@ -285,17 +293,17 @@
 
     if (error) {
       console.error("INQUIRIES ERROR:", error);
-      $("#inquiryList").textContent = "Unable to load messages.";
+      container.textContent = "Unable to load messages: " + error.message;
       return;
     }
 
     if (!data?.length) {
-      $("#inquiryList").innerHTML =
+      container.innerHTML =
         '<p class="muted">No messages yet.</p>';
       return;
     }
 
-    $("#inquiryList").innerHTML = data.map(x => `
+    container.innerHTML = data.map(x => `
       <article class="inquiry-item">
         <div class="inquiry-top">
           <strong>${esc(x.name)}</strong>
@@ -308,7 +316,15 @@
     `).join("");
   }
 
+  // Load profile information.
   async function loadProfile() {
+    const f = $("#profileForm");
+
+    if (!f || !db) {
+      console.error("PROFILE LOAD: Form or Supabase client is missing.");
+      return;
+    }
+
     const { data, error } = await db
       .from("site_profile")
       .select("*")
@@ -321,10 +337,14 @@
     }
 
     if (data) {
-      const f = $("#profileForm");
-      f.elements.artist_name.value = data.artist_name || "";
-      f.elements.hero_intro.value = data.hero_intro || "";
-      f.elements.bio.value = data.bio || "";
+      f.elements.namedItem("artist_name").value =
+        data.artist_name || "";
+
+      f.elements.namedItem("hero_intro").value =
+        data.hero_intro || "";
+
+      f.elements.namedItem("bio").value =
+        data.bio || "";
     }
   }
 
@@ -561,34 +581,57 @@
     }
   });
 
-  $("#profileForm").addEventListener("submit", async e => {
-    e.preventDefault();
+  // Save profile.
+  const profileForm = $("#profileForm");
 
-    try {
-      await ensureAdminUser();
+  if (profileForm) {
+    profileForm.addEventListener("submit", async e => {
+      e.preventDefault();
 
+      // IMPORTANT: Capture the form BEFORE the first await.
       const f = e.currentTarget;
+      const saveButton = f.querySelector("button");
+      const originalText = saveButton?.textContent || "";
 
-      const payload = {
-        id: 1,
-        artist_name: f.elements.artist_name.value,
-        hero_intro: f.elements.hero_intro.value,
-        bio: f.elements.bio.value
-      };
+      if (saveButton) {
+        saveButton.disabled = true;
+        saveButton.textContent = "SAVING...";
+      }
 
-      const { error } = await db
-        .from("site_profile")
-        .upsert(payload);
+      status("#profileStatus", "Saving profile...");
 
-      if (error) throw error;
+      try {
+        await ensureAdminUser();
 
-      status("#profileStatus", "Profile saved.");
+        const payload = {
+          id: 1,
+          artist_name: f.elements.namedItem("artist_name").value,
+          hero_intro: f.elements.namedItem("hero_intro").value,
+          bio: f.elements.namedItem("bio").value
+        };
 
-    } catch (error) {
-      console.error("PROFILE SAVE ERROR:", error);
-      status("#profileStatus", error.message);
-    }
-  });
+        const { error } = await db
+          .from("site_profile")
+          .upsert(payload, { onConflict: "id" });
+
+        if (error) throw error;
+
+        status("#profileStatus", "Profile saved successfully!");
+
+      } catch (error) {
+        console.error("PROFILE SAVE ERROR:", error);
+        status("#profileStatus", error.message || "Unable to save profile.");
+
+      } finally {
+        if (saveButton) {
+          saveButton.disabled = false;
+          saveButton.textContent = originalText;
+        }
+      }
+    });
+  } else {
+    console.error("PROFILE FORM NOT FOUND: #profileForm");
+  }
 
   checkSession();
 })();
