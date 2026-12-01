@@ -113,74 +113,118 @@
   // is required for these new features.
   // =========================================
 
-  function installArtworkStatusStyles() {
-    if ($("#mors-art-status-styles")) return;
+ 
+function installArtworkStatusStyles() {
+  if ($("#mors-art-status-styles")) return;
 
-    const style = document.createElement("style");
-    style.id = "mors-art-status-styles";
+  const style = document.createElement("style");
+  style.id = "mors-art-status-styles";
 
-    style.textContent = `
-      .art-image {
-        position: relative;
-        overflow: hidden;
-      }
+  style.textContent = `
+    .art-image {
+      position: relative;
+      overflow: hidden;
+    }
 
-      .art-status-label {
-        position: absolute;
-        z-index: 5;
-        top: 18px;
-        left: 18px;
-        display: inline-block;
-        padding: 10px 15px;
-        background: #171717;
-        color: #fff;
-        font-size: 10px;
-        font-weight: 700;
-        letter-spacing: 2px;
-        pointer-events: none;
-      }
+    .art-status-label {
+      position: absolute;
+      z-index: 5;
+      top: 18px;
+      left: 18px;
+      display: inline-block;
+      padding: 10px 15px;
+      background: #171717;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      pointer-events: none;
+    }
 
-      .status-work_in_progress .art-status-label {
-        background: #a47d39;
-      }
+    .status-work_in_progress .art-status-label {
+      background: #a47d39;
+    }
 
-      .status-study_of_artworks .art-status-label {
-        background: #555;
-      }
+    .status-study_of_artworks .art-status-label {
+      background: #555;
+    }
 
-      .upcoming-image {
-        width: 100%;
-        height: 100%;
-        overflow: hidden;
-      }
+    .upcoming-image {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
 
-      .upcoming-image img {
-        filter: blur(9px);
-        transform: scale(1.06);
-      }
+    .upcoming-image img {
+      filter: blur(9px);
+      transform: scale(1.06);
+    }
 
+    /* SELECTED WORKS FILTERS */
+    #workFilters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    #workFilters .filter {
+      background: #e2ded9;
+      color: #514941;
+      border: 1px solid #d0c9c2;
+      border-radius: 3px;
+      padding: 11px 17px;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 1.3px;
+      cursor: pointer;
+      transition:
+        background 0.25s ease,
+        color 0.25s ease,
+        border-color 0.25s ease,
+        transform 0.25s ease;
+    }
+
+    /* ACTIVE / SELECTED */
+    #workFilters .filter.active {
+      background: #6b625b;
+      color: #f5f1ec;
+      border-color: #6b625b;
+    }
+
+    /* HOVER */
+    #workFilters .filter:hover {
+      background: #82776e;
+      color: #fff;
+      border-color: #82776e;
+    }
+
+    #workFilters .filter.active:hover {
+      background: #514941;
+      border-color: #514941;
+    }
+
+    #workFilters .filter:focus-visible {
+      outline: 2px solid #8b7e72;
+      outline-offset: 3px;
+    }
+
+    @media (max-width: 600px) {
       #workFilters {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 10px;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding-bottom: 12px;
+        scrollbar-width: thin;
       }
 
-      @media (max-width: 600px) {
-        #workFilters {
-          flex-wrap: nowrap;
-          overflow-x: auto;
-          padding-bottom: 12px;
-          scrollbar-width: thin;
-        }
-
-        #workFilters .filter {
-          flex: 0 0 auto;
-        }
+      #workFilters .filter {
+        flex: 0 0 auto;
       }
-    `;
+    }
+  `;
 
-    document.head.appendChild(style);
-  }
+  document.head.appendChild(style);
+}
+
 
   // =========================================
   // DYNAMIC ARTWORK FRAME PALETTE
