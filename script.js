@@ -600,44 +600,57 @@ function installArtworkStatusStyles() {
   // ARTWORK INFORMATION
   // =========================================
 
-  function renderArtworkInformation(artwork) {
-    const information = [];
+function renderArtworkInformation(artwork) {
+  const information = [];
 
-    if (artwork.show_price && artwork.price) {
-      information.push(`
-        <div class="artwork-info-item">
-          <span>PRICE</span>
-          <strong>${esc(artwork.price)}</strong>
-        </div>
-      `);
-    }
-
-    if (artwork.show_current_holder && artwork.current_holder) {
-      information.push(`
-        <div class="artwork-info-item">
-          <span>CURRENT HOLDER / COLLECTOR</span>
-          <strong>${esc(artwork.current_holder)}</strong>
-        </div>
-      `);
-    }
-
-    if (artwork.show_status && artwork.artwork_status) {
-      information.push(`
-        <div class="artwork-info-item">
-          <span>STATUS</span>
-          <strong>${esc(artwork.artwork_status)}</strong>
-        </div>
-      `);
-    }
-
-    if (!information.length) return "";
-
-    return `
-      <div class="artwork-information">
-        ${information.join("")}
+  if (artwork.show_price && artwork.price) {
+    information.push(`
+      <div class="artwork-info-item">
+        <span>PRICE</span>
+        <strong>${esc(artwork.price)}</strong>
       </div>
-    `;
+    `);
   }
+
+  if (artwork.show_current_holder && artwork.current_holder) {
+    information.push(`
+      <div class="artwork-info-item">
+        <span>CURRENT HOLDER / COLLECTOR</span>
+        <strong>${esc(artwork.current_holder)}</strong>
+      </div>
+    `);
+  }
+
+  if (artwork.show_status && artwork.artwork_status) {
+    const status = String(artwork.artwork_status).trim().toLowerCase();
+
+    const statusClass = {
+      "available": "status-available",
+      "sold": "status-sold",
+      "in collection": "status-collection",
+      "on loan": "status-on-loan"
+    }[status] || "status-default";
+
+    information.push(`
+      <div class="artwork-info-item">
+        <span>STATUS</span>
+        <strong class="artwork-availability ${statusClass}">
+          ${esc(artwork.artwork_status)}
+        </strong>
+      </div>
+    `);
+  }
+
+  if (!information.length) return "";
+
+  return `
+    <div class="artwork-information">
+      ${information.join("")}
+    </div>
+  `;
+}
+
+  
 
   // =========================================
   // ARTWORK INQUIRY
