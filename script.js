@@ -1,5 +1,11 @@
 
 (() => {
+  "use strict";
+
+  // =========================================
+  // MORS ART — PUBLIC WEBSITE SCRIPT
+  // =========================================
+
   const cfg = window.MORS_CONFIG || {};
 
   const ready =
@@ -9,240 +15,484 @@
     cfg.SUPABASE_ANON_KEY.length > 0 &&
     !cfg.SUPABASE_ANON_KEY.includes("YOUR_");
 
-  // SUPABASE INITIALIZATION
   let db = null;
 
-  if (ready && window.supabase?.createClient) {
-    try {
+  if (ready && window.supabase) {
+    if (!window.MORS_DB) {
       window.MORS_DB = window.supabase.createClient(
         cfg.SUPABASE_URL,
-        cfg.SUPABASE_ANON_KEY,
-        {
-          global: {
-            headers: {
-              apikey: cfg.SUPABASE_ANON_KEY
-            }
-          }
-        }
+        cfg.SUPABASE_ANON_KEY
       );
-
-      db = window.MORS_DB;
-      console.log("[MORS ART] Supabase connected.");
-
-    } catch (error) {
-      console.error("[MORS ART] Supabase initialization error:", error);
     }
-  } else {
-    console.error("[MORS ART] Supabase configuration or library is missing.");
+
+    db = window.MORS_DB;
   }
 
-  const $ = s => document.querySelector(s);
+  const BUCKET = "portfolio-images";
 
-  if ($("#year")) {
-    $("#year").textContent = new Date().getFullYear();
-  }
+  // =========================================
+  // HELPERS
+  // =========================================
 
-  if ($("#menuToggle")) {
-    $("#menuToggle").addEventListener("click", () => {
-      $("#mainNav")?.classList.toggle("open");
-    });
-  }
+  const $ = (selector) => document.querySelector(selector);
 
-  document.querySelectorAll("#mainNav a").forEach(a => {
-    a.addEventListener("click", () => {
-      $("#mainNav")?.classList.remove("open");
-    });
-  });
-
-  function esc(v = "") {
-    return String(v).replace(/[&<>"']/g, c => ({
+  const esc = (value = "") =>
+    String(value).replace(/[&<>"']/g, (char) => ({
       "&": "&amp;",
       "<": "&lt;",
       ">": "&gt;",
       '"': "&quot;",
-      "'": "&#39;"
-    }[c]));
-  }
-
-  function formatDescription(value = "") {
-    return esc(value)
-      .replace(/\r\n/g, "\n")
-      .replace(/\r/g, "\n")
-      .replace(/&lt;br\s*\/?&gt;/gi, "\n")
-      .replace(/\n{2,}/g, "</p><p>")
-      .replace(/\n/g, "<br>");
-  }
+      "'": "&#039;"
+    })[char]);
 
   function imageUrl(path) {
     if (!path || !db) return "";
-    if (path.startsWith("http")) return path;
 
-    const { data } = db.storage
-      .from("portfolio-images")
-      .getPublicUrl(path);
-
-    return data?.publicUrl || "";
+    return db.storage
+      .from(BUCKET)
+      .getPublicUrl(path).data.publicUrl;
   }
 
-  // HERO ARTWORK SLIDESHOW
-  async function loadHeroFlash() {
-    if (!db) return;
+  function safeUrl(value) {
+    if (!value) return "";
 
-    const { data, error } = await db
-      .from("artworks")
-      .select("image_path, title")
-      .eq("published", true)
-      .not("image_path", "is", null)
-      .order("created_at", { ascending: false });
+    try {
+      const url = new URL(value);
 
-    if (error) {
-      console.error("HERO ARTWORK ERROR:", error);
-      return;
+      if (!["https:", "http:"].includes(url.protocol)) {
+        return "";
+      }
+
+      return url.href;
+    } catch {
+      return "";
     }
+  }
 
-    const artworks = (data || [])
-      .map(artwork => ({
-        url: imageUrl(artwork.image_path),
-        title: artwork.title || ""
-      }))
-      .filter(artwork => artwork.url);
+  function formatDate(value) {
+    if (!value) return "";
 
-    if (!artworks.length) return;
-
-    const heroInner = document.querySelector(".hero-art-inner");
-    if (!heroInner) return;
-
-    const existing = heroInner.querySelector(".hero-art-glitch");
-    if (existing) existing.remove();
-
-    const flash = document.createElement("div");
-    flash.className = "hero-art-glitch";
-    flash.setAttribute("aria-hidden", "true");
-
-    const img = document.createElement("img");
-    img.alt = "";
-    img.draggable = false;
-
-    const scanlines = document.createElement("div");
-    scanlines.className = "hero-art-glitch-scanlines";
-
-    flash.appendChild(img);
-    flash.appendChild(scanlines);
-    heroInner.appendChild(flash);
-
-    artworks.forEach(artwork => {
-      const preload = new Image();
-      preload.src = artwork.url;
+    return new Date(value).toLocaleDateString("en-PH", {
+      year: "numeric",
+      month: "long",
+      day: "numeric"
     });
+  }
 
-    let currentIndex = 0;
+  function setText(selector, value) {
+    const element = $(selector);
 
-    const DISPLAY_TIME = 2000;
-    const GLITCH_TIME = 400;
-
-    function showArtwork(index) {
-      const artwork = artworks[index];
-      img.src = artwork.url;
-
-      flash.style.setProperty(
-        "--glitch-image",
-        `url("${artwork.url.replace(/["\\]/g, "")}")`
-      );
+    if (element && value) {
+      element.textContent = value;
     }
-
-    function nextArtwork() {
-      const nextIndex = (currentIndex + 1) % artworks.length;
-      const next = artworks[nextIndex];
-
-      flash.style.setProperty(
-        "--glitch-image",
-        `url("${next.url.replace(/["\\]/g, "")}")`
-      );
-
-      flash.classList.add("is-changing");
-
-      setTimeout(() => {
-        currentIndex = nextIndex;
-        showArtwork(currentIndex);
-        flash.classList.remove("is-changing");
-
-        setTimeout(nextArtwork, DISPLAY_TIME);
-      }, GLITCH_TIME);
-    }
-
-    showArtwork(currentIndex);
-    setTimeout(nextArtwork, DISPLAY_TIME);
   }
 
-  function emptyMessage(el, msg) {
-    if (!el) return;
-    el.innerHTML = `<p class="muted">${esc(msg)}</p>`;
-  }
-
-  function clickableImage(path, alt, className = "") {
-    const url = imageUrl(path);
-    if (!url) return "";
-
-    return `
-      <a
-        href="${esc(url)}"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="${className}"
-        title="Open full-size image"
-      >
-        <img
-          src="${esc(url)}"
-          alt="${esc(alt)}"
-          loading="lazy"
-          onerror="this.style.display='none';this.parentElement.classList.add('image-error')"
-        >
-      </a>
-    `;
-  }
-
+  // =========================================
   // PROFILE
+  // =========================================
+
   async function loadProfile() {
     if (!db) return;
 
     const { data, error } = await db
       .from("site_profile")
       .select("*")
-      .eq("id", 1)
+      .limit(1)
       .maybeSingle();
 
     if (error) {
-      console.error("PROFILE ERROR:", error);
+      console.error("Profile loading error:", error.message);
       return;
     }
 
-    if (data) {
-      if ($("#heroIntro")) {
-        $("#heroIntro").textContent =
-          data.hero_intro || $("#heroIntro").textContent;
-      }
+    if (!data) return;
 
-      if ($("#artistBio")) {
-        $("#artistBio").textContent =
-          data.bio || $("#artistBio").textContent;
-      }
+    setText("#artistName", data.artist_name);
+    setText("#artistBio", data.bio);
+    setText("#heroIntro", data.hero_intro);
+  }
 
-      if ($("#artistName")) {
-        $("#artistName").textContent =
-          data.artist_name || "MORS ART.";
-      }
+  // =========================================
+  // HERO ARTWORK SLIDESHOW
+  // =========================================
+
+  let heroArtworkList = [];
+  let heroArtworkIndex = 0;
+  let heroTimer = null;
+
+  function showHeroArtwork(index) {
+    const hero = $(".hero-art");
+    const inner = $(".hero-art-inner");
+
+    if (!hero || !inner || !heroArtworkList.length) return;
+
+    const artwork = heroArtworkList[index];
+
+    if (!artwork) return;
+
+    const url = imageUrl(artwork.image_path);
+
+    if (!url) return;
+
+    inner.style.backgroundImage = `url("${url}")`;
+    inner.style.backgroundSize = "cover";
+    inner.style.backgroundPosition = "center";
+    inner.style.backgroundRepeat = "no-repeat";
+
+    inner.classList.remove("hero-glitch");
+
+    hero.setAttribute(
+      "aria-label",
+      `Artwork preview: ${artwork.title || "MORS ART"}`
+    );
+
+    const caption = inner.querySelector(".hero-art-caption");
+
+    if (caption) {
+      caption.textContent = artwork.title || "MORS ART";
     }
   }
 
-  
-  // ARTWORK GALLERY — EXPANDABLE DESCRIPTIONS
-  async function loadArtworks(filter = "all") {
-    if (!db) {
-      return emptyMessage(
-        $("#artGrid"),
-        "Connect Supabase to display your published artworks."
-      );
+  function startHeroSlideshow() {
+    const inner = $(".hero-art-inner");
+
+    if (!inner || heroArtworkList.length === 0) return;
+
+    if (heroTimer) {
+      clearInterval(heroTimer);
     }
+
+    heroArtworkIndex = 0;
+    showHeroArtwork(heroArtworkIndex);
+
+    if (heroArtworkList.length < 2) return;
+
+    heroTimer = setInterval(() => {
+      inner.classList.add("hero-glitch");
+
+      setTimeout(() => {
+        heroArtworkIndex =
+          (heroArtworkIndex + 1) % heroArtworkList.length;
+
+        showHeroArtwork(heroArtworkIndex);
+      }, 400);
+
+    }, 2400);
+  }
+
+  async function loadHeroArtworks() {
+    if (!db) return;
+
+    const { data, error } = await db
+      .from("artworks")
+      .select("id,title,image_path")
+      .eq("published", true)
+      .not("image_path", "is", null)
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      console.error("Hero slideshow error:", error.message);
+      return;
+    }
+
+    heroArtworkList = data || [];
+
+    startHeroSlideshow();
+  }
+
+  // =========================================
+  // ARTWORK GALLERY
+  // =========================================
+
+  let allArtworks = [];
+  let artworkPhotos = {};
+
+  async function loadAdditionalArtworkPhotos(artworks) {
+    artworkPhotos = {};
+
+    const eligible = artworks.filter(
+      (artwork) => artwork.show_gallery !== false
+    );
+
+    const ids = eligible.map((artwork) => artwork.id);
+
+    if (!ids.length) return;
+
+    const { data, error } = await db
+      .from("artwork_images")
+      .select("*")
+      .in("artwork_id", ids)
+      .order("sort_order", { ascending: true });
+
+    if (error) {
+      console.error("Additional artwork photos error:", error.message);
+      return;
+    }
+
+    (data || []).forEach((photo) => {
+      if (!artworkPhotos[photo.artwork_id]) {
+        artworkPhotos[photo.artwork_id] = [];
+      }
+
+      artworkPhotos[photo.artwork_id].push(photo);
+    });
+  }
+
+  function renderArtworkPhotos(artwork) {
+    if (artwork.show_gallery === false) return "";
+
+    const photos = artworkPhotos[artwork.id] || [];
+
+    if (!photos.length) return "";
+
+    return `
+      <div class="artwork-gallery">
+        <h4>DETAILS & CLOSE-UPS</h4>
+
+        <div class="artwork-gallery-grid">
+          ${photos.map((photo, index) => {
+            const url = imageUrl(photo.image_path);
+
+            if (!url) return "";
+
+            return `
+              <a
+                class="artwork-gallery-photo"
+                href="${esc(url)}"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Open artwork detail photo ${index + 1}"
+              >
+                <img
+                  src="${esc(url)}"
+                  alt="${esc(photo.image_alt || artwork.title + " detail " + (index + 1))}"
+                  loading="lazy"
+                >
+                <span>VIEW CLOSE-UP ↗</span>
+              </a>
+            `;
+          }).join("")}
+        </div>
+      </div>
+    `;
+  }
+
+  // =========================================
+  // ARTWORK SOCIAL LINKS
+  // =========================================
+
+  function renderArtworkSocialLinks(artwork) {
+    const links = [];
+
+    if (artwork.show_youtube !== false && artwork.youtube_url) {
+      const url = safeUrl(artwork.youtube_url);
+
+      if (url) {
+        links.push(`
+          <a href="${esc(url)}" target="_blank" rel="noopener noreferrer">
+            YOUTUBE ↗
+          </a>
+        `);
+      }
+    }
+
+    if (artwork.show_facebook !== false && artwork.facebook_url) {
+      const url = safeUrl(artwork.facebook_url);
+
+      if (url) {
+        links.push(`
+          <a href="${esc(url)}" target="_blank" rel="noopener noreferrer">
+            FACEBOOK ↗
+          </a>
+        `);
+      }
+    }
+
+    if (artwork.show_instagram !== false && artwork.instagram_url) {
+      const url = safeUrl(artwork.instagram_url);
+
+      if (url) {
+        links.push(`
+          <a href="${esc(url)}" target="_blank" rel="noopener noreferrer">
+            INSTAGRAM ↗
+          </a>
+        `);
+      }
+    }
+
+    if (!links.length) return "";
+
+    return `
+      <div class="artwork-social-links">
+        <h4>EXPLORE MORE</h4>
+        <div>${links.join("")}</div>
+      </div>
+    `;
+  }
+
+  // =========================================
+  // ARTWORK INFORMATION
+  // =========================================
+
+  function renderArtworkInformation(artwork) {
+    const information = [];
+
+    if (artwork.show_price && artwork.price) {
+      information.push(`
+        <div class="artwork-info-item">
+          <span>PRICE</span>
+          <strong>${esc(artwork.price)}</strong>
+        </div>
+      `);
+    }
+
+    if (artwork.show_current_holder && artwork.current_holder) {
+      information.push(`
+        <div class="artwork-info-item">
+          <span>CURRENT HOLDER / COLLECTOR</span>
+          <strong>${esc(artwork.current_holder)}</strong>
+        </div>
+      `);
+    }
+
+    if (artwork.show_status && artwork.artwork_status) {
+      information.push(`
+        <div class="artwork-info-item">
+          <span>STATUS</span>
+          <strong>${esc(artwork.artwork_status)}</strong>
+        </div>
+      `);
+    }
+
+    if (!information.length) return "";
+
+    return `
+      <div class="artwork-information">
+        ${information.join("")}
+      </div>
+    `;
+  }
+
+  // =========================================
+  // ARTWORK INQUIRY
+  // =========================================
+
+  function renderArtworkInquiry(artwork) {
+    if (artwork.show_inquiry === false) return "";
+
+    return `
+      <button
+        type="button"
+        class="button button-dark artwork-inquiry"
+        data-artwork-title="${esc(artwork.title)}"
+      >
+        INQUIRE ABOUT THIS ARTWORK ↗
+      </button>
+    `;
+  }
+
+  // =========================================
+  // ARTWORK CARD
+  // =========================================
+
+  function renderArtwork(artwork) {
+    const url = imageUrl(artwork.image_path);
+
+    const image = url
+      ? `
+        <div class="art-image">
+          <a
+            href="${esc(url)}"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="View ${esc(artwork.title)} full image"
+          >
+            <img
+              src="${esc(url)}"
+              alt="${esc(artwork.image_alt || artwork.title)}"
+              loading="lazy"
+            >
+          </a>
+        </div>
+      `
+      : "";
+
+    const caption = artwork.image_alt
+      ? `<p class="art-image-alt">${esc(artwork.image_alt)}</p>`
+      : "";
+
+    const metadata = [
+      artwork.medium,
+      artwork.dimensions,
+      artwork.year
+    ].filter(Boolean).map(esc).join(" · ");
+
+    const description =
+      artwork.show_description !== false && artwork.description
+        ? `<p class="art-description">${esc(artwork.description)}</p>`
+        : "";
+
+    const information = renderArtworkInformation(artwork);
+    const photos = renderArtworkPhotos(artwork);
+    const social = renderArtworkSocialLinks(artwork);
+    const inquiry = renderArtworkInquiry(artwork);
+
+    const hasDetails =
+      description || information || photos || social || inquiry;
+
+    return `
+      <article class="art-card" data-category="${esc(
+        (artwork.category || "other").toLowerCase()
+      )}">
+
+        ${image}
+
+        <div class="art-card-content">
+          ${caption}
+
+          <div class="art-card-heading">
+            <div>
+              <h3>${esc(artwork.title)}</h3>
+              <p class="art-meta">${metadata}</p>
+            </div>
+
+            ${hasDetails ? `
+              <button
+                type="button"
+                class="art-expand"
+                aria-expanded="false"
+                aria-label="View details for ${esc(artwork.title)}"
+              >
+                <span>↓</span>
+              </button>
+            ` : ""}
+          </div>
+
+          ${hasDetails ? `
+            <div class="art-details" hidden>
+              ${description}
+              ${information}
+              ${photos}
+              ${social}
+              ${inquiry}
+            </div>
+          ` : ""}
+        </div>
+
+      </article>
+    `;
+  }
+
+  // =========================================
+  // LOAD ARTWORKS
+  // =========================================
+
+  async function loadArtworks(filter = "all") {
+    const grid = $("#artGrid");
+
+    if (!grid || !db) return;
+
+    grid.innerHTML = '<p class="muted">Loading artworks...</p>';
 
     const { data, error } = await db
       .from("artworks")
@@ -251,237 +501,233 @@
       .order("created_at", { ascending: false });
 
     if (error) {
-      console.error("PUBLIC ARTWORK LOAD ERROR:", error);
+      console.error("Artwork loading error:", error.message);
 
-      return emptyMessage(
-        $("#artGrid"),
-        "Unable to load artworks. Please try again later."
-      );
+      grid.innerHTML =
+        '<p class="muted">Unable to load the artwork collection. Please try again later.</p>';
+
+      return;
     }
 
-    const items = (data || []).filter(x =>
-      filter === "all" ||
-      (x.category || "other").toLowerCase() === filter
-    );
+    allArtworks = data || [];
 
-    if (!items.length) {
-      return emptyMessage(
-        $("#artGrid"),
-        "New works will be added here soon."
-      );
-    }
+    await loadAdditionalArtworkPhotos(allArtworks);
 
-    const artGrid = $("#artGrid");
-    if (!artGrid) return;
-
-    artGrid.innerHTML = items.map((x, index) => `
-      <article class="art-card">
-
-        <div class="art-image">
-          ${
-            x.image_path
-              ? clickableImage(
-                  x.image_path,
-                  x.image_alt || x.title
-                )
-              : `<div class="image-placeholder">M.</div>`
-          }
-        </div>
-
-        ${
-          x.image_alt?.trim()
-            ? `<div class="art-image-alt">${esc(x.image_alt)}</div>`
-            : ""
-        }
-
-        <div class="art-meta">
-
-          <div class="art-meta-content">
-            <h3>${esc(x.title)}</h3>
-
-            <p>${esc([
-              x.medium,
-              x.dimensions,
-              x.year
-            ].filter(Boolean).join(" · "))}</p>
-          </div>
-
-          <button
-            type="button"
-            class="art-toggle"
-            aria-expanded="false"
-            aria-controls="art-description-${index}"
-            aria-label="View artwork details: ${esc(x.title)}"
-          >
-            <span class="art-arrow">↗</span>
-          </button>
-
-        </div>
-
-        <div
-          class="art-description"
-          id="art-description-${index}"
-          hidden
-        >
-          ${
-            x.description?.trim()
-              ? `<p>${formatDescription(x.description)}</p>`
-              : `<p class="muted">No additional description available.</p>`
-          }
-        </div>
-
-      </article>
-    `).join("");
-
-    // INDIVIDUAL ARTWORK TOGGLES
-    artGrid.querySelectorAll(".art-toggle").forEach(button => {
-      button.addEventListener("click", () => {
-        const id = button.getAttribute("aria-controls");
-        const description = document.getElementById(id);
-
-        if (!description) return;
-
-        const isOpening = description.hidden;
-
-        description.hidden = !isOpening;
-
-        button.setAttribute(
-          "aria-expanded",
-          String(isOpening)
-        );
-
-        button.classList.toggle(
-          "is-open",
-          isOpening
-        );
-      });
-    });
-
-    console.log(
-      "[MORS ART] Loaded artworks:",
-      items.length,
-      "| Descriptions:",
-      items.filter(x => x.description?.trim()).length
-    );
+    renderArtworkGrid(filter);
   }
 
- 
+  function renderArtworkGrid(filter = "all") {
+    const grid = $("#artGrid");
 
-  // AWARDS — EXPANDABLE MILESTONE DETAILS
-  async function loadAwards() {
-    const awardList = $("#awardList");
+    if (!grid) return;
 
-    if (!awardList) return;
+    const filtered = allArtworks.filter((artwork) => {
+      if (filter === "all") return true;
 
-    if (!db) {
-      return emptyMessage(
-        awardList,
-        "Awards and exhibitions will appear here."
-      );
+      return (artwork.category || "other").toLowerCase() === filter;
+    });
+
+    if (!filtered.length) {
+      grid.innerHTML = '<p class="muted">No artworks found in this category.</p>';
+      return;
     }
+
+    grid.innerHTML = filtered.map(renderArtwork).join("");
+  }
+
+  // =========================================
+  // ARTWORK FILTERS
+  // =========================================
+
+  document.querySelectorAll("#workFilters [data-filter]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const filter = button.dataset.filter;
+
+      document.querySelectorAll("#workFilters [data-filter]").forEach((item) => {
+        item.classList.toggle("active", item === button);
+      });
+
+      renderArtworkGrid(filter);
+    });
+  });
+
+  // =========================================
+  // ARTWORK DETAILS EXPANSION
+  // =========================================
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest(".art-expand");
+
+    if (!button) return;
+
+    const card = button.closest(".art-card");
+    const details = card?.querySelector(".art-details");
+
+    if (!details) return;
+
+    const isOpen = !details.hidden;
+
+    details.hidden = isOpen;
+
+    button.setAttribute("aria-expanded", String(!isOpen));
+
+    button.classList.toggle("active", !isOpen);
+
+    const arrow = button.querySelector("span");
+
+    if (arrow) {
+      arrow.textContent = isOpen ? "↓" : "↑";
+    }
+  });
+
+  // =========================================
+  // ARTWORK INQUIRY BUTTON
+  // =========================================
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest(".artwork-inquiry");
+
+    if (!button) return;
+
+    const artworkTitle = button.dataset.artworkTitle || "";
+
+    const form = $("#contactForm");
+    const contactSection = $("#contact");
+
+    if (!form || !contactSection) return;
+
+    const subject = form.elements.namedItem("subject");
+    const message = form.elements.namedItem("message");
+
+    if (subject) {
+      subject.value = `Artwork Inquiry: ${artworkTitle}`;
+    }
+
+    if (message && !message.value.trim()) {
+      message.placeholder =
+        `I'm interested in "${artworkTitle}". Please tell me more about this artwork...`;
+    }
+
+    contactSection.scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+
+    setTimeout(() => {
+      form.elements.namedItem("name")?.focus();
+    }, 600);
+  });
+
+  // =========================================
+  // AWARDS & MILESTONES
+  // =========================================
+
+  async function loadAwards() {
+    const container = $("#awardList");
+
+    if (!container || !db) return;
+
+    container.innerHTML = '<p class="muted">Loading milestones...</p>';
 
     const { data, error } = await db
       .from("awards")
       .select("*")
       .eq("published", true)
-      .order("year", { ascending: false });
+      .order("created_at", { ascending: false });
 
     if (error) {
-      console.error("[MORS ART] AWARDS LOAD ERROR:", error);
+      console.error("Awards loading error:", error.message);
 
-      return emptyMessage(
-        awardList,
-        "Unable to load awards. Please try again later."
-      );
+      container.innerHTML =
+        '<p class="muted">Unable to load milestones.</p>';
+
+      return;
     }
 
-    if (!data?.length) {
-      return emptyMessage(
-        awardList,
-        "Awards and exhibitions will appear here."
-      );
+    if (!data || data.length === 0) {
+      container.innerHTML =
+        '<p class="muted">Awards and exhibitions will appear here.</p>';
+
+      return;
     }
 
-    awardList.innerHTML = data.map((x, index) => {
-      const details = [
-        x.organization
-          ? `<p class="award-organization">${esc(x.organization)}</p>`
-          : "",
-
-        x.recognition
-          ? `<p class="award-recognition">${esc(x.recognition)}</p>`
-          : "",
-
-        x.description?.trim()
-          ? `<div class="award-description">${formatDescription(x.description)}</div>`
-          : ""
-      ].filter(Boolean).join("");
+    container.innerHTML = data.map((award) => {
+      const details = award.description || "";
 
       return `
-        <article class="award-row">
-
-          <span class="award-year">
-            ${esc(x.year || "")}
-          </span>
+        <article class="award-item">
 
           <div class="award-main">
-
-            <h3>${esc(x.title || "")}</h3>
-
-            <div class="award-details" id="award-details-${index}" hidden>
-              ${details || '<p class="muted">No additional details available.</p>'}
+            <div class="award-year">
+              ${esc(award.year || "")}
             </div>
 
+            <div class="award-copy">
+              <p class="eyebrow">${esc(award.organization || "")}</p>
+
+              <h3>${esc(award.title || "")}</h3>
+
+              <p>${esc(award.recognition || "")}</p>
+            </div>
+
+            ${details ? `
+              <button
+                type="button"
+                class="award-toggle"
+                aria-expanded="false"
+                aria-label="View milestone details"
+              >
+                <span>↓</span>
+              </button>
+            ` : ""}
           </div>
 
-          <button
-            type="button"
-            class="award-toggle"
-            aria-expanded="false"
-            aria-controls="award-details-${index}"
-            aria-label="View details for ${esc(x.title || "milestone")}"
-          >
-            <span class="award-arrow">↗</span>
-          </button>
+          ${details ? `
+            <div class="award-details" hidden>
+              <p>${esc(details)}</p>
+            </div>
+          ` : ""}
 
         </article>
       `;
     }).join("");
-
-    // INDIVIDUAL MILESTONE TOGGLE
-    awardList.querySelectorAll(".award-toggle").forEach(button => {
-      button.addEventListener("click", () => {
-        const detailsId = button.getAttribute("aria-controls");
-        const details = document.getElementById(detailsId);
-
-        if (!details) return;
-
-        const isOpening = details.hidden;
-
-        details.hidden = !isOpening;
-        button.setAttribute("aria-expanded", String(isOpening));
-
-        button.classList.toggle("is-open", isOpening);
-      });
-    });
-
-    console.log(
-      "[MORS ART] Loaded milestones:",
-      data.length
-    );
   }
-  
-  // STORIES — VERTICAL EDITORIAL LAYOUT
-  async function loadStories() {
-    const storyGrid = $("#storyGrid");
-    if (!storyGrid) return;
 
-    if (!db) {
-      return emptyMessage(
-        storyGrid,
-        "Stories will appear here."
-      );
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest(".award-toggle");
+
+    if (!button) return;
+
+    const item = button.closest(".award-item");
+    const details = item?.querySelector(".award-details");
+
+    if (!details) return;
+
+    const isOpen = !details.hidden;
+
+    details.hidden = isOpen;
+
+    button.setAttribute("aria-expanded", String(!isOpen));
+
+    button.classList.toggle("active", !isOpen);
+
+    const arrow = button.querySelector("span");
+
+    if (arrow) {
+      arrow.textContent = isOpen ? "↓" : "↑";
     }
+  });
+
+  // =========================================
+  // ARTIST STORIES
+  // =========================================
+
+  async function loadStories() {
+    const container = $("#storyGrid");
+
+    if (!container || !db) return;
+
+    container.innerHTML = '<p class="muted">Loading stories...</p>';
 
     const { data, error } = await db
       .from("stories")
@@ -490,166 +736,188 @@
       .order("created_at", { ascending: false });
 
     if (error) {
-      console.error("PUBLIC STORIES LOAD ERROR:", error);
+      console.error("Stories loading error:", error.message);
 
-      return emptyMessage(
-        storyGrid,
-        "Unable to load stories. Please try again later."
-      );
+      container.innerHTML =
+        '<p class="muted">Unable to load artist stories.</p>';
+
+      return;
     }
 
-    if (!data?.length) {
-      return emptyMessage(
-        storyGrid,
-        "New stories will be added here soon."
-      );
+    if (!data || data.length === 0) {
+      container.innerHTML = "";
+      return;
     }
 
-    storyGrid.innerHTML = data.map(x => {
-      const hasImage = Boolean(x.image_path);
+    container.innerHTML = data.map((story) => {
+      const url = imageUrl(story.image_path);
 
       return `
-        <article class="story-card ${hasImage ? "has-image" : "no-image"}">
+        <article class="story-item">
 
-          ${
-            hasImage
-              ? clickableImage(
-                  x.image_path,
-                  x.title,
-                  "story-image-link"
-                )
-              : ""
-          }
+          ${url ? `
+            <div class="story-image">
+              <img
+                src="${esc(url)}"
+                alt="${esc(story.title || "Artist story")}"
+                loading="lazy"
+              >
+            </div>
+          ` : ""}
 
-          <div class="story-content">
+          <div class="story-copy">
 
             <p class="eyebrow">
-              ${esc(x.date_label || "FROM THE JOURNAL")}
+              ${esc(story.date_label || "")}
             </p>
 
-            <h3>${esc(x.title || "")}</h3>
+            <h3>${esc(story.title || "")}</h3>
 
-            ${
-              x.body?.trim()
-                ? `<div class="story-body">${formatDescription(x.body)}</div>`
-                : ""
-            }
+            <p>${esc(story.body || "")}</p>
 
           </div>
 
         </article>
       `;
     }).join("");
-
-    console.log(
-      "[MORS ART] Loaded stories:",
-      data.length
-    );
   }
 
-  // ARTWORK CATEGORY FILTERS
-  document.querySelectorAll(".filter").forEach(b => {
-    b.addEventListener("click", () => {
-      document.querySelectorAll(".filter").forEach(x =>
-        x.classList.remove("active")
-      );
+  // =========================================
+  // CONTACT FORM
+  // =========================================
 
-      b.classList.add("active");
-      loadArtworks(b.dataset.filter);
+  const contactForm = $("#contactForm");
+
+  contactForm?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const form = event.currentTarget;
+    const button = form.querySelector('button[type="submit"]');
+    const status = $("#contactStatus");
+
+    if (!db) {
+      if (status) {
+        status.textContent = "The contact service is currently unavailable.";
+      }
+
+      return;
+    }
+
+    const formData = new FormData(form);
+
+    const payload = {
+      name: String(formData.get("name") || "").trim(),
+      email: String(formData.get("email") || "").trim(),
+      subject: String(formData.get("subject") || "").trim(),
+      message: String(formData.get("message") || "").trim()
+    };
+
+    if (!payload.name || !payload.email || !payload.message) {
+      if (status) {
+        status.textContent = "Please complete the required fields.";
+      }
+
+      return;
+    }
+
+    const originalText = button?.innerHTML || "SEND MESSAGE";
+
+    if (button) {
+      button.disabled = true;
+      button.textContent = "SENDING...";
+    }
+
+    if (status) {
+      status.textContent = "";
+    }
+
+    try {
+      const { error } = await db
+        .from("inquiries")
+        .insert(payload);
+
+      if (error) throw error;
+
+      form.reset();
+
+      if (status) {
+        status.textContent =
+          "Thank you! Your message has been sent successfully.";
+      }
+
+    } catch (error) {
+      console.error("Contact form error:", error);
+
+      if (status) {
+        status.textContent =
+          "Sorry, your message could not be sent. Please try again later.";
+      }
+
+    } finally {
+      if (button) {
+        button.disabled = false;
+        button.innerHTML = originalText;
+      }
+    }
+  });
+
+  // =========================================
+  // MOBILE NAVIGATION
+  // =========================================
+
+  const menuToggle = $("#menuToggle");
+  const mainNav = $("#mainNav");
+
+  menuToggle?.addEventListener("click", () => {
+    const isOpen = mainNav?.classList.toggle("open");
+
+    menuToggle.setAttribute("aria-expanded", String(Boolean(isOpen)));
+  });
+
+  mainNav?.querySelectorAll("a").forEach((link) => {
+    link.addEventListener("click", () => {
+      mainNav.classList.remove("open");
+      menuToggle?.setAttribute("aria-expanded", "false");
     });
   });
 
-  // CONTACT FORM
-  const contactForm = $("#contactForm");
+  // =========================================
+  // FOOTER YEAR
+  // =========================================
 
-  if (contactForm) {
-    contactForm.addEventListener("submit", async e => {
-      e.preventDefault();
+  const year = $("#year");
 
-      const form = e.currentTarget;
-      const status = $("#contactStatus");
-      const submitButton = form.querySelector('button[type="submit"]');
-
-      if (status) status.textContent = "";
-
-      if (!db) {
-        if (status) {
-          status.textContent =
-            "The contact form is not connected yet. Please try again later.";
-        }
-        return;
-      }
-
-      const f = new FormData(form);
-
-      const payload = {
-        name: String(f.get("name") || "").trim(),
-        email: String(f.get("email") || "").trim(),
-        subject: String(f.get("subject") || "").trim(),
-        message: String(f.get("message") || "").trim()
-      };
-
-      if (submitButton) {
-        submitButton.disabled = true;
-        submitButton.textContent = "SENDING...";
-      }
-
-      try {
-        const { error } = await db
-          .from("inquiries")
-          .insert(payload);
-
-        if (error) {
-          console.error("CONTACT FORM ERROR:", error);
-
-          if (status) {
-            status.textContent =
-              "Sorry, your message could not be sent. Please try again later.";
-          }
-          return;
-        }
-
-        form.reset();
-
-        if (status) {
-          status.textContent = "Thank you. Your message has been sent.";
-        }
-
-      } catch (error) {
-        console.error("CONTACT FORM UNEXPECTED ERROR:", error);
-
-        if (status) {
-          status.textContent =
-            "Sorry, your message could not be sent. Please try again later.";
-        }
-
-      } finally {
-        if (submitButton) {
-          submitButton.disabled = false;
-          submitButton.innerHTML = 'SEND MESSAGE <span>↗</span>';
-        }
-      }
-    });
+  if (year) {
+    year.textContent = new Date().getFullYear();
   }
 
-  // INITIAL PAGE LOAD
-  if (!db) {
-    const artGrid = $("#artGrid");
+  // =========================================
+  // INITIALIZE WEBSITE
+  // =========================================
 
-    if (artGrid) {
-      artGrid.innerHTML = `
-        <div class="setup-note">
-          <strong>Website preview mode</strong><br>
-          Complete the Supabase setup and update config.js to activate live content, admin editing, and messages.
-        </div>
-      `;
+  async function initializeWebsite() {
+    if (!db) {
+      console.error("MORS ART: Supabase is not configured.");
+
+      const grid = $("#artGrid");
+
+      if (grid) {
+        grid.innerHTML =
+          '<p class="muted">Artwork collection is temporarily unavailable.</p>';
+      }
+
+      return;
     }
-  } else {
-    loadProfile();
-    loadArtworks();
-    loadAwards();
-    loadStories();
-    loadHeroFlash();
+
+    await Promise.all([
+      loadProfile(),
+      loadArtworks(),
+      loadAwards(),
+      loadStories(),
+      loadHeroArtworks()
+    ]);
   }
+
+  initializeWebsite();
 
 })();
