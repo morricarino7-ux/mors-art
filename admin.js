@@ -73,7 +73,7 @@ editorDialog?.addEventListener("cancel", (event) => {
 
   // Prevent accidental Escape-key closing.
   event.preventDefault();
-});s
+});
 
   const esc = (value = "") =>
     String(value).replace(/[&<>"']/g, (char) => ({
