@@ -24,7 +24,6 @@
         cfg.SUPABASE_ANON_KEY
       );
     }
-
     db = window.MORS_DB;
   }
 
@@ -47,10 +46,7 @@
 
   function imageUrl(path) {
     if (!path || !db) return "";
-
-    return db.storage
-      .from(BUCKET)
-      .getPublicUrl(path).data.publicUrl;
+    return db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
   }
 
   function safeUrl(value) {
@@ -58,33 +54,15 @@
 
     try {
       const url = new URL(value);
-
-      if (!["https:", "http:"].includes(url.protocol)) {
-        return "";
-      }
-
-      return url.href;
+      return ["https:", "http:"].includes(url.protocol) ? url.href : "";
     } catch {
       return "";
     }
   }
 
-  function formatDate(value) {
-    if (!value) return "";
-
-    return new Date(value).toLocaleDateString("en-PH", {
-      year: "numeric",
-      month: "long",
-      day: "numeric"
-    });
-  }
-
   function setText(selector, value) {
     const element = $(selector);
-
-    if (element && value) {
-      element.textContent = value;
-    }
+    if (element && value) element.textContent = value;
   }
 
   // =========================================
@@ -112,7 +90,6 @@
     setText("#heroIntro", data.hero_intro);
   }
 
-  
   // =========================================
   // HERO ARTWORK SLIDESHOW + GLITCH
   // =========================================
@@ -122,10 +99,15 @@
   let heroTimer = null;
   let heroGlitchLayer = null;
   let heroGlitchImage = null;
+  let heroTransitionTimers = [];
+
+  function clearHeroTransitionTimers() {
+    heroTransitionTimers.forEach(clearTimeout);
+    heroTransitionTimers = [];
+  }
 
   function setupHeroGlitch() {
     const inner = $(".hero-art-inner");
-
     if (!inner) return null;
 
     if (heroGlitchLayer && heroGlitchLayer.isConnected) {
@@ -136,11 +118,13 @@
     heroGlitchLayer.className = "hero-art-glitch";
 
     heroGlitchImage = document.createElement("img");
-    heroGlitchImage.alt = "MORS ART featured artwork";
+    heroGlitchImage.alt = "";
+    heroGlitchImage.setAttribute("aria-hidden", "true");
     heroGlitchImage.draggable = false;
 
     const scanlines = document.createElement("div");
     scanlines.className = "hero-art-glitch-scanlines";
+    scanlines.setAttribute("aria-hidden", "true");
 
     heroGlitchLayer.appendChild(heroGlitchImage);
     heroGlitchLayer.appendChild(scanlines);
@@ -156,23 +140,17 @@
     if (!hero || !inner || !heroArtworkList.length) return;
 
     const artwork = heroArtworkList[index];
-
     if (!artwork) return;
 
     const url = imageUrl(artwork.image_path);
-
     if (!url) return;
 
     const layer = setupHeroGlitch();
-
     if (!layer || !heroGlitchImage) return;
 
     heroGlitchImage.src = url;
 
-    layer.style.setProperty(
-      "--glitch-image",
-      `url("${url}")`
-    );
+    layer.style.setProperty("--glitch-image", `url("${url}")`);
 
     hero.setAttribute(
       "aria-label",
@@ -180,15 +158,11 @@
     );
 
     const caption = inner.querySelector(".hero-art-caption");
-
-    if (caption) {
-      caption.textContent = artwork.title || "MORS ART";
-    }
+    if (caption) caption.textContent = artwork.title || "MORS ART";
   }
 
   function startHeroSlideshow() {
     const inner = $(".hero-art-inner");
-
     if (!inner || !heroArtworkList.length) return;
 
     if (heroTimer) {
@@ -196,6 +170,7 @@
       heroTimer = null;
     }
 
+    clearHeroTransitionTimers();
     heroArtworkIndex = 0;
 
     showHeroArtwork(heroArtworkIndex);
@@ -204,30 +179,24 @@
 
     heroTimer = setInterval(() => {
       const layer = setupHeroGlitch();
-
       if (!layer) return;
 
       layer.classList.remove("is-changing");
-
-      // Restart animation
       void layer.offsetWidth;
-
       layer.classList.add("is-changing");
 
-      // Change artwork during the glitch effect
-      setTimeout(() => {
+      heroTransitionTimers.push(setTimeout(() => {
         heroArtworkIndex =
           (heroArtworkIndex + 1) % heroArtworkList.length;
 
         showHeroArtwork(heroArtworkIndex);
-      }, 200);
+      }, 200));
 
-      // End glitch animation
-      setTimeout(() => {
+      heroTransitionTimers.push(setTimeout(() => {
         layer.classList.remove("is-changing");
-      }, 450);
+      }, 450));
 
-    }, 2400);
+    }, 3000);
   }
 
   async function loadHeroArtworks() {
@@ -245,7 +214,9 @@
       return;
     }
 
-    heroArtworkList = data || [];
+    heroArtworkList = (data || []).filter(
+      (artwork) => artwork.image_path
+    );
 
     startHeroSlideshow();
   }
@@ -265,7 +236,6 @@
     );
 
     const ids = eligible.map((artwork) => artwork.id);
-
     if (!ids.length) return;
 
     const { data, error } = await db
@@ -283,7 +253,6 @@
       if (!artworkPhotos[photo.artwork_id]) {
         artworkPhotos[photo.artwork_id] = [];
       }
-
       artworkPhotos[photo.artwork_id].push(photo);
     });
   }
@@ -292,17 +261,14 @@
     if (artwork.show_gallery === false) return "";
 
     const photos = artworkPhotos[artwork.id] || [];
-
     if (!photos.length) return "";
 
     return `
       <div class="artwork-gallery">
         <h4>DETAILS & CLOSE-UPS</h4>
-
         <div class="artwork-gallery-grid">
           ${photos.map((photo, index) => {
             const url = imageUrl(photo.image_path);
-
             if (!url) return "";
 
             return `
@@ -334,41 +300,26 @@
   function renderArtworkSocialLinks(artwork) {
     const links = [];
 
-    if (artwork.show_youtube !== false && artwork.youtube_url) {
-      const url = safeUrl(artwork.youtube_url);
+    const socialPlatforms = [
+      ["youtube", "YOUTUBE"],
+      ["facebook", "FACEBOOK"],
+      ["instagram", "INSTAGRAM"]
+    ];
 
-      if (url) {
-        links.push(`
-          <a href="${esc(url)}" target="_blank" rel="noopener noreferrer">
-            YOUTUBE ↗
-          </a>
-        `);
-      }
-    }
+    socialPlatforms.forEach(([platform, label]) => {
+      const value = artwork[`${platform}_url`];
 
-    if (artwork.show_facebook !== false && artwork.facebook_url) {
-      const url = safeUrl(artwork.facebook_url);
+      if (artwork[`show_${platform}`] === false || !value) return;
 
-      if (url) {
-        links.push(`
-          <a href="${esc(url)}" target="_blank" rel="noopener noreferrer">
-            FACEBOOK ↗
-          </a>
-        `);
-      }
-    }
+      const url = safeUrl(value);
+      if (!url) return;
 
-    if (artwork.show_instagram !== false && artwork.instagram_url) {
-      const url = safeUrl(artwork.instagram_url);
-
-      if (url) {
-        links.push(`
-          <a href="${esc(url)}" target="_blank" rel="noopener noreferrer">
-            INSTAGRAM ↗
-          </a>
-        `);
-      }
-    }
+      links.push(`
+        <a href="${esc(url)}" target="_blank" rel="noopener noreferrer">
+          ${label} ↗
+        </a>
+      `);
+    });
 
     if (!links.length) return "";
 
@@ -448,24 +399,22 @@
   function renderArtwork(artwork) {
     const url = imageUrl(artwork.image_path);
 
-    const image = url
-      ? `
-        <div class="art-image">
-          <a
-            href="${esc(url)}"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="View ${esc(artwork.title)} full image"
+    const image = url ? `
+      <div class="art-image">
+        <a
+          href="${esc(url)}"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="View ${esc(artwork.title)} full image"
+        >
+          <img
+            src="${esc(url)}"
+            alt="${esc(artwork.image_alt || artwork.title)}"
+            loading="lazy"
           >
-            <img
-              src="${esc(url)}"
-              alt="${esc(artwork.image_alt || artwork.title)}"
-              loading="lazy"
-            >
-          </a>
-        </div>
-      `
-      : "";
+        </a>
+      </div>
+    ` : "";
 
     const caption = artwork.image_alt
       ? `<p class="art-image-alt">${esc(artwork.image_alt)}</p>`
@@ -494,7 +443,6 @@
       <article class="art-card" data-category="${esc(
         (artwork.category || "other").toLowerCase()
       )}">
-
         ${image}
 
         <div class="art-card-content">
@@ -528,7 +476,6 @@
             </div>
           ` : ""}
         </div>
-
       </article>
     `;
   }
@@ -539,7 +486,6 @@
 
   async function loadArtworks(filter = "all") {
     const grid = $("#artGrid");
-
     if (!grid || !db) return;
 
     grid.innerHTML = '<p class="muted">Loading artworks...</p>';
@@ -552,33 +498,28 @@
 
     if (error) {
       console.error("Artwork loading error:", error.message);
-
       grid.innerHTML =
         '<p class="muted">Unable to load the artwork collection. Please try again later.</p>';
-
       return;
     }
 
     allArtworks = data || [];
-
     await loadAdditionalArtworkPhotos(allArtworks);
-
     renderArtworkGrid(filter);
   }
 
   function renderArtworkGrid(filter = "all") {
     const grid = $("#artGrid");
-
     if (!grid) return;
 
     const filtered = allArtworks.filter((artwork) => {
       if (filter === "all") return true;
-
       return (artwork.category || "other").toLowerCase() === filter;
     });
 
     if (!filtered.length) {
-      grid.innerHTML = '<p class="muted">No artworks found in this category.</p>';
+      grid.innerHTML =
+        '<p class="muted">No artworks found in this category.</p>';
       return;
     }
 
@@ -607,27 +548,20 @@
 
   document.addEventListener("click", (event) => {
     const button = event.target.closest(".art-expand");
-
     if (!button) return;
 
     const card = button.closest(".art-card");
     const details = card?.querySelector(".art-details");
-
     if (!details) return;
 
     const isOpen = !details.hidden;
-
     details.hidden = isOpen;
 
     button.setAttribute("aria-expanded", String(!isOpen));
-
     button.classList.toggle("active", !isOpen);
 
     const arrow = button.querySelector("span");
-
-    if (arrow) {
-      arrow.textContent = isOpen ? "↓" : "↑";
-    }
+    if (arrow) arrow.textContent = isOpen ? "↓" : "↑";
   });
 
   // =========================================
@@ -636,11 +570,9 @@
 
   document.addEventListener("click", (event) => {
     const button = event.target.closest(".artwork-inquiry");
-
     if (!button) return;
 
     const artworkTitle = button.dataset.artworkTitle || "";
-
     const form = $("#contactForm");
     const contactSection = $("#contact");
 
@@ -674,7 +606,6 @@
 
   async function loadAwards() {
     const container = $("#awardList");
-
     if (!container || !db) return;
 
     container.innerHTML = '<p class="muted">Loading milestones...</p>';
@@ -687,17 +618,14 @@
 
     if (error) {
       console.error("Awards loading error:", error.message);
-
       container.innerHTML =
         '<p class="muted">Unable to load milestones.</p>';
-
       return;
     }
 
     if (!data || data.length === 0) {
       container.innerHTML =
         '<p class="muted">Awards and exhibitions will appear here.</p>';
-
       return;
     }
 
@@ -706,17 +634,12 @@
 
       return `
         <article class="award-item">
-
           <div class="award-main">
-            <div class="award-year">
-              ${esc(award.year || "")}
-            </div>
+            <div class="award-year">${esc(award.year || "")}</div>
 
             <div class="award-copy">
               <p class="eyebrow">${esc(award.organization || "")}</p>
-
               <h3>${esc(award.title || "")}</h3>
-
               <p>${esc(award.recognition || "")}</p>
             </div>
 
@@ -737,7 +660,6 @@
               <p>${esc(details)}</p>
             </div>
           ` : ""}
-
         </article>
       `;
     }).join("");
@@ -745,41 +667,31 @@
 
   document.addEventListener("click", (event) => {
     const button = event.target.closest(".award-toggle");
-
     if (!button) return;
 
     const item = button.closest(".award-item");
     const details = item?.querySelector(".award-details");
-
     if (!details) return;
 
     const isOpen = !details.hidden;
-
     details.hidden = isOpen;
 
     button.setAttribute("aria-expanded", String(!isOpen));
-
     button.classList.toggle("active", !isOpen);
 
     const arrow = button.querySelector("span");
-
-    if (arrow) {
-      arrow.textContent = isOpen ? "↓" : "↑";
-    }
+    if (arrow) arrow.textContent = isOpen ? "↓" : "↑";
   });
 
- 
   // =========================================
   // ARTIST STORIES
   // =========================================
 
   async function loadStories() {
     const container = $("#storyGrid");
-
     if (!container || !db) return;
 
-    container.innerHTML =
-      '<p class="muted">Loading stories...</p>';
+    container.innerHTML = '<p class="muted">Loading stories...</p>';
 
     const { data, error } = await db
       .from("stories")
@@ -789,10 +701,8 @@
 
     if (error) {
       console.error("Stories loading error:", error.message);
-
       container.innerHTML =
         '<p class="muted">Unable to load artist stories.</p>';
-
       return;
     }
 
@@ -808,34 +718,31 @@
         <article class="story-card ${url ? "" : "no-image"}">
 
           ${url ? `
-            <div class="story-image-link">
+            <a
+              class="story-image-link"
+              href="${esc(url)}"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="View ${esc(story.title || "Artist story")} image"
+            >
               <img
                 src="${esc(url)}"
                 alt="${esc(story.title || "Artist story")}"
                 loading="lazy"
               >
-            </div>
+            </a>
           ` : ""}
 
-          <div class="story-content">
-
-            <p class="eyebrow">
-              ${esc(story.date_label || "")}
-            </p>
-
+          <div class="story-copy">
+            <p class="eyebrow">${esc(story.date_label || "")}</p>
             <h3>${esc(story.title || "")}</h3>
-
-            <div class="story-body">
-              <p>${esc(story.body || "")}</p>
-            </div>
-
+            <p>${esc(story.body || "")}</p>
           </div>
 
         </article>
       `;
     }).join("");
   }
-
 
   // =========================================
   // CONTACT FORM
@@ -852,9 +759,9 @@
 
     if (!db) {
       if (status) {
-        status.textContent = "The contact service is currently unavailable.";
+        status.textContent =
+          "The contact service is currently unavailable.";
       }
-
       return;
     }
 
@@ -871,7 +778,6 @@
       if (status) {
         status.textContent = "Please complete the required fields.";
       }
-
       return;
     }
 
@@ -882,9 +788,7 @@
       button.textContent = "SENDING...";
     }
 
-    if (status) {
-      status.textContent = "";
-    }
+    if (status) status.textContent = "";
 
     try {
       const { error } = await db
@@ -925,7 +829,6 @@
 
   menuToggle?.addEventListener("click", () => {
     const isOpen = mainNav?.classList.toggle("open");
-
     menuToggle.setAttribute("aria-expanded", String(Boolean(isOpen)));
   });
 
@@ -941,10 +844,7 @@
   // =========================================
 
   const year = $("#year");
-
-  if (year) {
-    year.textContent = new Date().getFullYear();
-  }
+  if (year) year.textContent = new Date().getFullYear();
 
   // =========================================
   // INITIALIZE WEBSITE
@@ -955,12 +855,10 @@
       console.error("MORS ART: Supabase is not configured.");
 
       const grid = $("#artGrid");
-
       if (grid) {
         grid.innerHTML =
           '<p class="muted">Artwork collection is temporarily unavailable.</p>';
       }
-
       return;
     }
 
