@@ -289,7 +289,7 @@
             artwork_id: artworkId,
             image_path: path,
             image_alt: file.name.replace(/\.[^/.]+$/, ""),
-            sort_order: Date.now() + index
+            sort_order: index + 1
           });
 
         if (error) throw error;
