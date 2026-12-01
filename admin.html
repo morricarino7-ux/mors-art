@@ -1,30 +1,253 @@
+
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex,nofollow"><title>Admin — MORS ART.</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Admin — MORS ART.</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script defer src="admin.js"></script>
+
+  <link rel="stylesheet" href="style.css">
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script defer src="admin.js"></script>
 </head>
+
 <body class="admin-body">
-  <header class="admin-header"><a class="wordmark" href="index.html">MORS ART<span>.</span></a><span>CONTENT MANAGEMENT</span><a href="index.html">VIEW WEBSITE ↗</a></header>
+
+  <header class="admin-header">
+    <a class="wordmark" href="index.html">MORS ART<span>.</span></a>
+    <span>CONTENT MANAGEMENT</span>
+    <a href="index.html">VIEW WEBSITE ↗</a>
+  </header>
+
   <main class="admin-wrap">
-    <section class="login-panel" id="loginPanel"><p class="eyebrow">PRIVATE AREA</p><h1>Welcome <em>back.</em></h1><p>Sign in with your authorized Google account to manage your portfolio.</p><button class="button button-dark" id="googleLogin">CONTINUE WITH GOOGLE ↗</button><p class="form-status" id="loginStatus"></p></section>
+
+    <section class="login-panel" id="loginPanel">
+      <p class="eyebrow">PRIVATE AREA</p>
+      <h1>Welcome <em>back.</em></h1>
+      <p>Sign in with your authorized Google account to manage your portfolio.</p>
+      <button class="button button-dark" id="googleLogin">
+        CONTINUE WITH GOOGLE ↗
+      </button>
+      <p class="form-status" id="loginStatus"></p>
+    </section>
+
     <section id="dashboard" hidden>
-      <div class="dashboard-top"><div><p class="eyebrow">MORS ART / ADMIN</p><h1>Your <em>dashboard.</em></h1><p id="userEmail" class="muted"></p></div><button class="button button-outline" id="logoutBtn">SIGN OUT</button></div>
-      <div class="admin-tabs"><button class="tab active" data-tab="artworks">ARTWORKS</button><button class="tab" data-tab="stories">STORIES</button><button class="tab" data-tab="awards">AWARDS</button><button class="tab" data-tab="profile">PROFILE</button><button class="tab" data-tab="inquiries">INQUIRIES</button></div>
+
+      <div class="dashboard-top">
+        <div>
+          <p class="eyebrow">MORS ART / ADMIN</p>
+          <h1>Your <em>dashboard.</em></h1>
+          <p id="userEmail" class="muted"></p>
+        </div>
+        <button class="button button-outline" id="logoutBtn">SIGN OUT</button>
+      </div>
+
+      <div class="admin-tabs">
+        <button class="tab active" data-tab="artworks">ARTWORKS</button>
+        <button class="tab" data-tab="stories">STORIES</button>
+        <button class="tab" data-tab="awards">AWARDS</button>
+        <button class="tab" data-tab="profile">PROFILE</button>
+        <button class="tab" data-tab="inquiries">INQUIRIES</button>
+      </div>
+
       <div class="admin-content">
-        <section class="tab-panel" id="panel-artworks"><div class="panel-heading"><h2>Artwork collection</h2><button class="button button-dark" id="newArtwork">+ ADD ARTWORK</button></div><div id="artworkAdminList" class="admin-list"></div></section>
-        <section class="tab-panel" id="panel-stories" hidden><div class="panel-heading"><h2>Artist stories</h2><button class="button button-dark" id="newStory">+ ADD STORY</button></div><div id="storyAdminList" class="admin-list"></div></section>
-        <section class="tab-panel" id="panel-awards" hidden><div class="panel-heading"><h2>Awards & exhibitions</h2><button class="button button-dark" id="newAward">+ ADD MILESTONE</button></div><div id="awardAdminList" class="admin-list"></div></section>
-        <section class="tab-panel" id="panel-profile" hidden><h2>Artist profile</h2><form id="profileForm" class="editor-form"><label>Artist / brand name<input name="artist_name" maxlength="120"></label><label>Homepage introduction<textarea name="hero_intro" rows="2" maxlength="300"></textarea></label><label>Biography<textarea name="bio" rows="6" maxlength="3000"></textarea></label><button class="button button-dark">SAVE PROFILE</button><p class="form-status" id="profileStatus"></p></form></section>
-        <section class="tab-panel" id="panel-inquiries" hidden><h2>Messages from visitors</h2><div id="inquiryList" class="admin-list"></div></section>
+
+        <section class="tab-panel" id="panel-artworks">
+          <div class="panel-heading">
+            <h2>Artwork collection</h2>
+            <button class="button button-dark" id="newArtwork">+ ADD ARTWORK</button>
+          </div>
+          <div id="artworkAdminList" class="admin-list"></div>
+        </section>
+
+        <section class="tab-panel" id="panel-stories" hidden>
+          <div class="panel-heading">
+            <h2>Artist stories</h2>
+            <button class="button button-dark" id="newStory">+ ADD STORY</button>
+          </div>
+          <div id="storyAdminList" class="admin-list"></div>
+        </section>
+
+        <section class="tab-panel" id="panel-awards" hidden>
+          <div class="panel-heading">
+            <h2>Awards & exhibitions</h2>
+            <button class="button button-dark" id="newAward">+ ADD MILESTONE</button>
+          </div>
+          <div id="awardAdminList" class="admin-list"></div>
+        </section>
+
+        <section class="tab-panel" id="panel-profile" hidden>
+          <h2>Artist profile</h2>
+
+          <form id="profileForm" class="editor-form">
+            <label>
+              Artist / brand name
+              <input name="artist_name" maxlength="120">
+            </label>
+
+            <label>
+              Homepage introduction
+              <textarea name="hero_intro" rows="2" maxlength="300"></textarea>
+            </label>
+
+            <label>
+              Biography
+              <textarea name="bio" rows="6" maxlength="3000"></textarea>
+            </label>
+
+            <button class="button button-dark">SAVE PROFILE</button>
+            <p class="form-status" id="profileStatus"></p>
+          </form>
+        </section>
+
+        <section class="tab-panel" id="panel-inquiries" hidden>
+          <h2>Messages from visitors</h2>
+          <div id="inquiryList" class="admin-list"></div>
+        </section>
+
       </div>
     </section>
   </main>
 
-  <dialog id="editorDialog" class="editor-dialog"><form id="editorForm" method="dialog"><div class="panel-heading"><h2 id="editorTitle">Add item</h2><button type="button" class="close-dialog" id="closeDialog" aria-label="Close">×</button></div><input type="hidden" name="id"><label>Title<input name="title" required maxlength="180"></label><div id="artworkFields"><label>Category<select name="category"><option>Painting</option><option>Mixed Media</option><option>Other</option></select></label><div class="form-row"><label>Year<input name="artwork_year" placeholder="2026" maxlength="10"></label><label>Dimensions<input name="dimensions" placeholder="e.g. 24 × 36 inches" maxlength="100"></label></div><label>Medium<input name="medium" placeholder="e.g. Acrylic on canvas" maxlength="160"></label><label>Artwork image<input type="file" name="artwork_image" accept="image/*"></label><label>Image description<input name="image_alt" maxlength="200"></label><label>Description<textarea name="description" rows="5" maxlength="4000"></textarea></label></div><div id="storyFields" hidden><label>Story date / year<input name="date_label" maxlength="80"></label><label>Story image (optional)<input type="file" name="story_image" accept="image/*"></label><label>Story<textarea name="body" rows="7" maxlength="6000"></textarea></label></div><div id="awardFields" hidden><label>Organization / event<input name="organization" maxlength="180"></label><div class="form-row"><label>Year<input name="award_year" maxlength="10"></label><label>Recognition<input name="recognition" placeholder="Finalist, 2nd Place..." maxlength="160"></label></div><label>Details<textarea name="description" rows="4" maxlength="2000"></textarea></label></div><label class="check-label"><input type="checkbox" name="published" checked> Publish on website</label><button class="button button-dark" id="saveItem" type="button">SAVE</button><p class="form-status" id="editorStatus"></p></form></dialog>
-  <footer class="site-footer admin-footer"><a class="wordmark" href="index.html">MORS ART<span>.</span></a><small>PRIVATE CONTENT MANAGEMENT</small></footer>
+  <dialog id="editorDialog" class="editor-dialog">
+
+    <form id="editorForm" method="dialog">
+
+      <div class="panel-heading">
+        <h2 id="editorTitle">Add item</h2>
+        <button
+          type="button"
+          class="close-dialog"
+          id="closeDialog"
+          aria-label="Close"
+        >×</button>
+      </div>
+
+      <input type="hidden" name="id">
+
+      <label>
+        Title
+        <input name="title" required maxlength="180">
+      </label>
+
+      <!-- ARTWORK FIELDS -->
+      <div id="artworkFields">
+
+        <label>
+          Category
+          <select name="category">
+            <option>Painting</option>
+            <option>Mixed Media</option>
+            <option>Other</option>
+          </select>
+        </label>
+
+        <div class="form-row">
+          <label>
+            Year
+            <input name="artwork_year" placeholder="2026" maxlength="10">
+          </label>
+
+          <label>
+            Dimensions
+            <input name="dimensions" placeholder="e.g. 24 × 36 inches" maxlength="100">
+          </label>
+        </div>
+
+        <label>
+          Medium
+          <input name="medium" placeholder="e.g. Acrylic on canvas" maxlength="160">
+        </label>
+
+        <label>
+          Artwork image
+          <input type="file" name="artwork_image" accept="image/*">
+        </label>
+
+        <label>
+          Image description
+          <input name="image_alt" maxlength="200">
+        </label>
+
+        <label>
+          Description
+          <textarea name="artwork_description" rows="5" maxlength="4000"></textarea>
+        </label>
+
+      </div>
+
+      <!-- STORY FIELDS -->
+      <div id="storyFields" hidden>
+
+        <label>
+          Story date / year
+          <input name="date_label" maxlength="80">
+        </label>
+
+        <label>
+          Story image (optional)
+          <input type="file" name="story_image" accept="image/*">
+        </label>
+
+        <label>
+          Story
+          <textarea name="body" rows="7" maxlength="6000"></textarea>
+        </label>
+
+      </div>
+
+      <!-- MILESTONE FIELDS -->
+      <div id="awardFields" hidden>
+
+        <label>
+          Organization / event
+          <input name="organization" maxlength="180">
+        </label>
+
+        <div class="form-row">
+          <label>
+            Year
+            <input name="award_year" maxlength="10">
+          </label>
+
+          <label>
+            Recognition
+            <input name="recognition" placeholder="Finalist, 2nd Place..." maxlength="160">
+          </label>
+        </div>
+
+        <label>
+          Details
+          <textarea name="award_description" rows="4" maxlength="2000"></textarea>
+        </label>
+
+      </div>
+
+      <label class="check-label">
+        <input type="checkbox" name="published" checked>
+        Publish on website
+      </label>
+
+      <button class="button button-dark" id="saveItem" type="button">
+        SAVE
+      </button>
+
+      <p class="form-status" id="editorStatus"></p>
+
+    </form>
+  </dialog>
+
+  <footer class="site-footer admin-footer">
+    <a class="wordmark" href="index.html">MORS ART<span>.</span></a>
+    <small>PRIVATE CONTENT MANAGEMENT</small>
+  </footer>
+
 </body>
 </html>
