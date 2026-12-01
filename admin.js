@@ -1146,19 +1146,26 @@
     }
   });
 
-  // =========================================
-  // EDITOR CLOSE
-  // =========================================
+ // =========================================
+// EDITOR CLOSE — SAFE HANDLING
+// =========================================
 
-  $("#closeDialog")?.addEventListener("click", () => {
-    editorDialog.close();
-  });
+$("#closeDialog")?.addEventListener("click", (event) => {
+  event.preventDefault();
+  editorDialog?.close();
+});
 
-  editorDialog?.addEventListener("click", (event) => {
-    if (event.target === editorDialog) {
-      editorDialog.close();
-    }
-  });
+editorDialog?.addEventListener("click", (event) => {
+  if (event.target === editorDialog) {
+    event.preventDefault();
+    // Do not close when clicking the dialog backdrop.
+  }
+});
+
+editorForm?.addEventListener("submit", (event) => {
+  event.preventDefault();
+  event.stopPropagation();
+});
 
   // =========================================
   // SAVE BUTTON
