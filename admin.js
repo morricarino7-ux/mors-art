@@ -49,32 +49,6 @@
   const editorDialog = $("#editorDialog");
   const editorForm = $("#editorForm");
 
-  // =========================================
-// EDITOR CLOSE DIAGNOSTICS
-// =========================================
-
-const originalDialogClose = HTMLDialogElement.prototype.close;
-
-HTMLDialogElement.prototype.close = function (...args) {
-  if (this.id === "editorDialog") {
-    console.trace("[MORS ART] editorDialog.close() was called:");
-  }
-
-  return originalDialogClose.apply(this, args);
-};
-
-editorDialog?.addEventListener("close", () => {
-  console.warn("[MORS ART] Editor dialog CLOSED.");
-});
-
-editorDialog?.addEventListener("cancel", (event) => {
-  console.warn("[MORS ART] Editor dialog received a native cancel event.");
-  console.trace("[MORS ART] Cancel event source:");
-
-  // Prevent accidental Escape-key closing.
-  event.preventDefault();
-});
-
   const esc = (value = "") =>
     String(value).replace(/[&<>"']/g, (char) => ({
       "&": "&amp;",
@@ -114,6 +88,8 @@ editorDialog?.addEventListener("cancel", (event) => {
   }
 
   function setField(name, value) {
+    if (!editorForm) return;
+
     const field = editorForm.elements.namedItem(name);
 
     if (!field) return;
@@ -126,7 +102,7 @@ editorDialog?.addEventListener("cancel", (event) => {
   }
 
   function getField(name) {
-    return editorForm.elements.namedItem(name);
+    return editorForm?.elements.namedItem(name) || null;
   }
 
   function getValue(name) {
@@ -164,7 +140,8 @@ editorDialog?.addEventListener("cancel", (event) => {
     }
 
     if (
-      String(user.email || "").toLowerCase() !== ADMIN_EMAIL.toLowerCase()
+      String(user.email || "").toLowerCase() !==
+      ADMIN_EMAIL.toLowerCase()
     ) {
       await db.auth.signOut();
       throw new Error("This Google account is not authorized.");
@@ -300,9 +277,21 @@ editorDialog?.addEventListener("cancel", (event) => {
     const uploadedPaths = [];
 
     try {
-      for (let index = 0; index < selectedFiles.length; index++) {
-        const file = selectedFiles[index];
+      // Get the current highest sort_order so new photos
+      // continue after existing photos.
+      const { data: existingPhotos, error: readError } = await db
+        .from("artwork_images")
+        .select("sort_order")
+        .eq("artwork_id", artworkId)
+        .order("sort_order", { ascending: false })
+        .limit(1);
 
+      if (readError) throw readError;
+
+      let nextSortOrder =
+        Number(existingPhotos?.[0]?.sort_order || 0) + 1;
+
+      for (const file of selectedFiles) {
         const path = await upload(file);
 
         if (!path) continue;
@@ -315,11 +304,14 @@ editorDialog?.addEventListener("cancel", (event) => {
             artwork_id: artworkId,
             image_path: path,
             image_alt: file.name.replace(/\.[^/.]+$/, ""),
-            sort_order: index + 1
+            sort_order: nextSortOrder
           });
 
         if (error) throw error;
+
+        nextSortOrder++;
       }
+
     } catch (error) {
       await removeStorageFiles(uploadedPaths);
       throw error;
@@ -341,7 +333,11 @@ editorDialog?.addEventListener("cancel", (event) => {
 
       await loadArtworkImages(currentItem?.id);
 
-      setStatus("#editorStatus", "Photo removed successfully.", "success");
+      setStatus(
+        "#editorStatus",
+        "Photo removed successfully.",
+        "success"
+      );
 
     } catch (error) {
       setStatus("#editorStatus", error.message, "error");
@@ -353,6 +349,8 @@ editorDialog?.addEventListener("cancel", (event) => {
   // =========================================
 
   function setMode(kind, item = null) {
+    if (!editorForm) return;
+
     currentKind = kind;
     currentItem = item;
 
@@ -364,13 +362,14 @@ editorDialog?.addEventListener("cancel", (event) => {
     const storyFields = $("#storyFields");
     const awardFields = $("#awardFields");
 
-    artworkFields.hidden = kind !== "artworks";
-    storyFields.hidden = kind !== "stories";
-    awardFields.hidden = kind !== "awards";
+    if (artworkFields) artworkFields.hidden = kind !== "artworks";
+    if (storyFields) storyFields.hidden = kind !== "stories";
+    if (awardFields) awardFields.hidden = kind !== "awards";
 
     $("#editorTitle").textContent =
-      item ? `Edit ${kind === "artworks" ? "artwork" : kind.slice(0, -1)}` :
-      `Add ${kind === "artworks" ? "artwork" : kind.slice(0, -1)}`;
+      item
+        ? `Edit ${kind === "artworks" ? "artwork" : kind.slice(0, -1)}`
+        : `Add ${kind === "artworks" ? "artwork" : kind.slice(0, -1)}`;
 
     setField("id", item?.id || "");
     setField("title", item?.title || "");
@@ -378,6 +377,8 @@ editorDialog?.addEventListener("cancel", (event) => {
 
     if (kind === "artworks") {
       setField("category", item?.category || "Painting");
+      setField("display_status", item?.display_status || "published");
+
       setField("artwork_year", item?.year || "");
       setField("dimensions", item?.dimensions || "");
       setField("medium", item?.medium || "");
@@ -428,6 +429,8 @@ editorDialog?.addEventListener("cancel", (event) => {
   // =========================================
 
   function setAllArtworkVisibility(visible) {
+    if (!editorForm) return;
+
     const controls = editorForm.querySelectorAll(
       '#artworkFields input[type="checkbox"][name^="show_"]'
     );
@@ -479,11 +482,22 @@ editorDialog?.addEventListener("cancel", (event) => {
       let meta = "";
 
       if (table === "artworks") {
+        const displayStatusLabels = {
+          published: "Published",
+          upcoming_release: "Upcoming Release",
+          work_in_progress: "Work in Progress",
+          study_of_artworks: "Study of Artworks"
+        };
+
+        const displayStatus =
+          displayStatusLabels[item.display_status] || "Published";
+
         meta = [
           item.category,
           item.year,
           item.medium,
-          item.published ? "Published" : "Draft"
+          displayStatus,
+          item.published ? "Website Visible" : "Draft / Hidden"
         ].filter(Boolean).join(" · ");
 
       } else if (table === "stories") {
@@ -628,7 +642,6 @@ editorDialog?.addEventListener("cancel", (event) => {
     const saveButton = $("#saveItem");
 
     setButtonLoading(saveButton, true);
-
     setStatus("#editorStatus", "Saving...");
 
     try {
@@ -641,7 +654,8 @@ editorDialog?.addEventListener("cancel", (event) => {
         throw new Error("Please enter a title.");
       }
 
-      let table = currentKind;
+      const table = currentKind;
+
       let payload = {
         title,
         published: isChecked("published")
@@ -652,6 +666,8 @@ editorDialog?.addEventListener("cancel", (event) => {
           ...payload,
 
           category: getValue("category") || "Painting",
+          display_status: getValue("display_status") || "published",
+
           year: getValue("artwork_year"),
           dimensions: getValue("dimensions"),
           medium: getValue("medium"),
@@ -759,9 +775,11 @@ editorDialog?.addEventListener("cancel", (event) => {
         "success"
       );
 
-      editorDialog.close();
+      if (editorDialog?.open) {
+        editorDialog.close();
+      }
 
-      editorForm.reset();
+      editorForm?.reset();
 
     } catch (error) {
       console.error("Save error:", error);
@@ -804,10 +822,11 @@ editorDialog?.addEventListener("cancel", (event) => {
     event.preventDefault();
 
     const form = event.currentTarget;
-    const button = form.querySelector('button[type="submit"], button:not([type])');
+    const button = form.querySelector(
+      'button[type="submit"], button:not([type])'
+    );
 
     setButtonLoading(button, true, "SAVE PROFILE");
-
     setStatus("#profileStatus", "Saving profile...");
 
     try {
@@ -843,7 +862,11 @@ editorDialog?.addEventListener("cancel", (event) => {
 
       if (result.error) throw result.error;
 
-      setStatus("#profileStatus", "Profile saved successfully!", "success");
+      setStatus(
+        "#profileStatus",
+        "Profile saved successfully!",
+        "success"
+      );
 
     } catch (error) {
       setStatus("#profileStatus", error.message, "error");
@@ -1172,48 +1195,47 @@ editorDialog?.addEventListener("cancel", (event) => {
     }
   });
 
- // =========================================
-// EDITOR CLOSE — SAFE HANDLING
-// =========================================
+  // =========================================
+  // EDITOR CLOSE HANDLING
+  // =========================================
 
-// =========================================
-// EDITOR CLOSE — SAFE HANDLING
-// =========================================
-
-$("#closeDialog")?.addEventListener("click", (event) => {
-  event.preventDefault();
-  event.stopPropagation();
-
-  if (editorDialog?.open) {
-    editorDialog.close();
-  }
-});
-
-// Prevent accidental backdrop closing.
-editorDialog?.addEventListener("click", (event) => {
-  if (event.target === editorDialog) {
+  $("#closeDialog")?.addEventListener("click", (event) => {
     event.preventDefault();
     event.stopPropagation();
-  }
-});
 
-// Prevent the editor form from submitting natively.
-// Saving is handled by the SAVE button's click listener.
-editorForm?.addEventListener("submit", (event) => {
-  event.preventDefault();
-  event.stopImmediatePropagation();
+    if (editorDialog?.open) {
+      editorDialog.close();
+    }
+  });
 
-  console.warn("[MORS ART] Native editor form submission blocked.");
-});
+  // Prevent accidental backdrop closing.
+  editorDialog?.addEventListener("click", (event) => {
+    if (event.target === editorDialog) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  });
 
-// =========================================
-// SAVE BUTTON
-// =========================================
+  // Prevent Escape-key closing.
+  editorDialog?.addEventListener("cancel", (event) => {
+    event.preventDefault();
+  });
 
-$("#saveItem")?.addEventListener("click", (event) => {
-  event.preventDefault();
-  saveItem();
-});
+  // Prevent native form submission.
+  // Saving is handled by the SAVE button click listener.
+  editorForm?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  });
+
+  // =========================================
+  // SAVE BUTTON
+  // =========================================
+
+  $("#saveItem")?.addEventListener("click", (event) => {
+    event.preventDefault();
+    saveItem();
+  });
 
   // =========================================
   // PROFILE SAVE
