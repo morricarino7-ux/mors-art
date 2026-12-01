@@ -638,6 +638,7 @@ function installArtworkStatusStyles() {
   // ARTWORK INFORMATION
   // =========================================
 
+
 function renderArtworkInformation(artwork) {
   const information = [];
 
@@ -660,12 +661,16 @@ function renderArtworkInformation(artwork) {
   }
 
   if (artwork.show_status && artwork.artwork_status) {
-    const status = String(artwork.artwork_status).trim().toLowerCase();
+    const status = String(artwork.artwork_status)
+      .trim()
+      .toLowerCase()
+      .replace(/[_-]+/g, " ");
 
     const statusClass = {
       "available": "status-available",
       "sold": "status-sold",
       "in collection": "status-collection",
+      "collection": "status-collection",
       "on loan": "status-on-loan"
     }[status] || "status-default";
 
@@ -688,7 +693,6 @@ function renderArtworkInformation(artwork) {
   `;
 }
 
-  
 
   // =========================================
   // ARTWORK INQUIRY
