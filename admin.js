@@ -1216,16 +1216,6 @@ $("#saveItem")?.addEventListener("click", (event) => {
 });
 
   // =========================================
-  // SAVE BUTTON
-  // =========================================
-
-  $("#saveItem")?.addEventListener("click", saveItem);
-
-  editorForm?.addEventListener("submit", (event) => {
-    event.preventDefault();
-  });
-
-  // =========================================
   // PROFILE SAVE
   // =========================================
 
