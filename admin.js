@@ -49,6 +49,21 @@
   const editorDialog = $("#editorDialog");
   const editorForm = $("#editorForm");
 
+  // DEBUG: FIND WHAT CLOSES THE EDITOR
+const originalDialogClose = HTMLDialogElement.prototype.close;
+
+HTMLDialogElement.prototype.close = function (...args) {
+  if (this.id === "editorDialog") {
+    console.trace("[MORS ART] Editor dialog was closed by:");
+  }
+
+  return originalDialogClose.apply(this, args);
+};
+
+editorDialog?.addEventListener("close", () => {
+  console.log("[MORS ART] Editor dialog is now closed.");
+});
+
   const esc = (value = "") =>
     String(value).replace(/[&<>"']/g, (char) => ({
       "&": "&amp;",
