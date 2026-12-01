@@ -117,17 +117,11 @@
   </main>
 
   <dialog id="editorDialog" class="editor-dialog">
-
     <form id="editorForm" method="dialog">
 
       <div class="panel-heading">
         <h2 id="editorTitle">Add item</h2>
-        <button
-          type="button"
-          class="close-dialog"
-          id="closeDialog"
-          aria-label="Close"
-        >×</button>
+        <button type="button" class="close-dialog" id="closeDialog" aria-label="Close">×</button>
       </div>
 
       <input type="hidden" name="id">
@@ -167,7 +161,7 @@
         </label>
 
         <label>
-          Artwork image
+          Main artwork image
           <input type="file" name="artwork_image" accept="image/*">
         </label>
 
@@ -177,9 +171,111 @@
         </label>
 
         <label>
-          Description
+          Artwork description
           <textarea name="artwork_description" rows="5" maxlength="4000"></textarea>
         </label>
+
+        <div class="editor-subsection">
+          <h3>Artwork information</h3>
+
+          <label>
+            Price
+            <input name="price" maxlength="120" placeholder="e.g. ₱25,000">
+          </label>
+
+          <label>
+            Current holder / collector
+            <input name="collector" maxlength="180" placeholder="e.g. Private Collection">
+          </label>
+
+          <label>
+            Availability
+            <select name="availability">
+              <option>Available</option>
+              <option>Sold</option>
+              <option>On Loan</option>
+              <option>In Collection</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="editor-subsection">
+          <h3>Additional artwork photos</h3>
+          <p class="muted">Upload close-ups, details, back view, installation photos, and other views.</p>
+
+          <label>
+            Select multiple photos
+            <input type="file" name="additional_images" accept="image/*" multiple>
+          </label>
+
+          <div id="existingArtworkImages" class="existing-artwork-images"></div>
+        </div>
+
+        <div class="editor-subsection">
+          <h3>External links</h3>
+
+          <label>
+            YouTube URL
+            <input name="youtube_url" type="url" placeholder="https://youtube.com/...">
+          </label>
+
+          <label>
+            Facebook URL
+            <input name="facebook_url" type="url" placeholder="https://facebook.com/...">
+          </label>
+
+          <label>
+            Instagram URL
+            <input name="instagram_url" type="url" placeholder="https://instagram.com/...">
+          </label>
+        </div>
+
+        <div class="editor-subsection">
+          <div class="panel-heading">
+            <h3>Public visibility settings</h3>
+          </div>
+
+          <div class="visibility-controls">
+            <label class="check-label">
+              <input type="checkbox" name="show_price">
+              Show price publicly
+            </label>
+
+            <label class="check-label">
+              <input type="checkbox" name="show_collector">
+              Show collector / current holder
+            </label>
+
+            <label class="check-label">
+              <input type="checkbox" name="show_additional_images" checked>
+              Show additional photos
+            </label>
+
+            <label class="check-label">
+              <input type="checkbox" name="show_social_links" checked>
+              Show social media links
+            </label>
+
+            <label class="check-label">
+              <input type="checkbox" name="show_description" checked>
+              Show artwork description
+            </label>
+
+            <label class="check-label">
+              <input type="checkbox" name="show_inquiry" checked>
+              Show inquiry button
+            </label>
+          </div>
+
+          <div class="visibility-actions">
+            <button type="button" class="button button-outline" id="showAllArtworkSettings">
+              SHOW ALL
+            </button>
+            <button type="button" class="button button-outline" id="hideAllArtworkSettings">
+              HIDE ALL
+            </button>
+          </div>
+        </div>
 
       </div>
 
