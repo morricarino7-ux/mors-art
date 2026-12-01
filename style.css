@@ -941,3 +941,98 @@ button,input,textarea,select{font:inherit}
 .artwork-gallery-panel {
   margin-top: 7px;
 }
+
+/* EDITORIAL GALLERY INTERFACE POLISH (CALM, STRUCTURED & SPACIOUS) */
+body {
+  letter-spacing: 0.01em;
+}
+
+section {
+  padding-top: 64px;
+  padding-bottom: 64px;
+}
+
+#artGrid {
+  gap: 64px;
+}
+
+.art-card {
+  padding: 20px 0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  gap: 44px;
+}
+
+.art-card:last-child {
+  border-bottom: none;
+}
+
+.art-card-content {
+  max-width: 540px;
+}
+
+.art-card-heading {
+  gap: 20px;
+  align-items: flex-start;
+}
+
+.art-card-heading h3 {
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  margin: 0 0 6px;
+}
+
+.art-meta {
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.72;
+  margin: 0;
+}
+
+.art-details {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(201, 163, 74, 0.25);
+}
+
+.art-description {
+  line-height: 1.75;
+  margin-bottom: 16px;
+}
+
+.artwork-information {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0 18px;
+  padding: 12px 14px;
+  background: rgba(0, 0, 0, 0.02);
+  border-left: 2px solid rgba(201, 163, 74, 0.6);
+}
+
+.artwork-info-item span {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.68;
+}
+
+.artwork-info-item strong {
+  font-weight: 500;
+  font-size: 13px;
+}
+
+@media (max-width: 768px) {
+  section {
+    padding-top: 44px;
+    padding-bottom: 44px;
+  }
+
+  #artGrid {
+    gap: 44px;
+  }
+
+  .art-card {
+    gap: 20px;
+  }
+}
