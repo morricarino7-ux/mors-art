@@ -1,4 +1,3 @@
-
 (() => {
   "use strict";
 
@@ -63,6 +62,91 @@
   function setText(selector, value) {
     const element = $(selector);
     if (element && value) element.textContent = value;
+  }
+
+  // =========================================
+  // DYNAMIC ARTWORK FRAME PALETTE
+  // =========================================
+
+  function applyPicturePaletteToFrames(container = document) {
+    const cards = container.querySelectorAll(".art-card");
+
+    cards.forEach((card) => {
+      const frameBox = card.querySelector(".art-image");
+      const img = card.querySelector(".art-image img");
+      if (!frameBox || !img) return;
+
+      const extractPalette = () => {
+        try {
+          if (!img.crossOrigin) {
+            img.crossOrigin = "anonymous";
+          }
+
+          const canvas = document.createElement("canvas");
+          const ctx = canvas.getContext("2d");
+          canvas.width = 32;
+          canvas.height = 32;
+
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const { data } = ctx.getImageData(0, 0, canvas.width, canvas.height);
+
+          const buckets = new Map();
+
+          for (let i = 0; i < data.length; i += 4) {
+            const r = data[i];
+            const g = data[i + 1];
+            const b = data[i + 2];
+            const a = data[i + 3];
+
+            if (a < 128) continue;
+
+            const qr = Math.round(r / 28) * 28;
+            const qg = Math.round(g / 28) * 28;
+            const qb = Math.round(b / 28) * 28;
+
+            const key = `${qr},${qg},${qb}`;
+            buckets.set(key, (buckets.get(key) || 0) + 1);
+          }
+
+          const sorted = [...buckets.entries()].sort((a, b) => b[1] - a[1]);
+          const palette = [];
+
+          const isDistinct = (rgbA, rgbB) => {
+            const [r1, g1, b1] = rgbA.split(",").map(Number);
+            const [r2, g2, b2] = rgbB.split(",").map(Number);
+            return Math.hypot(r1 - r2, g1 - g2, b1 - b2) > 45;
+          };
+
+          for (const [rgb] of sorted) {
+            if (palette.every((chosen) => isDistinct(chosen, rgb))) {
+              palette.push(rgb);
+            }
+            if (palette.length === 4) break;
+          }
+
+          if (palette.length > 0) {
+            const fallback = palette[palette.length - 1];
+            const c1 = palette[0] || fallback;
+            const c2 = palette[1] || c1;
+            const c3 = palette[2] || c2;
+            const c4 = palette[3] || c3;
+
+            frameBox.style.setProperty("--c1", c1);
+            frameBox.style.setProperty("--c2", c2);
+            frameBox.style.setProperty("--c3", c3);
+            frameBox.style.setProperty("--c4", c4);
+          }
+        } catch (_err) {
+          // Mananatili ang default --c1..--c4 kung naka-block ang cross-origin pixel access
+        }
+      };
+
+      if (img.complete && img.naturalWidth > 0) {
+        extractPalette();
+      } else {
+        img.addEventListener("load", extractPalette, { once: true });
+      }
+    });
   }
 
   // =========================================
@@ -410,6 +494,7 @@
           <img
             src="${esc(url)}"
             alt="${esc(artwork.image_alt || artwork.title)}"
+            crossorigin="anonymous"
             loading="lazy"
           >
         </a>
@@ -524,6 +609,7 @@
     }
 
     grid.innerHTML = filtered.map(renderArtwork).join("");
+    applyPicturePaletteToFrames(grid);
   }
 
   // =========================================
