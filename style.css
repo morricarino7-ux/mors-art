@@ -541,3 +541,102 @@ button,input,textarea,select{font:inherit}
   }
 }
 
+
+/* =========================================
+   MORS ART — EXPANDABLE MILESTONES
+========================================= */
+
+.award-row {
+  display: grid;
+  grid-template-columns: 90px minmax(0, 1fr) 42px;
+  align-items: start;
+  gap: 20px;
+}
+
+.award-main {
+  min-width: 0;
+}
+
+.award-main h3 {
+  margin: 0;
+}
+
+.award-toggle {
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #c9b77d;
+  border-radius: 50%;
+  background: transparent;
+  color: #9b7934;
+  cursor: pointer;
+  transition: background .3s, color .3s, transform .3s;
+}
+
+.award-toggle:hover {
+  background: #b99a54;
+  color: #fff;
+}
+
+.award-arrow {
+  display: inline-block;
+  font-size: 17px;
+  transition: transform .3s ease;
+}
+
+.award-toggle.is-open .award-arrow {
+  transform: rotate(90deg);
+}
+
+.award-details {
+  margin-top: 20px;
+  padding: 18px 20px;
+  border-left: 2px solid #b99a54;
+  background: rgba(185, 154, 84, .07);
+  animation: awardReveal .3s ease;
+}
+
+.award-details[hidden] {
+  display: none !important;
+}
+
+.award-details p {
+  margin: 0 0 10px;
+  line-height: 1.8;
+}
+
+.award-details .award-description {
+  margin-top: 14px;
+  font-size: 13px;
+  line-height: 1.9;
+  color: #6b6963;
+}
+
+@keyframes awardReveal {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 520px) {
+  .award-row {
+    grid-template-columns: 55px minmax(0, 1fr) 36px;
+    gap: 12px;
+  }
+
+  .award-toggle {
+    width: 34px;
+    height: 34px;
+  }
+
+  .award-details {
+    padding: 14px;
+  }
+}
