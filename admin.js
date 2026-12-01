@@ -33,6 +33,9 @@
   let currentUser = null;
   let dashboardLoading = false;
 
+  // TRACK EXISTING ADDITIONAL PHOTOS
+  let currentAdditionalImages = [];
+
   function esc(v = "") {
     return String(v).replace(/[&<>"']/g, c => ({
       "&": "&amp;",
@@ -50,6 +53,7 @@
 
   function imageUrl(path) {
     if (!path || !db) return "";
+
     if (path.startsWith("http")) return path;
 
     const { data } = db.storage
@@ -59,9 +63,71 @@
     return data?.publicUrl || "";
   }
 
+  function getField(name) {
+    return $("#editorForm").elements.namedItem(name);
+  }
+
+  // ADDITIONAL IMAGE PREVIEW
+  function renderAdditionalImages() {
+    const container = $("#existingArtworkImages");
+
+    if (!container) return;
+
+    if (!currentAdditionalImages.length) {
+      container.innerHTML =
+        '<p class="muted">No additional photos added yet.</p>';
+      return;
+    }
+
+    container.innerHTML = currentAdditionalImages.map((path, index) => {
+      const url = imageUrl(path);
+
+      return `
+        <div class="existing-image-item">
+          <a
+            href="${esc(url)}"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="Open full-size image"
+          >
+            <img
+              src="${esc(url)}"
+              alt="Additional artwork photo ${index + 1}"
+              loading="lazy"
+            >
+          </a>
+
+          <button
+            type="button"
+            data-remove-art-image="${index}"
+            aria-label="Remove photo ${index + 1}"
+          >
+            REMOVE
+          </button>
+        </div>
+      `;
+    }).join("");
+
+    container.querySelectorAll("[data-remove-art-image]").forEach(button => {
+      button.addEventListener("click", () => {
+        const index = Number(button.dataset.removeArtImage);
+
+        if (!Number.isInteger(index)) return;
+
+        currentAdditionalImages.splice(index, 1);
+
+        renderAdditionalImages();
+      });
+    });
+  }
+
   // EDITOR MODE
   function setMode(k, item = null) {
     kind = k;
+
+    currentAdditionalImages = Array.isArray(item?.additional_images)
+      ? item.additional_images.filter(x => typeof x === "string")
+      : [];
 
     $("#editorTitle").textContent =
       (item ? "Edit " : "Add ") +
@@ -80,52 +146,92 @@
 
     f.elements.namedItem("id").value = item?.id || "";
     f.elements.namedItem("title").value = item?.title || "";
+
     f.elements.namedItem("published").checked =
       item?.published ?? true;
 
     if (k === "artworks") {
-      f.elements.namedItem("category").value =
+      getField("category").value =
         item?.category || "Painting";
 
-      f.elements.namedItem("artwork_year").value =
+      getField("artwork_year").value =
         item?.year || "";
 
-      f.elements.namedItem("dimensions").value =
+      getField("dimensions").value =
         item?.dimensions || "";
 
-      f.elements.namedItem("medium").value =
+      getField("medium").value =
         item?.medium || "";
 
-      f.elements.namedItem("image_alt").value =
+      getField("image_alt").value =
         item?.image_alt || "";
 
-      f.elements.namedItem("artwork_description").value =
+      getField("artwork_description").value =
         item?.description || "";
+
+      getField("price").value =
+        item?.price || "";
+
+      getField("collector").value =
+        item?.collector || "";
+
+      getField("availability").value =
+        item?.availability || "Available";
+
+      getField("youtube_url").value =
+        item?.youtube_url || "";
+
+      getField("facebook_url").value =
+        item?.facebook_url || "";
+
+      getField("instagram_url").value =
+        item?.instagram_url || "";
+
+      getField("show_price").checked =
+        item?.show_price ?? false;
+
+      getField("show_collector").checked =
+        item?.show_collector ?? false;
+
+      getField("show_additional_images").checked =
+        item?.show_additional_images ?? true;
+
+      getField("show_social_links").checked =
+        item?.show_social_links ?? true;
+
+      getField("show_description").checked =
+        item?.show_description ?? true;
+
+      getField("show_inquiry").checked =
+        item?.show_inquiry ?? true;
+
+      renderAdditionalImages();
     }
 
     if (k === "stories") {
-      f.elements.namedItem("date_label").value =
+      getField("date_label").value =
         item?.date_label || "";
 
-      f.elements.namedItem("body").value =
+      getField("body").value =
         item?.body || "";
     }
 
     if (k === "awards") {
-      f.elements.namedItem("organization").value =
+      getField("organization").value =
         item?.organization || "";
 
-      f.elements.namedItem("award_year").value =
+      getField("award_year").value =
         item?.year || "";
 
-      f.elements.namedItem("recognition").value =
+      getField("recognition").value =
         item?.recognition || "";
 
-      f.elements.namedItem("award_description").value =
+      getField("award_description").value =
         item?.description || "";
     }
 
     status("#editorStatus", "");
+
     dialog.showModal();
   }
 
@@ -160,11 +266,6 @@
 
     currentUser = user;
 
-    console.log(
-      "MORS ART AUTHENTICATED:",
-      user.email
-    );
-
     return user;
   }
 
@@ -174,7 +275,7 @@
 
     if (file.size > 8 * 1024 * 1024) {
       throw new Error(
-        "Please choose an image smaller than 8 MB."
+        "Each image must be smaller than 8 MB."
       );
     }
 
@@ -200,12 +301,35 @@
 
     if (error) {
       console.error("STORAGE UPLOAD ERROR:", error);
+
       throw new Error(
         "Image upload failed: " + error.message
       );
     }
 
     return data.path;
+  }
+
+  // DELETE REMOVED ADDITIONAL PHOTOS FROM STORAGE
+  async function deleteStorageImages(paths) {
+    const validPaths = paths.filter(path =>
+      typeof path === "string" &&
+      path &&
+      !path.startsWith("http")
+    );
+
+    if (!validPaths.length) return;
+
+    const { error } = await db.storage
+      .from("portfolio-images")
+      .remove(validPaths);
+
+    if (error) {
+      console.warn(
+        "SOME REMOVED IMAGES COULD NOT BE DELETED:",
+        error
+      );
+    }
   }
 
   // LOAD ADMIN LISTS
@@ -244,6 +368,26 @@
         ? imageUrl(x.image_path)
         : "";
 
+      const meta = table === "artworks"
+        ? [
+            x.year,
+            x.category,
+            x.published ? "Published" : "Draft",
+            x.availability || "Available",
+            Array.isArray(x.additional_images)
+              ? `${x.additional_images.length} extra photos`
+              : ""
+          ].filter(Boolean).join(" · ")
+
+        : table === "stories"
+          ? (x.date_label || "Story")
+
+          : [
+              x.year,
+              x.organization,
+              x.recognition
+            ].filter(Boolean).join(" · ");
+
       return `
         <article class="admin-item">
 
@@ -267,7 +411,6 @@
                   border-radius:6px;
                   display:block;
                 "
-                onerror="this.style.display='none';"
               >
             </a>
           ` : ""}
@@ -276,23 +419,7 @@
 
             <strong>${esc(x.title || x.name || "Untitled")}</strong>
 
-            <p>${esc(
-              table === "artworks"
-                ? [
-                    x.year,
-                    x.category,
-                    x.published ? "Published" : "Draft"
-                  ].filter(Boolean).join(" · ")
-
-                : table === "stories"
-                  ? (x.date_label || "Story")
-
-                  : [
-                      x.year,
-                      x.organization,
-                      x.recognition
-                    ].filter(Boolean).join(" · ")
-            )}</p>
+            <p>${esc(meta)}</p>
 
           </div>
 
@@ -540,7 +667,6 @@
       </div>
     `;
 
-    // MARK READ / UNREAD
     container.querySelectorAll("[data-read]").forEach(button => {
       button.addEventListener("click", async () => {
         const id = button.dataset.read;
@@ -563,17 +689,12 @@
 
         } catch (e) {
           console.error("READ STATUS ERROR:", e);
-
-          alert(
-            "Unable to update message status: " + e.message
-          );
-
+          alert("Unable to update message status: " + e.message);
           button.disabled = false;
         }
       });
     });
 
-    // MARK / REMOVE PRIORITY
     container.querySelectorAll("[data-priority]").forEach(button => {
       button.addEventListener("click", async () => {
         const id = button.dataset.priority;
@@ -596,17 +717,12 @@
 
         } catch (e) {
           console.error("PRIORITY ERROR:", e);
-
-          alert(
-            "Unable to update priority: " + e.message
-          );
-
+          alert("Unable to update priority: " + e.message);
           button.disabled = false;
         }
       });
     });
 
-    // DELETE INQUIRY
     container.querySelectorAll("[data-inquiry-delete]").forEach(button => {
       button.addEventListener("click", async () => {
         const confirmed = confirm(
@@ -631,11 +747,7 @@
 
         } catch (e) {
           console.error("INQUIRY DELETE ERROR:", e);
-
-          alert(
-            "Unable to delete message: " + e.message
-          );
-
+          alert("Unable to delete message: " + e.message);
           button.disabled = false;
         }
       });
@@ -823,6 +935,29 @@
     dialog.close()
   );
 
+  // SHOW ALL / HIDE ALL VISIBILITY SETTINGS
+  function setAllArtworkVisibility(value) {
+    [
+      "show_price",
+      "show_collector",
+      "show_additional_images",
+      "show_social_links",
+      "show_description",
+      "show_inquiry"
+    ].forEach(name => {
+      const field = getField(name);
+      if (field) field.checked = value;
+    });
+  }
+
+  $("#showAllArtworkSettings")?.addEventListener("click", () => {
+    setAllArtworkVisibility(true);
+  });
+
+  $("#hideAllArtworkSettings")?.addEventListener("click", () => {
+    setAllArtworkVisibility(false);
+  });
+
   // SAVE ARTWORK, STORY, OR MILESTONE
   $("#saveItem").addEventListener("click", async () => {
     const f = $("#editorForm");
@@ -843,90 +978,186 @@
     status("#editorStatus", "Checking login...");
 
     let stage = "Authentication";
+    let uploadedPaths = [];
 
     try {
       await ensureAdminUser();
 
       // ARTWORK
       if (kind === "artworks") {
+        const oldImages = [...currentAdditionalImages];
+
         Object.assign(payload, {
           category: fd.get("category"),
           year: fd.get("artwork_year"),
           dimensions: fd.get("dimensions"),
           medium: fd.get("medium"),
           image_alt: fd.get("image_alt"),
-          description: fd.get("artwork_description")
+          description: fd.get("artwork_description"),
+
+          price: String(fd.get("price") || "").trim(),
+          collector: String(fd.get("collector") || "").trim(),
+          availability: fd.get("availability") || "Available",
+
+          youtube_url: String(fd.get("youtube_url") || "").trim(),
+          facebook_url: String(fd.get("facebook_url") || "").trim(),
+          instagram_url: String(fd.get("instagram_url") || "").trim(),
+
+          show_price: fd.get("show_price") === "on",
+          show_collector: fd.get("show_collector") === "on",
+          show_additional_images: fd.get("show_additional_images") === "on",
+          show_social_links: fd.get("show_social_links") === "on",
+          show_description: fd.get("show_description") === "on",
+          show_inquiry: fd.get("show_inquiry") === "on"
         });
 
-        const file =
+        // MAIN IMAGE
+        const mainFile =
           f.elements.namedItem("artwork_image").files[0];
 
-        if (file) {
-          stage = "Artwork image upload";
+        if (mainFile) {
+          stage = "Main artwork image upload";
 
           status(
             "#editorStatus",
-            "Uploading artwork image..."
+            "Uploading main artwork image..."
           );
 
-          payload.image_path = await upload(file);
+          payload.image_path = await upload(mainFile);
+
+          if (payload.image_path) {
+            uploadedPaths.push(payload.image_path);
+          }
         }
-      }
 
-      // STORY
-      if (kind === "stories") {
-        Object.assign(payload, {
-          date_label: fd.get("date_label"),
-          body: fd.get("body")
-        });
+        // ADDITIONAL IMAGES
+        const additionalFiles = Array.from(
+          f.elements.namedItem("additional_images").files || []
+        );
 
-        const file =
-          f.elements.namedItem("story_image").files[0];
+        if (additionalFiles.length) {
+          stage = "Additional photo upload";
 
-        if (file) {
-          stage = "Story image upload";
+          if (additionalFiles.length > 20) {
+            throw new Error(
+              "You can upload a maximum of 20 additional photos at a time."
+            );
+          }
 
-          status(
-            "#editorStatus",
-            "Uploading story image..."
-          );
+          const newPaths = [];
 
-          payload.image_path = await upload(file);
+          for (let i = 0; i < additionalFiles.length; i++) {
+            status(
+              "#editorStatus",
+              `Uploading additional photo ${i + 1} of ${additionalFiles.length}...`
+            );
+
+            const path = await upload(additionalFiles[i]);
+
+            if (path) {
+              newPaths.push(path);
+              uploadedPaths.push(path);
+            }
+          }
+
+          currentAdditionalImages = [
+            ...currentAdditionalImages,
+            ...newPaths
+          ];
         }
-      }
 
-      // MILESTONE / AWARD
-      if (kind === "awards") {
-        Object.assign(payload, {
-          organization: fd.get("organization"),
-          year: fd.get("award_year"),
-          recognition: fd.get("recognition"),
-          description: fd.get("award_description")
-        });
-      }
+        payload.additional_images = currentAdditionalImages;
 
-      stage = "Saving to database";
+        // SAVE DATABASE
+        stage = "Saving artwork information";
 
-      status(
-        "#editorStatus",
-        "Saving information to database..."
-      );
+        status(
+          "#editorStatus",
+          "Saving artwork information..."
+        );
 
-      let result;
+        let result;
 
-      if (id) {
-        result = await db
-          .from(kind)
-          .update(payload)
-          .eq("id", id);
+        if (id) {
+          result = await db
+            .from("artworks")
+            .update(payload)
+            .eq("id", id);
+        } else {
+          result = await db
+            .from("artworks")
+            .insert(payload);
+        }
+
+        if (result.error) throw result.error;
+
+        // DELETE PHOTOS REMOVED FROM THE EDITOR
+        const removedImages = oldImages.filter(
+          path => !currentAdditionalImages.includes(path)
+        );
+
+        if (removedImages.length) {
+          await deleteStorageImages(removedImages);
+        }
+
       } else {
-        result = await db
-          .from(kind)
-          .insert(payload);
-      }
+        // STORY
+        if (kind === "stories") {
+          Object.assign(payload, {
+            date_label: fd.get("date_label"),
+            body: fd.get("body")
+          });
 
-      if (result.error) {
-        throw result.error;
+          const file =
+            f.elements.namedItem("story_image").files[0];
+
+          if (file) {
+            stage = "Story image upload";
+
+            status(
+              "#editorStatus",
+              "Uploading story image..."
+            );
+
+            payload.image_path = await upload(file);
+
+            if (payload.image_path) {
+              uploadedPaths.push(payload.image_path);
+            }
+          }
+        }
+
+        // MILESTONE / AWARD
+        if (kind === "awards") {
+          Object.assign(payload, {
+            organization: fd.get("organization"),
+            year: fd.get("award_year"),
+            recognition: fd.get("recognition"),
+            description: fd.get("award_description")
+          });
+        }
+
+        stage = "Saving to database";
+
+        status(
+          "#editorStatus",
+          "Saving information to database..."
+        );
+
+        let result;
+
+        if (id) {
+          result = await db
+            .from(kind)
+            .update(payload)
+            .eq("id", id);
+        } else {
+          result = await db
+            .from(kind)
+            .insert(payload);
+        }
+
+        if (result.error) throw result.error;
       }
 
       status(
@@ -934,12 +1165,19 @@
         "Saved successfully!"
       );
 
+      currentAdditionalImages = [];
+
       await refresh();
       dialog.close();
 
     } catch (e) {
       console.error("MORS ART ERROR AT:", stage);
       console.error("MORS ART ERROR DETAILS:", e);
+
+      // CLEAN UP NEWLY UPLOADED FILES IF SAVE FAILED
+      if (uploadedPaths.length) {
+        await deleteStorageImages(uploadedPaths);
+      }
 
       status(
         "#editorStatus",
