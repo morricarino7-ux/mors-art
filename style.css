@@ -1159,3 +1159,66 @@ section {
   background-color: #85816B;
   object-fit: contain;
 }
+
+
+/* MORS ART — SUBTLE GLITCH LOGO */
+
+.site-logo-img {
+  animation: mors-glitch 5s infinite;
+  transform-origin: center;
+}
+
+.site-logo:hover .site-logo-img {
+  animation: mors-glitch-hover 0.35s steps(2, end) infinite;
+}
+
+@keyframes mors-glitch {
+  0%, 91%, 94%, 100% {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+
+  92% {
+    transform: translate(-1px, 1px);
+    opacity: 0.8;
+  }
+
+  93% {
+    transform: translate(1px, -1px);
+    opacity: 0.9;
+  }
+}
+
+@keyframes mors-glitch-hover {
+  0% {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+
+  25% {
+    transform: translate(-2px, 1px);
+    opacity: 0.7;
+  }
+
+  50% {
+    transform: translate(2px, -1px);
+    opacity: 0.9;
+  }
+
+  75% {
+    transform: translate(-1px, -1px);
+    opacity: 0.75;
+  }
+
+  100% {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-logo-img {
+    animation: none;
+  }
+}
+
