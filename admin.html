@@ -125,7 +125,7 @@
 
   <!-- EDITOR DIALOG -->
   <dialog id="editorDialog" class="editor-dialog">
-      <form id="editorForm" method="post" novalidate>
+    <form id="editorForm" method="post" novalidate>
 
       <div class="panel-heading">
         <h2 id="editorTitle">Add item</h2>
@@ -142,14 +142,37 @@
       <!-- ARTWORK FIELDS -->
       <div id="artworkFields">
 
-        <label>
-          Category
-          <select name="category">
-            <option>Painting</option>
-            <option>Mixed Media</option>
-            <option>Other</option>
-          </select>
-        </label>
+        <!-- CATEGORY -->
+        <div class="editor-subsection">
+          <h3>Artwork classification</h3>
+
+          <label>
+            Category
+            <select name="category">
+              <option value="Painting">Painting</option>
+              <option value="Mixed Media">Mixed Media</option>
+              <option value="Sculpture">Sculpture</option>
+              <option value="Digital Arts">Digital Arts</option>
+              <option value="Beyond Canvas">Beyond Canvas</option>
+            </select>
+          </label>
+
+          <label>
+            Display Status
+            <select name="display_status">
+              <option value="published">Published</option>
+              <option value="upcoming_release">Upcoming Release</option>
+              <option value="work_in_progress">Work in Progress</option>
+              <option value="study_of_artworks">Study of Artworks</option>
+            </select>
+          </label>
+
+          <p class="muted">
+            Choose how this artwork will appear in the public portfolio.
+            Published artworks appear in All Works and their category.
+            Other statuses appear only in their dedicated sections.
+          </p>
+        </div>
 
         <div class="form-row">
           <label>
@@ -198,7 +221,7 @@
           </label>
 
           <label>
-            Artwork status
+            Artwork Status
             <select name="artwork_status">
               <option value="">Select status</option>
               <option value="Available">Available</option>
@@ -379,10 +402,19 @@
       </div>
 
       <!-- PUBLISHING -->
-      <label class="check-label">
-        <input type="checkbox" name="published" checked>
-        Publish on website
-      </label>
+      <div class="editor-subsection">
+        <h3>Website publishing</h3>
+
+        <label class="check-label">
+          <input type="checkbox" name="published" checked>
+          Publish on website
+        </label>
+
+        <p class="muted">
+          Uncheck this to keep the artwork hidden from the public website,
+          regardless of its Display Status.
+        </p>
+      </div>
 
       <button class="button button-dark" id="saveItem" type="button">
         SAVE
