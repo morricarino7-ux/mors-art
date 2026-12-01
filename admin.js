@@ -49,20 +49,31 @@
   const editorDialog = $("#editorDialog");
   const editorForm = $("#editorForm");
 
-  // DEBUG: FIND WHAT CLOSES THE EDITOR
+  // =========================================
+// EDITOR CLOSE DIAGNOSTICS
+// =========================================
+
 const originalDialogClose = HTMLDialogElement.prototype.close;
 
 HTMLDialogElement.prototype.close = function (...args) {
   if (this.id === "editorDialog") {
-    console.trace("[MORS ART] Editor dialog was closed by:");
+    console.trace("[MORS ART] editorDialog.close() was called:");
   }
 
   return originalDialogClose.apply(this, args);
 };
 
 editorDialog?.addEventListener("close", () => {
-  console.log("[MORS ART] Editor dialog is now closed.");
+  console.warn("[MORS ART] Editor dialog CLOSED.");
 });
+
+editorDialog?.addEventListener("cancel", (event) => {
+  console.warn("[MORS ART] Editor dialog received a native cancel event.");
+  console.trace("[MORS ART] Cancel event source:");
+
+  // Prevent accidental Escape-key closing.
+  event.preventDefault();
+});s
 
   const esc = (value = "") =>
     String(value).replace(/[&<>"']/g, (char) => ({
@@ -1165,21 +1176,43 @@ editorDialog?.addEventListener("close", () => {
 // EDITOR CLOSE — SAFE HANDLING
 // =========================================
 
+// =========================================
+// EDITOR CLOSE — SAFE HANDLING
+// =========================================
+
 $("#closeDialog")?.addEventListener("click", (event) => {
   event.preventDefault();
-  editorDialog?.close();
-});
+  event.stopPropagation();
 
-editorDialog?.addEventListener("click", (event) => {
-  if (event.target === editorDialog) {
-    event.preventDefault();
-    // Do not close when clicking the dialog backdrop.
+  if (editorDialog?.open) {
+    editorDialog.close();
   }
 });
 
+// Prevent accidental backdrop closing.
+editorDialog?.addEventListener("click", (event) => {
+  if (event.target === editorDialog) {
+    event.preventDefault();
+    event.stopPropagation();
+  }
+});
+
+// Prevent the editor form from submitting natively.
+// Saving is handled by the SAVE button's click listener.
 editorForm?.addEventListener("submit", (event) => {
   event.preventDefault();
-  event.stopPropagation();
+  event.stopImmediatePropagation();
+
+  console.warn("[MORS ART] Native editor form submission blocked.");
+});
+
+// =========================================
+// SAVE BUTTON
+// =========================================
+
+$("#saveItem")?.addEventListener("click", (event) => {
+  event.preventDefault();
+  saveItem();
 });
 
   // =========================================
