@@ -712,118 +712,152 @@ function renderArtworkInformation(artwork) {
   // ARTWORK CARD
   // =========================================
 
-  function renderArtwork(artwork) {
-    const url = imageUrl(artwork.image_path);
 
-    const category = normalizeCategory(artwork.category);
-    const displayStatus = normalizeDisplayStatus(artwork.display_status);
-    const statusLabel = getDisplayStatusLabel(displayStatus);
+function renderArtwork(artwork) {
+  const url = imageUrl(artwork.image_path);
 
-    const image = url ? `
-      <div class="art-image">
+  const category = normalizeCategory(artwork.category);
+  const displayStatus = normalizeDisplayStatus(artwork.display_status);
+  const statusLabel = getDisplayStatusLabel(displayStatus);
 
-        ${displayStatus === "upcoming_release" ? `
-          <div class="upcoming-image">
-            <img
-              src="${esc(url)}"
-              alt="${esc(artwork.image_alt || artwork.title)}"
-              crossorigin="anonymous"
-              loading="lazy"
-            >
-          </div>
-        ` : `
-          <a
-            href="${esc(url)}"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="View ${esc(artwork.title)} full image"
-          >
-            <img
-              src="${esc(url)}"
-              alt="${esc(artwork.image_alt || artwork.title)}"
-              crossorigin="anonymous"
-              loading="lazy"
-            >
-          </a>
-        `}
+  const artworkStatus = String(artwork.artwork_status || "")
+    .trim()
+    .toLowerCase()
+    .replace(/[_-]+/g, " ");
 
-        ${statusLabel ? `
-          <span class="art-status-label">
-            ${esc(statusLabel)}
+  const markerClass = {
+    "available": "status-available",
+    "sold": "status-sold",
+    "in collection": "status-collection",
+    "collection": "status-collection",
+    "on loan": "status-on-loan"
+  }[artworkStatus] || "status-default";
+
+  const statusMarker =
+    artwork.show_status && artwork.artwork_status
+      ? `
+        <button
+          type="button"
+          class="artwork-status-marker ${markerClass}"
+          aria-label="Artwork status: ${esc(artwork.artwork_status)}"
+          title="${esc(artwork.artwork_status)}"
+        >
+          <span class="artwork-status-logo"></span>
+          <span class="artwork-status-tooltip">
+            ${esc(artwork.artwork_status)}
           </span>
-        ` : ""}
-
-      </div>
-    ` : "";
-
-    const caption = artwork.image_alt
-      ? `<p class="art-image-alt">${esc(artwork.image_alt)}</p>`
+        </button>
+      `
       : "";
 
-    const metadata = [
-      artwork.medium,
-      artwork.dimensions,
-      artwork.year
-    ].filter(Boolean).map(esc).join(" · ");
+  const image = url ? `
+    <div class="art-image">
 
-    const description =
-      artwork.show_description !== false && artwork.description
-        ? `<p class="art-description">${esc(artwork.description)}</p>`
-        : "";
+      ${displayStatus === "upcoming_release" ? `
+        <div class="upcoming-image">
+          <img
+            src="${esc(url)}"
+            alt="${esc(artwork.image_alt || artwork.title)}"
+            crossorigin="anonymous"
+            loading="lazy"
+          >
+        </div>
+      ` : `
+        <a
+          href="${esc(url)}"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="View ${esc(artwork.title)} full image"
+        >
+          <img
+            src="${esc(url)}"
+            alt="${esc(artwork.image_alt || artwork.title)}"
+            crossorigin="anonymous"
+            loading="lazy"
+          >
+        </a>
+      `}
 
-    const information = renderArtworkInformation(artwork);
-    const photos = renderArtworkPhotos(artwork);
-    const social = renderArtworkSocialLinks(artwork);
-    const inquiry = renderArtworkInquiry(artwork);
+      ${statusLabel ? `
+        <span class="art-status-label">
+          ${esc(statusLabel)}
+        </span>
+      ` : ""}
 
-    const hasDetails =
-      description || information || photos || social || inquiry;
+      ${statusMarker}
 
-    return `
-      <article
-        class="art-card status-${esc(displayStatus)}"
-        data-category="${esc(category)}"
-        data-display-status="${esc(displayStatus)}"
-      >
+    </div>
+  ` : "";
 
-        ${image}
+  const caption = artwork.image_alt
+    ? `<p class="art-image-alt">${esc(artwork.image_alt)}</p>`
+    : "";
 
-        <div class="art-card-content">
+  const metadata = [
+    artwork.medium,
+    artwork.dimensions,
+    artwork.year
+  ].filter(Boolean).map(esc).join(" · ");
 
-          ${caption}
+  const description =
+    artwork.show_description !== false && artwork.description
+      ? `<p class="art-description">${esc(artwork.description)}</p>`
+      : "";
 
-          <div class="art-card-heading">
-            <div>
-              <h3>${esc(artwork.title)}</h3>
-              <p class="art-meta">${metadata}</p>
-            </div>
+  const information = renderArtworkInformation(artwork);
+  const photos = renderArtworkPhotos(artwork);
+  const social = renderArtworkSocialLinks(artwork);
+  const inquiry = renderArtworkInquiry(artwork);
 
-            ${hasDetails ? `
-              <button
-                type="button"
-                class="art-expand"
-                aria-expanded="false"
-                aria-label="View details for ${esc(artwork.title)}"
-              >
-                <span>↓</span>
-              </button>
-            ` : ""}
+  const hasDetails =
+    description || information || photos || social || inquiry;
+
+  return `
+    <article
+      class="art-card status-${esc(displayStatus)}"
+      data-category="${esc(category)}"
+      data-display-status="${esc(displayStatus)}"
+    >
+
+      ${image}
+
+      <div class="art-card-content">
+
+        ${caption}
+
+        <div class="art-card-heading">
+          <div>
+            <h3>${esc(artwork.title)}</h3>
+            <p class="art-meta">${metadata}</p>
           </div>
 
           ${hasDetails ? `
-            <div class="art-details" hidden>
-              ${description}
-              ${information}
-              ${photos}
-              ${social}
-              ${inquiry}
-            </div>
+            <button
+              type="button"
+              class="art-expand"
+              aria-expanded="false"
+              aria-label="View details for ${esc(artwork.title)}"
+            >
+              <span>↓</span>
+            </button>
           ` : ""}
-
         </div>
-      </article>
-    `;
-  }
+
+        ${hasDetails ? `
+          <div class="art-details" hidden>
+            ${description}
+            ${information}
+            ${photos}
+            ${social}
+            ${inquiry}
+          </div>
+        ` : ""}
+
+      </div>
+    </article>
+  `;
+}
+
 
   // =========================================
   // LOAD ARTWORKS
