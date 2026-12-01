@@ -1060,21 +1060,21 @@ section {
 
 .artwork-status-marker {
   position: absolute;
-  right: 12px;
-  bottom: 16px;
+  right: 17px;
+  bottom: 17px;
   z-index: 10;
 
-  width: 30px;
-  height: 30px;
-  padding: 7px;
+  width: 38px;
+  height: 38px;
+  padding: 0px;
 
   display: flex;
   align-items: center;
   justify-content: center;
 
   border: none;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.88);
+  border-radius: 100%;
+  background: rgb(0 0 0 / 73%);
   cursor: pointer;
 }
 
