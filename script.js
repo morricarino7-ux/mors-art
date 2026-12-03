@@ -1769,6 +1769,13 @@ if (workFilters) {
   }
 
   menuToggle?.addEventListener("click", () => {
+    // Desktop hover may already have opened the menu before click fires.
+    // Keep it open on click so the pointer interaction never closes it immediately.
+    if (window.matchMedia("(min-width: 801px)").matches) {
+      setMenuOpen(true);
+      return;
+    }
+
     setMenuOpen(!mainNav?.classList.contains("open"));
   });
 
