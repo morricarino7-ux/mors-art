@@ -2410,3 +2410,32 @@ body[data-theme="dark"] .current-page-button[aria-expanded="true"] {
     font-size: 8px;
   }
 }
+
+
+/* =========================================
+   MORS ART — MOBILE AUTO-CLOSE + PAGE CHIP PAN TRANSITION
+========================================= */
+.current-page-label {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+.current-page-label.pan-down {
+  animation: mors-page-pan-down .38s cubic-bezier(.22,.7,.25,1);
+}
+.current-page-label.pan-up {
+  animation: mors-page-pan-up .38s cubic-bezier(.22,.7,.25,1);
+}
+@keyframes mors-page-pan-down {
+  from { opacity: 0; transform: translateY(-9px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes mors-page-pan-up {
+  from { opacity: 0; transform: translateY(9px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .current-page-label.pan-up,
+  .current-page-label.pan-down {
+    animation: none !important;
+  }
+}
