@@ -184,25 +184,21 @@
       </div>
 
       <div class="art-book-view" id="artBookView" hidden>
-        <div class="art-book-toolbar">
-          <button type="button" class="book-contents-button" id="bookContentsButton">CONTENTS</button>
-          <span class="book-collection-label" id="bookCollectionLabel">MORS ART / THE COLLECTION</span>
-          <span class="book-page-count" id="bookPageCount">INDEX</span>
-        </div>
         <div class="art-book-shell">
           <nav class="book-bookmarks" id="bookBookmarks" aria-label="Artwork category bookmarks"></nav>
           <div class="book-spread" id="bookSpread" tabindex="0" aria-label="Art book. Use left and right arrow keys to turn pages.">
             <div class="book-toc-page" id="bookTocPage">
               <div class="book-toc-inner">
+                <button type="button" class="book-contents-button" id="bookContentsButton">CONTENTS</button>
                 <p class="book-page-eyebrow">MORS ART / COLLECTION INDEX</p>
                 <h3>Table of <em>Contents</em></h3>
                 <p class="book-toc-intro">Choose a collection to begin exploring the works.</p>
                 <div class="book-toc-list" id="bookTocList"></div>
                 <p class="book-page-foot">THERE IS MORE TO ART.</p>
               </div>
-              <div class="book-toc-side"><span>THE ART BOOK</span><strong>M.</strong><small>VOL. 01 / 2023—2026</small></div>
             </div>
             <div class="book-artwork-page" id="bookArtworkPage" hidden>
+              <div class="book-artwork-running-head"><span id="bookCollectionLabel">MORS ART / THE COLLECTION</span><span id="bookPageCount">01 / 01</span></div>
               <section class="book-image-page">
                 <div class="book-artwork-image-wrap" id="bookArtworkImage"></div>
                 <p class="book-image-caption" id="bookImageCaption"></p>
@@ -213,15 +209,16 @@
                 <p class="book-artwork-meta" id="bookArtworkMeta"></p>
                 <div class="book-details-rule"></div>
                 <p class="book-artwork-description" id="bookArtworkDescription"></p>
+                <div class="book-artwork-extras" id="bookArtworkExtras"></div>
                 <p class="book-artwork-number" id="bookArtworkNumber"></p>
               </section>
+              <div class="book-navigation">
+                <button type="button" class="book-nav-button" id="bookPrevious" disabled>← PREVIOUS</button>
+                <span class="book-page-indicator" id="bookPageIndicator">01 / 01</span>
+                <button type="button" class="book-nav-button" id="bookNext" disabled>NEXT →</button>
+              </div>
             </div>
           </div>
-        </div>
-        <div class="book-navigation">
-          <button type="button" class="book-nav-button" id="bookPrevious" disabled>← PREVIOUS</button>
-          <span class="book-navigation-hint">TURN THE PAGE TO EXPLORE</span>
-          <button type="button" class="book-nav-button" id="bookNext" disabled>NEXT →</button>
         </div>
       </div>
 
