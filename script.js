@@ -150,39 +150,76 @@ function installArtworkStatusStyles() {
 
     /* COMING SOON — DIAGONAL STATUS RIBBON */
     .art-status-label.status-upcoming_release {
-      top: 25px;
-      left: -39px;
-      width: 165px;
-      padding: 9px 8px;
+      top: 35px;
+      left: -70px;
+      width: 230px;
+      min-height: 48px;
+      padding: 15px 18px 14px 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       text-align: center;
       transform: rotate(-45deg);
       transform-origin: center;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, .22);
-      letter-spacing: 1.6px;
+      border-top: 1px solid rgba(255, 255, 255, .42);
+      border-bottom: 2px solid rgba(0, 0, 0, .22);
+      box-shadow:
+        0 5px 9px rgba(0, 0, 0, .30),
+        0 1px 2px rgba(0, 0, 0, .24),
+        inset 0 1px 0 rgba(255, 255, 255, .24),
+        inset 0 -3px 0 rgba(0, 0, 0, .12);
+      letter-spacing: 1.8px;
+      font-size: 11px;
+      line-height: 1;
+      text-shadow: 0 1px 1px rgba(0, 0, 0, .18);
+      isolation: isolate;
+    }
+
+    /* Folded ribbon ends create a layered, fabric-like finish. */
+    .art-status-label.status-upcoming_release::before,
+    .art-status-label.status-upcoming_release::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      top: 100%;
+      width: 0;
+      height: 0;
+      border-top: 13px solid rgba(0, 0, 0, .34);
+    }
+
+    .art-status-label.status-upcoming_release::before {
+      left: 0;
+      border-left: 13px solid transparent;
+    }
+
+    .art-status-label.status-upcoming_release::after {
+      right: 0;
+      border-right: 13px solid transparent;
     }
 
     .art-status-label.status-upcoming_release.status-available {
-      background: #27834c;
+      background: linear-gradient(180deg, #43a66b 0%, #27834c 48%, #17633a 100%);
       color: #fff;
     }
 
     .art-status-label.status-upcoming_release.status-sold {
-      background: #bd3838;
+      background: linear-gradient(180deg, #dc5a5a 0%, #bd3838 48%, #8f2525 100%);
       color: #fff;
     }
 
     .art-status-label.status-upcoming_release.status-collection {
-      background: #c99b32;
+      background: linear-gradient(180deg, #e0bd59 0%, #c99b32 48%, #98701e 100%);
       color: #171717;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, .22);
     }
 
     .art-status-label.status-upcoming_release.status-on-loan {
-      background: #397da9;
+      background: linear-gradient(180deg, #5b9bc2 0%, #397da9 48%, #285b7e 100%);
       color: #fff;
     }
 
     .art-status-label.status-upcoming_release.status-default {
-      background: #514941;
+      background: linear-gradient(180deg, #71665c 0%, #514941 48%, #39332e 100%);
       color: #fff;
     }
 
