@@ -1174,6 +1174,7 @@ function renderArtwork(artwork) {
     await loadAdditionalArtworkPhotos(allArtworks);
 
     renderArtworkGrid(filter);
+    renderBookContents();
   }
 
   // =========================================
@@ -1302,6 +1303,168 @@ if (workFilters) {
       return false;
     });
   }
+
+  // ART BOOK VIEW — reuses the published Supabase artwork records.
+  const worksModeToggle = $("#worksModeToggle");
+  const artBookView = $("#artBookView");
+  const bookSpread = $("#bookSpread");
+  const bookTocPage = $("#bookTocPage");
+  const bookArtworkPage = $("#bookArtworkPage");
+  const bookTocList = $("#bookTocList");
+  const bookBookmarks = $("#bookBookmarks");
+  const bookContentsButton = $("#bookContentsButton");
+  const bookPrevious = $("#bookPrevious");
+  const bookNext = $("#bookNext");
+  const bookPageCount = $("#bookPageCount");
+  const bookCollectionLabel = $("#bookCollectionLabel");
+  let isBookMode = false;
+  let bookCategory = "all";
+  let bookArtworkIndex = 0;
+  let bookShowingContents = true;
+  let bookTouchStartX = null;
+
+  const bookCategoryColors = {
+    all: "#b99a54", painting: "#a65c45", mixed_media: "#71866b",
+    sculpture: "#8a789f", digital_arts: "#647f9b", beyond_canvas: "#b07b48"
+  };
+  const bookCategoryFilters = artworkFilters.filter((item) =>
+    ["all", "painting", "mixed_media", "sculpture", "digital_arts", "beyond_canvas"].includes(item.value)
+  );
+  const getBookCategoryColor = (category) => bookCategoryColors[category] || "#9b8765";
+  const getBookArtworks = (category = bookCategory) =>
+    getArtworksForFilter(category).filter((artwork) =>
+      normalizeDisplayStatus(artwork.display_status) === "published" && artwork.image_path
+    );
+
+  function renderBookContents() {
+    if (!bookTocList || !bookBookmarks) return;
+    bookTocList.innerHTML = bookCategoryFilters.map((item, index) => {
+      const count = getBookArtworks(item.value).length;
+      const color = getBookCategoryColor(item.value);
+      return `<button type="button" class="book-toc-item" data-book-category="${esc(item.value)}" style="--bookmark-color:${color}" ${count ? "" : "disabled"}>
+        <span class="book-toc-index">${String(index + 1).padStart(2, "0")}</span>
+        <span class="book-toc-name">${esc(item.label)}</span><span class="book-toc-dots"></span>
+        <span class="book-toc-count">${String(count).padStart(2, "0")}</span></button>`;
+    }).join("");
+    bookBookmarks.innerHTML = bookCategoryFilters.map((item) => {
+      const count = getBookArtworks(item.value);
+      return `<button type="button" class="book-bookmark" data-book-category="${esc(item.value)}" style="--bookmark-color:${getBookCategoryColor(item.value)}" title="${esc(item.label)} (${count.length})" aria-label="Open ${esc(item.label)} category" ${count.length ? "" : "disabled"}><span>${esc(item.label.replace("ALL WORKS", "ALL"))}</span></button>`;
+    }).join("");
+  }
+
+  function updateBookNavigation() {
+    const items = getBookArtworks();
+    if (bookPageCount) bookPageCount.textContent = bookShowingContents ? "INDEX" : `${String(bookArtworkIndex + 1).padStart(2, "0")} / ${String(items.length).padStart(2, "0")}`;
+    if (bookPrevious) bookPrevious.disabled = bookShowingContents || bookArtworkIndex <= 0;
+    if (bookNext) bookNext.disabled = bookShowingContents || bookArtworkIndex >= items.length - 1;
+    if (bookCollectionLabel) {
+      const category = bookCategoryFilters.find((item) => item.value === bookCategory);
+      bookCollectionLabel.textContent = `MORS ART / ${category ? category.label : "THE COLLECTION"}`;
+    }
+    bookBookmarks?.querySelectorAll("[data-book-category]").forEach((button) => {
+      const active = button.dataset.bookCategory === bookCategory && !bookShowingContents;
+      button.classList.toggle("is-active", active);
+      button.setAttribute("aria-current", active ? "page" : "false");
+    });
+  }
+
+  function showBookContents() {
+    bookShowingContents = true;
+    if (bookTocPage) bookTocPage.hidden = false;
+    if (bookArtworkPage) bookArtworkPage.hidden = true;
+    bookContentsButton?.classList.add("is-active");
+    updateBookNavigation();
+  }
+
+  function renderBookArtwork() {
+    const items = getBookArtworks();
+    const artwork = items[bookArtworkIndex];
+    if (!artwork) { showBookContents(); return; }
+    const url = imageUrl(artwork.image_path);
+    const category = bookCategoryFilters.find((item) => item.value === bookCategory);
+    const metadata = [artwork.medium, artwork.dimensions, artwork.year].filter(Boolean).join(" · ");
+    $("#bookArtworkImage").innerHTML = url ? `<img src="${esc(url)}" alt="${esc(artwork.image_alt || artwork.title || "Artwork")}" loading="lazy">` : "";
+    $("#bookImageCaption").textContent = artwork.image_alt || "";
+    $("#bookArtworkCategory").textContent = category ? category.label : "SELECTED WORK";
+    $("#bookArtworkTitle").textContent = artwork.title || "Untitled";
+    $("#bookArtworkMeta").textContent = metadata;
+    $("#bookArtworkDescription").textContent = artwork.show_description !== false && artwork.description
+      ? artwork.description : "A visual exploration from the MORS ART collection.";
+    $("#bookArtworkNumber").textContent = `MORS ART / ${String(bookArtworkIndex + 1).padStart(2, "0")}`;
+    bookShowingContents = false;
+    if (bookTocPage) bookTocPage.hidden = true;
+    if (bookArtworkPage) bookArtworkPage.hidden = false;
+    bookContentsButton?.classList.remove("is-active");
+    updateBookNavigation();
+  }
+
+  function selectBookCategory(category) {
+    if (!bookCategoryFilters.some((item) => item.value === category) || !getBookArtworks(category).length) return;
+    bookCategory = category;
+    bookArtworkIndex = 0;
+    renderBookArtwork();
+  }
+
+  function turnBookPage(direction) {
+    if (bookShowingContents) return;
+    const nextIndex = bookArtworkIndex + direction;
+    if (nextIndex < 0 || nextIndex >= getBookArtworks().length) return;
+    bookSpread?.classList.remove("is-turning-next", "is-turning-previous");
+    void bookSpread?.offsetWidth;
+    bookSpread?.classList.add(direction > 0 ? "is-turning-next" : "is-turning-previous");
+    bookArtworkIndex = nextIndex;
+    window.setTimeout(() => {
+      renderBookArtwork();
+      bookSpread?.classList.remove("is-turning-next", "is-turning-previous");
+    }, 220);
+  }
+
+  function setBookMode(enabled) {
+    isBookMode = Boolean(enabled);
+    worksSection?.classList.toggle("is-book-mode", isBookMode);
+    worksModeToggle?.setAttribute("aria-pressed", String(isBookMode));
+    worksModeToggle?.setAttribute("aria-label", isBookMode ? "Switch to Gallery view" : "Switch to Art Book view");
+    worksModeToggle?.querySelector('[data-mode-label="gallery"]')?.classList.toggle("is-active", !isBookMode);
+    worksModeToggle?.querySelector('[data-mode-label="book"]')?.classList.toggle("is-active", isBookMode);
+    if (artBookView) artBookView.hidden = !isBookMode;
+    if (workFilters) workFilters.hidden = isBookMode;
+    const grid = $("#artGrid");
+    if (grid) grid.hidden = isBookMode;
+    if (isBookMode) {
+      renderBookContents();
+      showBookContents();
+      worksSection?.scrollIntoView({ behavior: "smooth", block: "start" });
+    } else {
+      previewArtworkFilter = null;
+      updateFilterButtons();
+      renderArtworkGrid(selectedArtworkFilter);
+    }
+  }
+
+  worksModeToggle?.addEventListener("click", () => setBookMode(!isBookMode));
+  bookContentsButton?.addEventListener("click", showBookContents);
+  bookPrevious?.addEventListener("click", () => turnBookPage(-1));
+  bookNext?.addEventListener("click", () => turnBookPage(1));
+  bookTocList?.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-book-category]");
+    if (button && !button.disabled) selectBookCategory(button.dataset.bookCategory);
+  });
+  bookBookmarks?.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-book-category]");
+    if (button && !button.disabled) selectBookCategory(button.dataset.bookCategory);
+  });
+  bookSpread?.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowRight") { event.preventDefault(); turnBookPage(1); }
+    if (event.key === "ArrowLeft") { event.preventDefault(); turnBookPage(-1); }
+    if (event.key === "Escape" && isBookMode) setBookMode(false);
+  });
+  bookSpread?.addEventListener("pointerdown", (event) => { bookTouchStartX = event.clientX; });
+  bookSpread?.addEventListener("pointerup", (event) => {
+    if (bookTouchStartX === null) return;
+    const delta = event.clientX - bookTouchStartX;
+    bookTouchStartX = null;
+    if (Math.abs(delta) >= 55) turnBookPage(delta < 0 ? 1 : -1);
+  });
 
   function updateFilterButtons(previewFilter = null) {
     workFilters.querySelectorAll("[data-filter]").forEach((button) => {
