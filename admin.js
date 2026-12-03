@@ -177,13 +177,14 @@
   async function createBlurredArtworkFile(source) {
     const bitmap = await createImageBitmap(source);
     const canvas = document.createElement("canvas");
-    canvas.width = bitmap.width;
-    canvas.height = bitmap.height;
+    const scale = Math.min(1, 1400 / Math.max(bitmap.width, bitmap.height));
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
     const context = canvas.getContext("2d");
     if (!context) { bitmap.close?.(); throw new Error("Could not prepare blurred preview."); }
-    context.filter = "blur(24px)";
-    const pad = 48;
-    context.drawImage(bitmap, -pad, -pad, bitmap.width + pad * 2, bitmap.height + pad * 2);
+    context.filter = "blur(28px)";
+    const pad = 56;
+    context.drawImage(bitmap, -pad, -pad, canvas.width + pad * 2, canvas.height + pad * 2);
     bitmap.close?.();
     const blob = await new Promise((resolve, reject) => canvas.toBlob((value) => value ? resolve(value) : reject(new Error("Could not create blurred preview.")), "image/webp", 0.86));
     return new File([blob], "upcoming-preview.webp", { type: "image/webp", lastModified: Date.now() });
