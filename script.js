@@ -1763,6 +1763,66 @@ if (workFilters) {
 
   let desktopMenuPinned = false;
 
+  const navPreviewContent = {
+    home: {
+      kicker: "WELCOME TO MORS ART",
+      title: "There Is More to Art.",
+      description: "An introduction to ideas, stories, and the human experience through art.",
+      hint: "EXPLORE THE WEBSITE ↗"
+    },
+    journey: {
+      kicker: "01 / THE JOURNEY",
+      title: "Recognition & Milestones",
+      description: "Discover the experiences, recognitions, and milestones that have shaped the artist's creative journey.",
+      hint: "VIEW THE JOURNEY ↗"
+    },
+    works: {
+      kicker: "02 / THE COLLECTION",
+      title: "Selected Works",
+      description: "Explore paintings and creative works where ideas, symbols, and stories become visible.",
+      hint: "EXPLORE ARTWORKS ↗"
+    },
+    about: {
+      kicker: "03 / THE ARTIST",
+      title: "The Artist. The Thinker. The Maker.",
+      description: "Learn about the artist's perspective, creative process, and the ideas behind MORS ART.",
+      hint: "MEET THE ARTIST ↗"
+    },
+    commissions: {
+      kicker: "04 / MADE TO ORDER",
+      title: "A Work That Is Yours.",
+      description: "Bring an idea, a memory, or a meaningful moment to life through a commissioned artwork.",
+      hint: "DISCOVER COMMISSIONS ↗"
+    },
+    contact: {
+      kicker: "05 / GET IN TOUCH",
+      title: "Let's Start a Conversation.",
+      description: "For commissions, collaborations, exhibitions, and general inquiries, let's connect.",
+      hint: "GET IN TOUCH ↗"
+    }
+  };
+
+  function showNavPreview(key) {
+    const content = navPreviewContent[key];
+    if (!content) return;
+
+    const kicker = $("#navPreviewKicker");
+    const title = $("#navPreviewTitle");
+    const description = $("#navPreviewDescription");
+    const hint = $("#navPreviewHint");
+
+    if (kicker) kicker.textContent = content.kicker;
+    if (title) title.textContent = content.title;
+    if (description) description.textContent = content.description;
+    if (hint) hint.textContent = content.hint;
+  }
+
+  mainNav?.querySelectorAll("a[data-preview]").forEach((link) => {
+    const preview = () => showNavPreview(link.dataset.preview);
+    link.addEventListener("mouseenter", preview);
+    link.addEventListener("focus", preview);
+  });
+
   function setMenuOpen(open) {
     if (!mainNav) return;
     mainNav.classList.toggle("open", open);
