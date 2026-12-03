@@ -1658,3 +1658,74 @@ body[data-theme="dark"] #artGrid.is-preview .art-preview-item figcaption {
   }
 }
 
+
+/* =========================================
+   MORS ART — DARK MODE ARTWORK SPOTLIGHT
+   Always ON in Dark Mode — No Hover Required
+========================================= */
+
+body[data-theme="dark"] .art-card .art-image {
+  position: relative;
+  isolation: isolate;
+
+  /* Golden light behind the artwork frame */
+  filter:
+    drop-shadow(0 0 12px rgba(201, 163, 74, 0.20))
+    drop-shadow(0 0 30px rgba(201, 163, 74, 0.12));
+
+  transition: filter .5s ease;
+}
+
+/* Warm spotlight shining from above */
+body[data-theme="dark"] .art-card .art-image > a {
+  position: relative;
+  isolation: isolate;
+}
+
+/* Light falling across the painting */
+body[data-theme="dark"] .art-card .art-image > a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+
+  background:
+    radial-gradient(
+      ellipse 65% 35% at 50% 0%,
+      rgba(255, 239, 190, 0.25) 0%,
+      rgba(230, 195, 120, 0.12) 35%,
+      transparent 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(255, 230, 170, 0.10) 0%,
+      transparent 45%
+    );
+
+  mix-blend-mode: screen;
+}
+
+/* Keep artwork above the frame background */
+body[data-theme="dark"] .art-card .art-image > a img {
+  position: relative;
+  z-index: 1;
+}
+
+/* Dark gallery atmosphere */
+body[data-theme="dark"] #artGrid {
+  color: #eeeae1;
+}
+
+body[data-theme="dark"] .art-card {
+  border-color: rgba(201, 163, 74, 0.16);
+}
+
+/* Keep the spotlight static — not hover dependent */
+body[data-theme="dark"] .art-card:hover .art-image {
+  filter:
+    drop-shadow(0 0 12px rgba(201, 163, 74, 0.20))
+    drop-shadow(0 0 30px rgba(201, 163, 74, 0.12));
+}
+
+
