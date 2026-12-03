@@ -154,7 +154,7 @@ function installArtworkStatusStyles() {
       pointer-events: none;
     }
 
-    /* COMING SOON — CLASSIC HORIZONTAL SOLD-STYLE RIBBON */
+    /* CORNER RIBBON — folded over the upper-left frame corner */
     .art-status-label.status-upcoming_release {
       top: -23px;
       left: -119px;
@@ -167,17 +167,17 @@ function installArtworkStatusStyles() {
       text-align: center;
       transform: rotate(-45deg);
       transform-origin: center;
-      border-top: 1px solid rgba(255, 255, 255, .48);
-      border-bottom: 2px solid rgba(0, 0, 0, .28);
+      border-top: 1px solid rgba(255, 255, 255, .52);
+      border-bottom: 2px solid rgba(0, 0, 0, .32);
       box-shadow:
-        0 6px 10px rgba(0, 0, 0, .28),
-        0 2px 3px rgba(0, 0, 0, .18),
-        inset 0 1px 0 rgba(255, 255, 255, .28),
-        inset 0 -4px 0 rgba(0, 0, 0, .13);
+        0 7px 11px rgba(0, 0, 0, .30),
+        0 2px 3px rgba(0, 0, 0, .20),
+        inset 0 1px 0 rgba(255, 255, 255, .30),
+        inset 0 -4px 0 rgba(0, 0, 0, .16);
       letter-spacing: 1.8px;
       font-size: 11px;
       line-height: 1;
-      text-shadow: 0 1px 1px rgba(0, 0, 0, .2);
+      text-shadow: 0 1px 1px rgba(0, 0, 0, .22);
       isolation: isolate;
       overflow: visible;
     }
@@ -192,6 +192,7 @@ function installArtworkStatusStyles() {
       top: 5px;
       width: 38px;
       height: 46px;
+      background: inherit;
       filter: brightness(.72);
       box-shadow: 0 4px 5px rgba(0, 0, 0, .18);
     }
