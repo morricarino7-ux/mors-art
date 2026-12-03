@@ -1857,31 +1857,7 @@ body[data-theme="dark"] .site-logo {
 
 /* WARM GOLDEN AMBIENT LIGHT */
 body[data-theme="dark"] .site-logo::before {
-  content: "";
-  position: absolute;
-  width: 65px;
-  height: 65px;
-  left: 2px;
-  top: 50%;
-  transform: translateY(-50%);
-  border-radius: 50%;
-
-  background: conic-gradient(
-    #fff1b0,
-    #f5c76e,
-    #d9943b,
-    #b87938,
-    #e8b75b,
-    #fff1b0
-  );
-
-  filter: blur(12px);
-  opacity: 0.85;
-  z-index: -1;
-
-  animation:
-    mors-warm-spin 8s linear infinite,
-    mors-warm-pulse 2s ease-in-out infinite alternate;
+  display: none !important;
 }
 
 /* LOGO COLOR + PUMP + WHITE OUTLINE */
@@ -2243,13 +2219,25 @@ body[data-theme="dark"] .theme-toggle-logo::before {
   position: absolute;
   width: 65px;
   height: 65px;
-  inset: 50% auto auto 50%;
+  left: 50%;
+  top: 50%;
   transform: translate(-50%, -50%);
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(218,166,65,.32) 0%, rgba(218,166,65,.12) 45%, transparent 72%);
-  filter: blur(5px);
+  background: conic-gradient(
+    #fff1b0,
+    #f5c76e,
+    #d9943b,
+    #b87938,
+    #e8b75b,
+    #fff1b0
+  );
+  filter: blur(12px);
+  opacity: 0.85;
   z-index: 0;
   pointer-events: none;
+  animation:
+    mors-warm-spin 8s linear infinite,
+    mors-warm-pulse 2s ease-in-out infinite alternate;
 }
 
 @media (max-width: 800px) {
