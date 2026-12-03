@@ -1779,17 +1779,11 @@ if (workFilters) {
   // =========================================
 
   const themeToggle = $("#themeToggle");
-  const themeIcon = $("#themeIcon");
 
   function applyTheme(theme) {
     const selectedTheme = theme === "dark" ? "dark" : "light";
 
     document.body.setAttribute("data-theme", selectedTheme);
-
-    if (themeIcon) {
-      themeIcon.textContent =
-        selectedTheme === "dark" ? "☀" : "☾";
-    }
 
     if (themeToggle) {
       const nextTheme =
