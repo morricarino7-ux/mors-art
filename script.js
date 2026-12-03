@@ -2087,12 +2087,114 @@ if (workFilters) {
 
   applyTheme(savedTheme);
 
+  // One-time butterfly burst when switching into dark mode.
+  function launchThemeButterflies() {
+    if (!themeToggle) return;
+
+    const toggleImage = themeToggle.querySelector("img");
+    const imageSrc = toggleImage?.currentSrc || toggleImage?.src;
+    if (!imageSrc) return;
+
+    let layer = document.querySelector(".theme-butterfly-burst");
+    if (!layer) {
+      layer = document.createElement("div");
+      layer.className = "theme-butterfly-burst";
+      layer.setAttribute("aria-hidden", "true");
+      Object.assign(layer.style, {
+        position: "fixed",
+        inset: "0",
+        zIndex: "99999",
+        overflow: "hidden",
+        pointerEvents: "none"
+      });
+      document.body.appendChild(layer);
+    }
+
+    layer.replaceChildren();
+
+    const styleId = "theme-butterfly-burst-style";
+    if (!document.getElementById(styleId)) {
+      const style = document.createElement("style");
+      style.id = styleId;
+      style.textContent = `
+        @keyframes morsButterflyFly {
+          0% {
+            opacity: 0;
+            transform: translate3d(0, 0, 0) rotate(var(--start-rotate)) scale(.35);
+          }
+          12% { opacity: 1; }
+          38% {
+            transform: translate3d(calc(var(--fly-x) * .42), calc(var(--fly-y) * .38), 0)
+              rotate(calc(var(--start-rotate) + 22deg)) scale(1);
+          }
+          62% {
+            transform: translate3d(calc(var(--fly-x) * .72), calc(var(--fly-y) * .72), 0)
+              rotate(calc(var(--start-rotate) - 18deg)) scale(.9);
+          }
+          100% {
+            opacity: 0;
+            transform: translate3d(var(--fly-x), var(--fly-y), 0)
+              rotate(calc(var(--start-rotate) + 35deg)) scale(.55);
+          }
+        }
+        .theme-butterfly-burst img {
+          position: absolute;
+          width: var(--butterfly-size);
+          height: var(--butterfly-size);
+          object-fit: contain;
+          opacity: 0;
+          filter: drop-shadow(0 2px 5px rgba(0,0,0,.18));
+          animation: morsButterflyFly var(--fly-duration) cubic-bezier(.2,.65,.25,1) var(--fly-delay) both;
+          will-change: transform, opacity;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .theme-butterfly-burst { display: none !important; }
+        }
+      `;
+      document.head.appendChild(style);
+    }
+
+    const screenW = window.innerWidth;
+    const screenH = window.innerHeight;
+
+    for (let i = 0; i < 30; i++) {
+      const butterfly = document.createElement("img");
+      butterfly.src = imageSrc;
+      butterfly.alt = "";
+      const startX = Math.random() * screenW;
+      const startY = Math.random() * screenH;
+      const angle = Math.random() * Math.PI * 2;
+      const distance = 140 + Math.random() * 360;
+      const flyX = Math.cos(angle) * distance;
+      const flyY = Math.sin(angle) * distance - (50 + Math.random() * 160);
+
+      Object.assign(butterfly.style, {
+        left: startX + "px",
+        top: startY + "px"
+      });
+      butterfly.style.setProperty("--fly-x", flyX.toFixed(0) + "px");
+      butterfly.style.setProperty("--fly-y", flyY.toFixed(0) + "px");
+      butterfly.style.setProperty("--start-rotate", (Math.random() * 70 - 35).toFixed(0) + "deg");
+      butterfly.style.setProperty("--butterfly-size", (22 + Math.random() * 24).toFixed(0) + "px");
+      butterfly.style.setProperty("--fly-duration", (2.3 + Math.random() * 1.5).toFixed(2) + "s");
+      butterfly.style.setProperty("--fly-delay", (Math.random() * .38).toFixed(2) + "s");
+      layer.appendChild(butterfly);
+    }
+
+    window.setTimeout(() => layer?.remove(), 4800);
+  }
+
   // Toggle between dark and light.
   themeToggle?.addEventListener("click", () => {
     const currentTheme =
       document.body.getAttribute("data-theme") || "light";
+    const nextTheme = currentTheme === "dark" ? "light" : "dark";
 
-    applyTheme(currentTheme === "dark" ? "light" : "dark");
+    applyTheme(nextTheme);
+
+    if (nextTheme === "dark") {
+      launchThemeButterflies();
+    }
   });
 
 
