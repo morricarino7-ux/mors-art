@@ -2905,3 +2905,21 @@ body[data-theme="dark"] .book-page-foot{color:#b9ad96}
  .book-navigation{padding:0 10px}
  .book-navigation .book-nav-button{font-size:7px}
 }
+
+
+/* Keep every book leaf the same size on mobile; scroll the details column when needed. */
+@media(max-width:800px){
+ .book-spread{height:790px;min-height:790px}
+ .book-toc-page,.book-artwork-page{height:774px;min-height:774px}
+ .book-artwork-page{grid-template-rows:32px 220px minmax(0,1fr) 42px}
+ .book-artwork-image-wrap{height:190px;min-height:190px;max-height:190px}
+ .book-details-page{height:100%;min-height:0;max-height:none;overflow-y:auto;overflow-x:hidden}
+ .book-artwork-description{max-height:none;overflow:visible}
+ .book-artwork-extras{max-height:none;overflow:visible}
+}
+@media(max-width:520px){
+ .book-spread{height:790px;min-height:790px}
+ .book-toc-page,.book-artwork-page{height:774px;min-height:774px}
+ .book-artwork-page{grid-template-rows:30px 205px minmax(0,1fr) 40px}
+ .book-artwork-image-wrap{height:178px;min-height:178px;max-height:178px}
+}
