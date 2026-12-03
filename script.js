@@ -1757,17 +1757,84 @@ if (workFilters) {
   const menuToggle = $("#menuToggle");
   const mainNav = $("#mainNav");
 
+  const currentPageButton = $("#currentPageButton");
+  const currentPageLabel = $("#currentPageLabel");
+  const siteHeader = $(".site-header");
+
+  function setMenuOpen(open) {
+    if (!mainNav) return;
+    mainNav.classList.toggle("open", open);
+    menuToggle?.setAttribute("aria-expanded", String(open));
+    currentPageButton?.setAttribute("aria-expanded", String(open));
+  }
+
   menuToggle?.addEventListener("click", () => {
-    const isOpen = mainNav?.classList.toggle("open");
-    menuToggle.setAttribute("aria-expanded", String(Boolean(isOpen)));
+    setMenuOpen(!mainNav?.classList.contains("open"));
+  });
+
+  // Desktop: hovering the hamburger opens the menu; it stays open
+  // while choosing a category and closes after selection or outside click.
+  menuToggle?.addEventListener("mouseenter", () => {
+    if (window.matchMedia("(min-width: 801px)").matches) setMenuOpen(true);
+  });
+
+  currentPageButton?.addEventListener("click", () => {
+    setMenuOpen(!mainNav?.classList.contains("open"));
   });
 
   mainNav?.querySelectorAll("a").forEach((link) => {
-    link.addEventListener("click", () => {
-      mainNav.classList.remove("open");
-      menuToggle?.setAttribute("aria-expanded", "false");
-    });
+    link.addEventListener("click", () => setMenuOpen(false));
   });
+
+  document.addEventListener("click", (event) => {
+    if (!siteHeader?.contains(event.target) && !currentPageButton?.contains(event.target)) {
+      setMenuOpen(false);
+    }
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") setMenuOpen(false);
+  });
+
+  // Keep the small page chip and menu highlight synced with the section in view.
+  const pageSections = ["home", "journey", "works", "about", "commissions", "contact"]
+    .map((id) => document.getElementById(id))
+    .filter(Boolean);
+
+  const pageNames = {
+    home: "HOME",
+    journey: "JOURNEY",
+    works: "ARTWORKS",
+    about: "ABOUT",
+    commissions: "COMMISSIONS",
+    contact: "CONTACT"
+  };
+
+  function updateCurrentPage(id) {
+    const name = pageNames[id] || "HOME";
+    if (currentPageLabel) currentPageLabel.textContent = name;
+    currentPageButton?.setAttribute("aria-label", `Current section: ${name}. Open section menu`);
+
+    mainNav?.querySelectorAll("a").forEach((link) => {
+      const active = link.getAttribute("href") === `#${id}`;
+      link.classList.toggle("is-current", active);
+      if (active) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    });
+  }
+
+  if ("IntersectionObserver" in window && pageSections.length) {
+    const pageObserver = new IntersectionObserver((entries) => {
+      const visible = entries
+        .filter((entry) => entry.isIntersecting)
+        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+      if (visible) updateCurrentPage(visible.target.id);
+    }, { rootMargin: "-25% 0px -55% 0px", threshold: [0, .15, .35, .6] });
+
+    pageSections.forEach((section) => pageObserver.observe(section));
+  } else {
+    updateCurrentPage("home");
+  }
 
   // =========================================
   // FOOTER YEAR
