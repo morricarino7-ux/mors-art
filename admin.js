@@ -34,6 +34,7 @@
 
   const ADMIN_EMAIL = "morricarino7@gmail.com";
   const BUCKET = "portfolio-images";
+  const ORIGINAL_BUCKET = "artwork-originals";
 
   let currentUser = null;
   let currentKind = "artworks";
@@ -157,6 +158,73 @@
   // =========================================
 
   async function upload(file) {
+    return uploadToBucket(file, BUCKET);
+  }
+
+  async function uploadToBucket(file, bucket) {
+    if (!file) return null;
+    if (!file.type || !file.type.startsWith("image/")) throw new Error("Please select a valid image file.");
+    if (file.size > 8 * 1024 * 1024) throw new Error("Image exceeds the 8 MB limit.");
+    const user = currentUser || await ensureAdminUser();
+    const extension = file.type === "image/webp" ? "webp" : (file.name?.split(".").pop()?.toLowerCase() || "jpg");
+    const safeExtension = /^[a-z0-9]+$/.test(extension) ? extension : "jpg";
+    const path = `${user.id}/${crypto.randomUUID()}.${safeExtension}`;
+    const { error } = await db.storage.from(bucket).upload(path, file, { cacheControl: "3600", upsert: false, contentType: file.type });
+    if (error) throw error;
+    return path;
+  }
+
+  async function createBlurredArtworkFile(source) {
+    const bitmap = await createImageBitmap(source);
+    const canvas = document.createElement("canvas");
+    canvas.width = bitmap.width;
+    canvas.height = bitmap.height;
+    const context = canvas.getContext("2d");
+    if (!context) { bitmap.close?.(); throw new Error("Could not prepare blurred preview."); }
+    context.filter = "blur(24px)";
+    const pad = 48;
+    context.drawImage(bitmap, -pad, -pad, bitmap.width + pad * 2, bitmap.height + pad * 2);
+    bitmap.close?.();
+    const blob = await new Promise((resolve, reject) => canvas.toBlob((value) => value ? resolve(value) : reject(new Error("Could not create blurred preview.")), "image/webp", 0.86));
+    return new File([blob], "upcoming-preview.webp", { type: "image/webp", lastModified: Date.now() });
+  }
+
+  async function createArtworkPublicVariant(originalBlob, displayStatus) {
+    const file = displayStatus === "upcoming_release"
+      ? await createBlurredArtworkFile(originalBlob)
+      : new File([originalBlob], "artwork-original", { type: originalBlob.type || "image/jpeg", lastModified: Date.now() });
+    return uploadToBucket(file, BUCKET);
+  }
+
+  async function downloadPrivateOriginal(path) {
+    if (!path) throw new Error("Private original missing. Edit this artwork and re-upload its main image first.");
+    const { data, error } = await db.storage.from(ORIGINAL_BUCKET).download(path);
+    if (error) throw error;
+    if (!data) throw new Error("Private original image could not be found.");
+    return data;
+  }
+
+  async function uploadArtworkImageAssets(file, displayStatus) {
+    let originalPath = null;
+    let publicPath = null;
+    try {
+      originalPath = await uploadToBucket(file, ORIGINAL_BUCKET);
+      publicPath = await createArtworkPublicVariant(file, displayStatus);
+      return { originalPath, publicPath };
+    } catch (error) {
+      if (publicPath) await removeStorageFiles([publicPath]);
+      if (originalPath) await removeOriginalFiles([originalPath]);
+      throw error;
+    }
+  }
+
+  async function removeOriginalFiles(paths) {
+    const validPaths = [...new Set((paths || []).filter(Boolean))];
+    if (!validPaths.length) return;
+    const { error } = await db.storage.from(ORIGINAL_BUCKET).remove(validPaths);
+    if (error) console.warn("Private original cleanup warning:", error.message);
+  }
+
     if (!file) return null;
 
     if (!file.type || !file.type.startsWith("image/")) {
