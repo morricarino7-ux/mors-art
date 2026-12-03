@@ -314,16 +314,38 @@ function applyPicturePaletteToFrames(container = document) {
           if (palette.length === 12) break;
         }
 
-       if (palette.length > 0) {
+      if (palette.length > 0) {
   const fallback = palette[palette.length - 1];
 
-  // Get the most dominant color of this artwork
+  // Dominant artwork color
   frameBox.style.setProperty(
     "--art-dominant-color",
     palette[0]
   );
 
-  // Preserve the existing 12-color frame palette
+  // ADAPTIVE RGB BACKLIGHT COLORS
+  const glowColors = [
+    palette[0] || fallback,
+    palette[1] || palette[0] || fallback,
+    palette[2] || palette[1] || palette[0] || fallback
+  ];
+
+  frameBox.style.setProperty(
+    "--art-glow-1",
+    `rgba(${glowColors[0]}, 0.60)`
+  );
+
+  frameBox.style.setProperty(
+    "--art-glow-2",
+    `rgba(${glowColors[1]}, 0.38)`
+  );
+
+  frameBox.style.setProperty(
+    "--art-glow-3",
+    `rgba(${glowColors[2]}, 0.24)`
+  );
+
+  // PRESERVE EXISTING 12-COLOR FRAME PALETTE
   for (let i = 0; i < 12; i++) {
     const color = palette[i] || fallback;
     frameBox.style.setProperty(`--c${i + 1}`, color);
