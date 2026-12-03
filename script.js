@@ -154,57 +154,38 @@ function installArtworkStatusStyles() {
       pointer-events: none;
     }
 
-    /* CORNER RIBBON — folded over the upper-left frame corner */
+    /* CLEAN RECTANGULAR STATUS LABEL — 30px below the frame's top edge */
     .art-status-label.status-upcoming_release {
-      top: 25px;
+      top: 30px;
       left: 0;
       width: 238px;
       min-height: 46px;
-      padding: 13px 34px;
+      padding: 13px 24px;
       display: flex;
       align-items: center;
       justify-content: center;
       text-align: center;
       transform: none;
-      transform-origin: left center;
-      border-top: 1px solid rgba(255, 255, 255, .52);
-      border-bottom: 2px solid rgba(0, 0, 0, .32);
+      border: 1px solid rgba(255, 255, 255, .38);
+      border-left: 0;
+      border-radius: 0 3px 3px 0;
       box-shadow:
-        0 7px 11px rgba(0, 0, 0, .30),
-        0 2px 3px rgba(0, 0, 0, .20),
-        inset 0 1px 0 rgba(255, 255, 255, .30),
-        inset 0 -4px 0 rgba(0, 0, 0, .16);
+        0 6px 12px rgba(0, 0, 0, .24),
+        0 2px 3px rgba(0, 0, 0, .16),
+        inset 0 1px 0 rgba(255, 255, 255, .24),
+        inset 0 -3px 0 rgba(0, 0, 0, .14);
       letter-spacing: 1.8px;
       font-size: 11px;
       line-height: 1;
       text-shadow: 0 1px 1px rgba(0, 0, 0, .22);
       isolation: isolate;
-      overflow: visible;
+      overflow: hidden;
     }
 
-    /* Folded ribbon tails peek out behind the main band.
-       Their outer ends have the classic swallowtail V-cut. */
+    /* Remove the pointed ribbon tails entirely. */
     .art-status-label.status-upcoming_release::before,
     .art-status-label.status-upcoming_release::after {
-      content: "";
-      position: absolute;
-      z-index: -1;
-      top: 5px;
-      width: 38px;
-      height: 46px;
-      background: inherit;
-      filter: brightness(.72);
-      box-shadow: 0 4px 5px rgba(0, 0, 0, .18);
-    }
-
-    .art-status-label.status-upcoming_release::before {
-      left: -20px;
-      clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 28% 50%);
-    }
-
-    .art-status-label.status-upcoming_release::after {
-      right: -20px;
-      clip-path: polygon(0 0, 100% 0, 72% 50%, 100% 100%, 0 100%);
+      content: none !important;
     }
 
     .art-status-label.status-upcoming_release.status-available {
