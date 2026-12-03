@@ -148,6 +148,44 @@ function installArtworkStatusStyles() {
       pointer-events: none;
     }
 
+    /* COMING SOON — DIAGONAL STATUS RIBBON */
+    .art-status-label.status-upcoming_release {
+      top: 25px;
+      left: -39px;
+      width: 165px;
+      padding: 9px 8px;
+      text-align: center;
+      transform: rotate(-45deg);
+      transform-origin: center;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, .22);
+      letter-spacing: 1.6px;
+    }
+
+    .art-status-label.status-upcoming_release.status-available {
+      background: #27834c;
+      color: #fff;
+    }
+
+    .art-status-label.status-upcoming_release.status-sold {
+      background: #bd3838;
+      color: #fff;
+    }
+
+    .art-status-label.status-upcoming_release.status-collection {
+      background: #c99b32;
+      color: #171717;
+    }
+
+    .art-status-label.status-upcoming_release.status-on-loan {
+      background: #397da9;
+      color: #fff;
+    }
+
+    .art-status-label.status-upcoming_release.status-default {
+      background: #514941;
+      color: #fff;
+    }
+
     .status-work_in_progress .art-status-label {
       background: #a47d39;
     }
@@ -998,7 +1036,7 @@ function renderArtwork(artwork) {
       `}
 
       ${statusLabel ? `
-        <span class="art-status-label">
+        <span class="art-status-label status-${displayStatus} ${markerClass}">
           ${esc(statusLabel)}
         </span>
       ` : ""}
