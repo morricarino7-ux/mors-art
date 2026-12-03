@@ -2169,3 +2169,27 @@ body[data-theme="dark"] .menu-toggle-img {
     flex: 0 0 54px !important;
   }
 }
+
+
+/* =========================================
+   MORS ART — EXTRA LARGE HAMBURGER MENU ICON
+========================================= */
+.site-header .menu-toggle {
+  width: 62px !important;
+  height: 62px !important;
+  flex: 0 0 62px !important;
+  padding: 4px !important;
+}
+
+.site-header .menu-toggle-img {
+  width: 50px !important;
+  height: 50px !important;
+}
+
+@media (min-width: 801px) {
+  .site-header > .menu-toggle {
+    width: 62px !important;
+    height: 62px !important;
+    flex: 0 0 62px !important;
+  }
+}
