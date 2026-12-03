@@ -156,8 +156,8 @@ function installArtworkStatusStyles() {
 
     /* CORNER RIBBON — folded over the upper-left frame corner */
     .art-status-label.status-upcoming_release {
-      top: -23px;
-      left: -119px;
+      top: 25px;
+      left: 0;
       width: 238px;
       min-height: 46px;
       padding: 13px 34px;
@@ -165,8 +165,8 @@ function installArtworkStatusStyles() {
       align-items: center;
       justify-content: center;
       text-align: center;
-      transform: rotate(-45deg);
-      transform-origin: center;
+      transform: none;
+      transform-origin: left center;
       border-top: 1px solid rgba(255, 255, 255, .52);
       border-bottom: 2px solid rgba(0, 0, 0, .32);
       box-shadow:
