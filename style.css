@@ -2193,3 +2193,74 @@ body[data-theme="dark"] .menu-toggle-img {
     flex: 0 0 65px !important;
   }
 }
+
+
+/* =========================================
+   MORS ART — FLASHING LOGO AS THEME TOGGLE
+========================================= */
+.site-header > .theme-toggle-logo {
+  order: 3 !important;
+  margin: 0 0 0 auto !important;
+  width: 65px !important;
+  height: 65px !important;
+  flex: 0 0 65px !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: inherit !important;
+  cursor: pointer;
+  position: relative;
+  isolation: isolate;
+}
+
+.site-header > .theme-toggle-logo .site-logo-img {
+  display: block;
+  width: 58px !important;
+  height: 58px !important;
+  max-width: none !important;
+  object-fit: contain;
+  position: relative;
+  z-index: 1;
+  animation: mors-glitch 5s infinite;
+  transform-origin: center;
+}
+
+.site-header > .theme-toggle-logo:hover .site-logo-img {
+  animation: mors-glitch-hover .35s steps(2, end) infinite;
+}
+
+.site-header > .theme-toggle-logo:focus-visible {
+  outline: 2px solid #b99a54;
+  outline-offset: 3px;
+}
+
+body[data-theme="dark"] .theme-toggle-logo::before {
+  content: "";
+  position: absolute;
+  width: 65px;
+  height: 65px;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(218,166,65,.32) 0%, rgba(218,166,65,.12) 45%, transparent 72%);
+  filter: blur(5px);
+  z-index: 0;
+  pointer-events: none;
+}
+
+@media (max-width: 800px) {
+  .site-header > .theme-toggle-logo {
+    width: 58px !important;
+    height: 58px !important;
+    flex: 0 0 58px !important;
+  }
+
+  .site-header > .theme-toggle-logo .site-logo-img {
+    width: 52px !important;
+    height: 52px !important;
+  }
+}
