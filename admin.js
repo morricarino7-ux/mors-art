@@ -452,6 +452,7 @@
   // ADMIN LISTS
   // =========================================
 
+ 
   async function list(table, target) {
     const container = $(target);
 
@@ -480,6 +481,7 @@
       const url = imagePath ? imageUrl(imagePath) : "";
 
       let meta = "";
+      let badges = "";
 
       if (table === "artworks") {
         const displayStatusLabels = {
@@ -489,11 +491,46 @@
           study_of_artworks: "Study of Artworks"
         };
 
+        const categoryClasses = {
+          "Painting": "category-painting",
+          "Mixed Media": "category-mixed-media",
+          "Sculpture": "category-sculpture",
+          "Digital Arts": "category-digital-arts",
+          "Beyond Canvas": "category-beyond-canvas"
+        };
+
+        const artworkStatusClasses = {
+          "Available": "status-available",
+          "Sold": "status-sold",
+          "On Loan": "status-on-loan",
+          "In Collection": "status-in-collection"
+        };
+
+        const categoryClass =
+          categoryClasses[item.category] || "category-default";
+
+        const statusClass =
+          artworkStatusClasses[item.artwork_status] || "status-default";
+
+        const categoryBadge = item.category
+          ? `<span class="admin-badge ${categoryClass}">${esc(item.category)}</span>`
+          : "";
+
+        const statusBadge = item.artwork_status
+          ? `<span class="admin-badge ${statusClass}">${esc(item.artwork_status)}</span>`
+          : "";
+
+        badges = `
+          <div class="admin-badges">
+            ${categoryBadge}
+            ${statusBadge}
+          </div>
+        `;
+
         const displayStatus =
           displayStatusLabels[item.display_status] || "Published";
 
         meta = [
-          item.category,
           item.year,
           item.medium,
           displayStatus,
@@ -529,6 +566,7 @@
 
           <div class="admin-item-copy">
             <strong>${esc(item.title || "Untitled")}</strong>
+            ${badges}
             <p class="muted">${esc(meta)}</p>
           </div>
 
@@ -557,7 +595,6 @@
     }).join("");
   }
 
-  async function refresh() {
     await Promise.all([
       list("artworks", "#artworkAdminList"),
       list("stories", "#storyAdminList"),
