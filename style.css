@@ -1780,3 +1780,17 @@ body[data-theme="dark"] .art-card .art-image > a img {
 }
 
 
+/* =========================================
+   MORS ART — STRONG GOLDEN BACKLIGHT
+   Dark Mode Only
+========================================= */
+
+body[data-theme="dark"] .art-card .art-image,
+body[data-theme="dark"] .art-card:hover .art-image {
+  filter:
+    drop-shadow(0 0 16px rgba(255, 205, 112, .42))
+    drop-shadow(0 0 38px rgba(255, 190, 85, .30))
+    drop-shadow(0 0 65px rgba(255, 175, 65, .18));
+}
+
+
