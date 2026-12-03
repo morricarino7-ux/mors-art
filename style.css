@@ -1839,3 +1839,118 @@ body[data-theme="dark"] .art-card:hover .art-image {
 }
 
 
+/* =========================================
+   MORS ART — WARM GOLD + BRONZE AMBIENT
+   WITH ENHANCED WHITE LOGO OUTLINE
+========================================= */
+
+body[data-theme="dark"] .site-logo {
+  position: relative;
+  isolation: isolate;
+}
+
+/* WARM GOLDEN AMBIENT LIGHT */
+body[data-theme="dark"] .site-logo::before {
+  content: "";
+  position: absolute;
+  width: 65px;
+  height: 65px;
+  left: 2px;
+  top: 50%;
+  transform: translateY(-50%);
+  border-radius: 50%;
+
+  background: conic-gradient(
+    #fff1b0,
+    #f5c76e,
+    #d9943b,
+    #b87938,
+    #e8b75b,
+    #fff1b0
+  );
+
+  filter: blur(12px);
+  opacity: 0.85;
+  z-index: -1;
+
+  animation:
+    mors-warm-spin 8s linear infinite,
+    mors-warm-pulse 2s ease-in-out infinite alternate;
+}
+
+/* LOGO COLOR + PUMP + WHITE OUTLINE */
+body[data-theme="dark"] .site-logo-img {
+  animation:
+    mors-logo-warm-colors 5s ease-in-out infinite,
+    mors-logo-pump 0.7s ease-in-out infinite !important;
+
+  position: relative;
+  z-index: 1;
+}
+
+/* SLOW WARM AMBIENT ROTATION */
+@keyframes mors-warm-spin {
+  to {
+    filter: blur(12px) hue-rotate(35deg);
+  }
+}
+
+/* SOFT AMBIENT PULSE */
+@keyframes mors-warm-pulse {
+  from { opacity: 0.45; }
+  to { opacity: 0.9; }
+}
+
+/* LOGO PUMPING */
+@keyframes mors-logo-pump {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.12); }
+}
+
+/* WARM GOLD, AMBER AND BRONZE + LARGER WHITE OUTLINE */
+@keyframes mors-logo-warm-colors {
+  0%, 100% {
+    filter:
+      brightness(0) saturate(100%)
+      invert(83%) sepia(34%) saturate(600%)
+      hue-rotate(355deg) brightness(105%)
+      drop-shadow(0 0 1.5px #ffffff)
+      drop-shadow(0 0 3px rgba(255, 255, 255, 0.85))
+      drop-shadow(0 0 8px #f5c76e)
+      drop-shadow(0 0 18px #d9943b);
+  }
+
+  25% {
+    filter:
+      brightness(0) saturate(100%)
+      invert(68%) sepia(45%) saturate(850%)
+      hue-rotate(350deg) brightness(105%)
+      drop-shadow(0 0 1.5px #ffffff)
+      drop-shadow(0 0 3px rgba(255, 255, 255, 0.85))
+      drop-shadow(0 0 8px #e8a94b)
+      drop-shadow(0 0 18px #c47b36);
+  }
+
+  50% {
+    filter:
+      brightness(0) saturate(100%)
+      invert(55%) sepia(35%) saturate(700%)
+      hue-rotate(350deg) brightness(100%)
+      drop-shadow(0 0 1.5px #ffffff)
+      drop-shadow(0 0 3px rgba(255, 255, 255, 0.85))
+      drop-shadow(0 0 8px #c58a4a)
+      drop-shadow(0 0 18px #9d6837);
+  }
+
+  75% {
+    filter:
+      brightness(0) saturate(100%)
+      invert(90%) sepia(35%) saturate(650%)
+      hue-rotate(355deg) brightness(110%)
+      drop-shadow(0 0 1.5px #ffffff)
+      drop-shadow(0 0 3px rgba(255, 255, 255, 0.85))
+      drop-shadow(0 0 8px #ffe39a)
+      drop-shadow(0 0 18px #e6ad55);
+  }
+}
+
