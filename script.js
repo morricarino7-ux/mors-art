@@ -1397,7 +1397,7 @@ if (workFilters) {
     description.textContent = artwork.show_description !== false && artwork.description
       ? artwork.description : "A visual exploration from the MORS ART collection.";
     const extras = $("#bookArtworkExtras");
-    if (extras) extras.innerHTML = [renderArtworkInformation(artwork), renderArtworkPhotos(artwork), renderArtworkSocialLinks(artwork), renderArtworkInquiry(artwork)].join("");
+    if (extras) extras.innerHTML = [renderArtworkInformation(artwork), renderArtworkSocialLinks(artwork), renderArtworkInquiry(artwork)].join("");
     $("#bookArtworkNumber").textContent = `MORS ART / ${String(bookArtworkIndex + 1).padStart(2, "0")}`;
     bookShowingContents = false;
     requestAnimationFrame(fitBookDescription);
