@@ -1761,6 +1761,8 @@ if (workFilters) {
   const currentPageLabel = $("#currentPageLabel");
   const siteHeader = $(".site-header");
 
+  let desktopMenuPinned = false;
+
   function setMenuOpen(open) {
     if (!mainNav) return;
     mainNav.classList.toggle("open", open);
@@ -1769,42 +1771,51 @@ if (workFilters) {
   }
 
   menuToggle?.addEventListener("click", () => {
-    // Clicking the hamburger always closes an already-open desktop menu.
-    // A second click also keeps it closed; hover can reopen it after re-entry.
     if (window.matchMedia("(min-width: 801px)").matches) {
-      setMenuOpen(false);
+      // First click pins the menu open; the next click closes it.
+      desktopMenuPinned = !desktopMenuPinned;
+      setMenuOpen(desktopMenuPinned);
       return;
     }
 
     setMenuOpen(!mainNav?.classList.contains("open"));
   });
 
-  // Desktop: entering the hamburger opens the menu.
+  // Desktop hover opens temporarily. It closes on pointer exit unless clicked/pinned.
   menuToggle?.addEventListener("mouseenter", () => {
-    if (window.matchMedia("(min-width: 801px)").matches) setMenuOpen(true);
+    if (window.matchMedia("(min-width: 801px)").matches && !desktopMenuPinned) {
+      setMenuOpen(true);
+    }
   });
 
-  // Close when the pointer leaves the header/menu area.
   siteHeader?.addEventListener("mouseleave", () => {
-    if (window.matchMedia("(min-width: 801px)").matches) setMenuOpen(false);
+    if (window.matchMedia("(min-width: 801px)").matches && !desktopMenuPinned) {
+      setMenuOpen(false);
+    }
   });
 
   currentPageButton?.addEventListener("click", () => {
-    setMenuOpen(!mainNav?.classList.contains("open"));
+    if (window.matchMedia("(min-width: 801px)").matches) {
+      desktopMenuPinned = !desktopMenuPinned;
+      setMenuOpen(desktopMenuPinned);
+    } else {
+      setMenuOpen(!mainNav?.classList.contains("open"));
+    }
   });
 
   mainNav?.querySelectorAll("a").forEach((link) => {
-    link.addEventListener("click", () => setMenuOpen(false));
+    link.addEventListener("click", () => { desktopMenuPinned = false; setMenuOpen(false); });
   });
 
   document.addEventListener("click", (event) => {
     if (!siteHeader?.contains(event.target) && !currentPageButton?.contains(event.target)) {
+      desktopMenuPinned = false;
       setMenuOpen(false);
     }
   });
 
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") setMenuOpen(false);
+    if (event.key === "Escape") { desktopMenuPinned = false; setMenuOpen(false); }
   });
 
   // Keep the small page chip and menu highlight synced with the section in view.
@@ -1858,6 +1869,7 @@ if (workFilters) {
     }
 
     if (mainNav?.classList.contains("open")) {
+      desktopMenuPinned = false;
       setMenuOpen(false);
     }
   }, { passive: true });
