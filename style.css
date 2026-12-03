@@ -309,7 +309,13 @@ button,input,textarea,select{font:inherit}
   .commission-section{padding:75px 7%;gap:25px}
   .contact-section{gap:40px}
   .site-footer{padding:35px 7%;grid-template-columns:1fr 1fr}
-  .site-footer>p{display:none}
+ .site-footer>p{
+  display:block;
+  text-align:left;
+  font-size:9px;
+  letter-spacing:.17em;
+  color:#aaa;
+}
   .site-footer>div{gap:15px}
   .site-footer small{font-size:8px}
   .admin-wrap{margin:45px auto}
