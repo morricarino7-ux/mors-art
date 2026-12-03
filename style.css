@@ -2172,24 +2172,24 @@ body[data-theme="dark"] .menu-toggle-img {
 
 
 /* =========================================
-   MORS ART — EXTRA LARGE HAMBURGER MENU ICON
+   MORS ART — HAMBURGER MENU ICON — +3PX
 ========================================= */
 .site-header .menu-toggle {
-  width: 62px !important;
-  height: 62px !important;
-  flex: 0 0 62px !important;
+  width: 65px !important;
+  height: 65px !important;
+  flex: 0 0 65px !important;
   padding: 4px !important;
 }
 
 .site-header .menu-toggle-img {
-  width: 50px !important;
-  height: 50px !important;
+  width: 53px !important;
+  height: 53px !important;
 }
 
 @media (min-width: 801px) {
   .site-header > .menu-toggle {
-    width: 62px !important;
-    height: 62px !important;
-    flex: 0 0 62px !important;
+    width: 65px !important;
+    height: 65px !important;
+    flex: 0 0 65px !important;
   }
 }
