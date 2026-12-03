@@ -2073,3 +2073,17 @@ body[data-theme="dark"] .site-header nav {
     top: 68px !important;
   }
 }
+
+/* =========================================
+   MORS ART — THEME-BASED HAMBURGER MENU IMAGE
+========================================= */
+
+/* DAY MODE — BLACK MENU ICON */
+body[data-theme="light"] .menu-toggle-img {
+  content: url("https://dkzfznznpmcgtqcglgni.supabase.co/storage/v1/object/public/portfolio-images/06a9c57e-c355-458b-a15b-ec9629ea1e18/branding/bar%20menu%20black.png");
+}
+
+/* DARK MODE — COLORED MENU ICON */
+body[data-theme="dark"] .menu-toggle-img {
+  content: url("https://dkzfznznpmcgtqcglgni.supabase.co/storage/v1/object/public/portfolio-images/06a9c57e-c355-458b-a15b-ec9629ea1e18/branding/bar%20menu%20color.png");
+}
