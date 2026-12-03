@@ -154,21 +154,21 @@ function installArtworkStatusStyles() {
       pointer-events: none;
     }
 
-    /* COMING SOON — DIAGONAL STATUS RIBBON */
+    /* COMING SOON — HORIZONTAL RIBBON WITH V-CUT ENDS */
     .art-status-label.status-upcoming_release {
-      top: 35px;
-      left: -70px;
-      width: 230px;
-      min-height: 48px;
-      padding: 15px 18px 14px 30px;
+      top: -18px;
+      left: 50%;
+      width: calc(100% + 32px);
+      min-height: 46px;
+      padding: 13px 28px;
       display: flex;
       align-items: center;
       justify-content: center;
       text-align: center;
-      transform: rotate(-45deg);
-      transform-origin: center;
+      transform: translateX(-50%);
       border-top: 1px solid rgba(255, 255, 255, .42);
-      border-bottom: 2px solid rgba(0, 0, 0, .22);
+      border-bottom: 2px solid rgba(0, 0, 0, .24);
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 85% 50%, 100% 0, 0 0, 0 100%, 15% 50%);
       box-shadow:
         0 5px 9px rgba(0, 0, 0, .30),
         0 1px 2px rgba(0, 0, 0, .24),
@@ -179,28 +179,6 @@ function installArtworkStatusStyles() {
       line-height: 1;
       text-shadow: 0 1px 1px rgba(0, 0, 0, .18);
       isolation: isolate;
-    }
-
-    /* Folded ribbon ends create a layered, fabric-like finish. */
-    .art-status-label.status-upcoming_release::before,
-    .art-status-label.status-upcoming_release::after {
-      content: "";
-      position: absolute;
-      z-index: -1;
-      top: 100%;
-      width: 0;
-      height: 0;
-      border-top: 13px solid rgba(0, 0, 0, .34);
-    }
-
-    .art-status-label.status-upcoming_release::before {
-      left: 0;
-      border-left: 13px solid transparent;
-    }
-
-    .art-status-label.status-upcoming_release::after {
-      right: 0;
-      border-right: 13px solid transparent;
     }
 
     .art-status-label.status-upcoming_release.status-available {
