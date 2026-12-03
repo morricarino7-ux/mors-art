@@ -1003,6 +1003,128 @@
     await loadInquiries();
   }
 
+  
+  // =========================================
+  // ARTWORK LIGHTING SETTINGS
+  // =========================================
+
+  const defaultLightingSettings = {
+    enabled: true,
+    mode: "spotlight",
+    intensity: 70,
+    spread: 60,
+    blur: 50,
+    brightness: 100,
+    color: "#ffffff"
+  };
+
+  function getLightingFormSettings() {
+    return {
+      enabled: $("#lightingEnabled")?.checked ?? true,
+      mode: $("#lightingMode")?.value || "spotlight",
+      intensity: Number($("#lightingIntensity")?.value || 70),
+      spread: Number($("#lightingSpread")?.value || 60),
+      blur: Number($("#lightingBlur")?.value || 50),
+      brightness: Number($("#lightingBrightness")?.value || 100),
+      color: $("#lightingColor")?.value || "#ffffff"
+    };
+  }
+
+  function applyLightingFormSettings(settings = {}) {
+    const values = {
+      ...defaultLightingSettings,
+      ...settings
+    };
+
+    $("#lightingEnabled").checked = Boolean(values.enabled);
+    $("#lightingMode").value = values.mode;
+    $("#lightingIntensity").value = values.intensity;
+    $("#lightingSpread").value = values.spread;
+    $("#lightingBlur").value = values.blur;
+    $("#lightingBrightness").value = values.brightness;
+    $("#lightingColor").value = values.color;
+
+    $("#lightingIntensityValue").textContent = values.intensity;
+    $("#lightingSpreadValue").textContent = values.spread;
+    $("#lightingBlurValue").textContent = values.blur;
+    $("#lightingBrightnessValue").textContent = values.brightness;
+  }
+
+  async function loadLightingSettings() {
+    try {
+      const { data, error } = await db
+        .from("site_settings")
+        .select("settings")
+        .eq("id", 1)
+        .single();
+
+      if (error) throw error;
+
+      applyLightingFormSettings(data?.settings || {});
+
+    } catch (error) {
+      setStatus("#lightingStatus", error.message, "error");
+    }
+  }
+
+  async function saveLightingSettings(event) {
+    event.preventDefault();
+
+    const form = $("#lightingForm");
+    const button = form?.querySelector('button[type="submit"]');
+
+    setButtonLoading(button, true, "SAVE LIGHTING SETTINGS");
+    setStatus("#lightingStatus", "Saving lighting settings...");
+
+    try {
+      await ensureAdminUser();
+
+      const settings = getLightingFormSettings();
+
+      const { error } = await db
+        .from("site_settings")
+        .upsert({
+          id: 1,
+          settings,
+          updated_at: new Date().toISOString()
+        }, {
+          onConflict: "id"
+        });
+
+      if (error) throw error;
+
+      setStatus(
+        "#lightingStatus",
+        "Lighting settings saved successfully!",
+        "success"
+      );
+
+    } catch (error) {
+      setStatus("#lightingStatus", error.message, "error");
+
+    } finally {
+      setButtonLoading(button, false, "SAVE LIGHTING SETTINGS");
+    }
+  }
+
+  // Update the displayed slider values.
+  [
+    ["lightingIntensity", "lightingIntensityValue"],
+    ["lightingSpread", "lightingSpreadValue"],
+    ["lightingBlur", "lightingBlurValue"],
+    ["lightingBrightness", "lightingBrightnessValue"]
+  ].forEach(([inputId, outputId]) => {
+    $("#" + inputId)?.addEventListener("input", (event) => {
+      $("#" + outputId).textContent = event.target.value;
+    });
+  });
+
+  $("#lightingForm")?.addEventListener(
+    "submit",
+    saveLightingSettings
+  );
+
+
   // =========================================
   // DASHBOARD
   // =========================================
@@ -1105,6 +1227,10 @@
       if (tab === "inquiries") {
         await loadInquiries();
       }
+
+      if (tab === "lighting") {
+  await loadLightingSettings();
+}
     });
   });
 
