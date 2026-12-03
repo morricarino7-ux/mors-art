@@ -353,6 +353,60 @@ function installArtworkStatusStyles() {
   // =========================================
 
   
+async function loadProfile() {
+  if (!db) return;
+
+  const { data, error } = await db
+    .from("site_profile")
+    .select("*")
+    .eq("id", 1)
+    .maybeSingle();
+
+  if (error) {
+    console.error("Profile loading error:", error.message);
+    return;
+  }
+
+  if (!data) return;
+
+  const profileFields = [
+    {
+      value: data.artist_name,
+      selectors: [
+        "#artistName",
+        ".artist-name",
+        "[data-profile='artist_name']"
+      ]
+    },
+    {
+      value: data.hero_intro,
+      selectors: [
+        "#heroIntro",
+        ".hero-intro",
+        "[data-profile='hero_intro']"
+      ]
+    },
+    {
+      value: data.bio,
+      selectors: [
+        "#artistBio",
+        ".artist-bio",
+        "[data-profile='bio']"
+      ]
+    }
+  ];
+
+  profileFields.forEach((field) => {
+    if (!field.value) return;
+
+    field.selectors.forEach((selector) => {
+      document.querySelectorAll(selector).forEach((element) => {
+        element.textContent = field.value;
+      });
+    });
+  });
+}
+
 async function loadAwards() {
   const container = $("#awardList");
   if (!container || !db) return;
