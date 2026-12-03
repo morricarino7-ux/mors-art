@@ -1340,3 +1340,112 @@ section {
   }
 }
 
+
+/* =========================================
+   MORS ART — 12-COLOR ARTWORK FRAMES
+   Applies to original cards and hover previews
+========================================= */
+
+/* Original artwork frame: use all 12 extracted colors */
+.art-card .art-image {
+  background: linear-gradient(
+    135deg,
+    rgb(var(--c1)) 0%,
+    rgb(var(--c2)) 9%,
+    rgb(var(--c3)) 18%,
+    rgb(var(--c4)) 27%,
+    rgb(var(--c5)) 36%,
+    rgb(var(--c6)) 45%,
+    rgb(var(--c7)) 54%,
+    rgb(var(--c8)) 63%,
+    rgb(var(--c9)) 72%,
+    rgb(var(--c10)) 81%,
+    rgb(var(--c11)) 90%,
+    rgb(var(--c12)) 100%
+  ) !important;
+
+  border-image: linear-gradient(
+    145deg,
+    rgb(var(--c2)),
+    rgb(var(--c4)),
+    rgb(var(--c6)),
+    rgb(var(--c8)),
+    rgb(var(--c10)),
+    rgb(var(--c12))
+  ) 1 !important;
+}
+
+/* Hover preview frame */
+#artGrid.is-preview .art-preview-item .art-image {
+  --c1: 42, 38, 33;
+  --c2: 115, 88, 56;
+  --c3: 54, 62, 68;
+  --c4: 26, 24, 22;
+
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  padding: 9px;
+  margin: 0;
+  overflow: hidden;
+
+  background: linear-gradient(
+    135deg,
+    rgb(var(--c1)) 0%,
+    rgb(var(--c2)) 9%,
+    rgb(var(--c3)) 18%,
+    rgb(var(--c4)) 27%,
+    rgb(var(--c5, var(--c1))) 36%,
+    rgb(var(--c6, var(--c2))) 45%,
+    rgb(var(--c7, var(--c3))) 54%,
+    rgb(var(--c8, var(--c4))) 63%,
+    rgb(var(--c9, var(--c1))) 72%,
+    rgb(var(--c10, var(--c2))) 81%,
+    rgb(var(--c11, var(--c3))) 90%,
+    rgb(var(--c12, var(--c4))) 100%
+  ) !important;
+
+  border: 6px solid transparent !important;
+  border-image: linear-gradient(
+    145deg,
+    rgb(var(--c2)),
+    rgb(var(--c4)),
+    rgb(var(--c6, var(--c2))),
+    rgb(var(--c8, var(--c4))),
+    rgb(var(--c10, var(--c2))),
+    rgb(var(--c12, var(--c4)))
+  ) 1 !important;
+
+  box-shadow:
+    inset 0 0 12px rgba(0, 0, 0, .45),
+    0 10px 24px rgba(0, 0, 0, .2);
+}
+
+/* Preview image itself */
+#artGrid.is-preview .art-preview-item .art-image > img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  max-height: none;
+  object-fit: contain;
+  background: transparent;
+}
+
+/* Preview frame hover */
+#artGrid.is-preview .art-preview-item:hover .art-image {
+  box-shadow:
+    inset 0 0 14px rgba(0, 0, 0, .55),
+    0 15px 28px rgba(0, 0, 0, .28);
+  transform: translateY(-3px);
+  transition: transform .35s ease, box-shadow .35s ease;
+}
+
+/* Keep preview title below the frame */
+#artGrid.is-preview .art-preview-item figcaption {
+  display: block;
+  margin: 0;
+  padding-top: 10px;
+}
