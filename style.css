@@ -2609,11 +2609,11 @@ body[data-theme="dark"] .current-page-button[aria-expanded="true"] {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
     align-items: center;
-    gap: 7px;
+    gap: 6px;
     width: 100%;
-    max-width: 330px;
-    height: 76px;
-    margin-top: 13px;
+    max-width: 245px;
+    height: 48px;
+    margin-top: 9px;
     overflow: hidden;
   }
 
@@ -2624,11 +2624,11 @@ body[data-theme="dark"] .current-page-button[aria-expanded="true"] {
   .nav-artwork-stamp {
     display: block;
     min-width: 0;
-    height: 62px;
-    padding: 3px;
+    height: 38px;
+    padding: 2px;
     border: 1px solid rgba(150, 130, 95, .42);
     background: rgba(255,255,255,.58);
-    box-shadow: 0 2px 7px rgba(0,0,0,.09);
+    box-shadow: 0 1px 4px rgba(0,0,0,.08);
     overflow: hidden;
     transform: translateY(0);
   }
@@ -2644,7 +2644,7 @@ body[data-theme="dark"] .current-page-button[aria-expanded="true"] {
   }
 
   .nav-artwork-stamp:hover img {
-    transform: scale(1.16);
+    transform: scale(1.1);
   }
 
   body[data-theme="dark"] .nav-artwork-stamp {
