@@ -2554,3 +2554,31 @@ body[data-theme="dark"] .current-page-button[aria-expanded="true"] {
     gap: 18px;
   }
 }
+
+
+/* =========================================
+   MORS ART — KEEP UPCOMING RELEASE PREVIEWS BLURRED
+   No hover reveal or zoom on unreleased artwork.
+========================================= */
+.art-card.status-upcoming_release,
+.art-card.status-upcoming_release * {
+  cursor: default !important;
+}
+
+.art-card.status-upcoming_release .upcoming-image {
+  overflow: hidden !important;
+  pointer-events: none !important;
+}
+
+.art-card.status-upcoming_release .upcoming-image img {
+  filter: blur(9px) !important;
+  transform: none !important;
+  transition: none !important;
+  pointer-events: none !important;
+}
+
+.art-card.status-upcoming_release:hover .upcoming-image img,
+.art-card.status-upcoming_release .upcoming-image:hover img {
+  filter: blur(9px) !important;
+  transform: none !important;
+}
