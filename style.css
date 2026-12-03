@@ -2923,3 +2923,58 @@ body[data-theme="dark"] .book-page-foot{color:#b9ad96}
  .book-artwork-page{grid-template-rows:30px 205px minmax(0,1fr) 40px}
  .book-artwork-image-wrap{height:178px;min-height:178px;max-height:178px}
 }
+
+
+/* MOBILE ART BOOK — centered page-turn arrows */
+@media(max-width:800px){
+  .book-artwork-page{position:relative}
+  .book-navigation{
+    position:absolute;
+    z-index:8;
+    top:50%;
+    left:0;
+    right:0;
+    display:block;
+    margin:0;
+    padding:0;
+    transform:translateY(-50%);
+    pointer-events:none;
+  }
+  .book-nav-button{
+    position:absolute;
+    top:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    width:40px;
+    height:40px;
+    padding:0;
+    border:1px solid #b99a54;
+    border-radius:50%;
+    background:rgba(247,244,236,.94);
+    color:#6f5b38;
+    box-shadow:0 3px 12px #00000020;
+    font-size:0;
+    letter-spacing:0;
+    pointer-events:auto;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .book-nav-button::before{
+    font-family:Arial,sans-serif;
+    font-size:25px;
+    line-height:1;
+    font-weight:400;
+  }
+  #bookPrevious{left:7px}
+  #bookPrevious::before{content:"‹"}
+  #bookNext{right:7px}
+  #bookNext::before{content:"›"}
+  .book-nav-button:disabled{opacity:.28;box-shadow:none}
+  .book-page-indicator{display:none}
+}
+@media(max-width:520px){
+  .book-nav-button{width:36px;height:36px}
+  .book-nav-button::before{font-size:23px}
+  #bookPrevious{left:5px}
+  #bookNext{right:5px}
+}
