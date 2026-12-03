@@ -1106,7 +1106,13 @@
       setButtonLoading(button, false, "SAVE LIGHTING SETTINGS");
     }
   }
+console.log("LIGHTING SCRIPT LOADED");
 
+console.log("Intensity:", $("#lightingIntensity"));
+console.log("Spread:", $("#lightingSpread"));
+console.log("Blur:", $("#lightingBlur"));
+console.log("Brightness:", $("#lightingBrightness"));
+  
   // Update the displayed slider values.
   [
     ["lightingIntensity", "lightingIntensityValue"],
