@@ -1321,6 +1321,8 @@ if (workFilters) {
   let bookArtworkIndex = 0;
   let bookShowingContents = true;
   let bookTouchStartX = null;
+  let bookPointerId = null;
+  let bookIsTurning = false;
 
   const bookCategoryColors = {
     all: "#b99a54", painting: "#a65c45", mixed_media: "#71866b",
@@ -1353,7 +1355,10 @@ if (workFilters) {
 
   function updateBookNavigation() {
     const items = getBookArtworks();
-    if (bookPageCount) bookPageCount.textContent = bookShowingContents ? "INDEX" : `${String(bookArtworkIndex + 1).padStart(2, "0")} / ${String(items.length).padStart(2, "0")}`;
+    const pageLabel = bookShowingContents ? "INDEX" : `${String(bookArtworkIndex + 1).padStart(2, "0")} / ${String(items.length).padStart(2, "0")}`;
+    if (bookPageCount) bookPageCount.textContent = pageLabel;
+    const pageIndicator = $("#bookPageIndicator");
+    if (pageIndicator) pageIndicator.textContent = pageLabel;
     if (bookPrevious) bookPrevious.disabled = bookShowingContents || bookArtworkIndex <= 0;
     if (bookNext) bookNext.disabled = bookShowingContents || bookArtworkIndex >= items.length - 1;
     if (bookCollectionLabel) {
@@ -1363,6 +1368,7 @@ if (workFilters) {
     bookBookmarks?.querySelectorAll("[data-book-category]").forEach((button) => {
       const active = button.dataset.bookCategory === bookCategory && !bookShowingContents;
       button.classList.toggle("is-active", active);
+      button.classList.toggle("is-current", active);
       button.setAttribute("aria-current", active ? "page" : "false");
     });
   }
@@ -1387,14 +1393,29 @@ if (workFilters) {
     $("#bookArtworkCategory").textContent = category ? category.label : "SELECTED WORK";
     $("#bookArtworkTitle").textContent = artwork.title || "Untitled";
     $("#bookArtworkMeta").textContent = metadata;
-    $("#bookArtworkDescription").textContent = artwork.show_description !== false && artwork.description
+    const description = $("#bookArtworkDescription");
+    description.textContent = artwork.show_description !== false && artwork.description
       ? artwork.description : "A visual exploration from the MORS ART collection.";
+    const extras = $("#bookArtworkExtras");
+    if (extras) extras.innerHTML = [renderArtworkInformation(artwork), renderArtworkPhotos(artwork), renderArtworkSocialLinks(artwork), renderArtworkInquiry(artwork)].join("");
     $("#bookArtworkNumber").textContent = `MORS ART / ${String(bookArtworkIndex + 1).padStart(2, "0")}`;
     bookShowingContents = false;
+    requestAnimationFrame(fitBookDescription);
     if (bookTocPage) bookTocPage.hidden = true;
     if (bookArtworkPage) bookArtworkPage.hidden = false;
     bookContentsButton?.classList.remove("is-active");
     updateBookNavigation();
+  }
+
+  function fitBookDescription() {
+    const description = $("#bookArtworkDescription");
+    if (!description) return;
+    let size = window.matchMedia("(max-width: 800px)").matches ? 13 : 14;
+    description.style.fontSize = `${size}px`;
+    while (size > 9 && description.scrollHeight > description.clientHeight + 1) {
+      size -= 0.5;
+      description.style.fontSize = `${size}px`;
+    }
   }
 
   function selectBookCategory(category) {
@@ -1405,17 +1426,20 @@ if (workFilters) {
   }
 
   function turnBookPage(direction) {
-    if (bookShowingContents) return;
+    if (bookShowingContents || bookIsTurning) return;
     const nextIndex = bookArtworkIndex + direction;
     if (nextIndex < 0 || nextIndex >= getBookArtworks().length) return;
-    bookSpread?.classList.remove("is-turning-next", "is-turning-previous");
+    bookIsTurning = true;
+    bookSpread?.classList.remove("is-turning-next", "is-turning-previous", "is-dragging");
+    bookSpread?.style.removeProperty("--book-drag-angle");
     void bookSpread?.offsetWidth;
     bookSpread?.classList.add(direction > 0 ? "is-turning-next" : "is-turning-previous");
     bookArtworkIndex = nextIndex;
     window.setTimeout(() => {
       renderBookArtwork();
       bookSpread?.classList.remove("is-turning-next", "is-turning-previous");
-    }, 220);
+      bookIsTurning = false;
+    }, 460);
   }
 
   function setBookMode(enabled) {
@@ -1427,6 +1451,12 @@ if (workFilters) {
     worksModeToggle?.querySelector('[data-mode-label="book"]')?.classList.toggle("is-active", isBookMode);
     if (artBookView) artBookView.hidden = !isBookMode;
     if (workFilters) workFilters.hidden = isBookMode;
+    if (isBookMode) {
+      bookSpread?.classList.remove("is-book-opening");
+      void bookSpread?.offsetWidth;
+      bookSpread?.classList.add("is-book-opening");
+      window.setTimeout(() => bookSpread?.classList.remove("is-book-opening"), 900);
+    }
     const grid = $("#artGrid");
     if (grid) grid.hidden = isBookMode;
     if (isBookMode) {
@@ -1452,18 +1482,36 @@ if (workFilters) {
     const button = event.target.closest("[data-book-category]");
     if (button && !button.disabled) selectBookCategory(button.dataset.bookCategory);
   });
+  window.addEventListener("resize", () => { if (isBookMode && !bookShowingContents) fitBookDescription(); }, { passive: true });
   bookSpread?.addEventListener("keydown", (event) => {
     if (event.key === "ArrowRight") { event.preventDefault(); turnBookPage(1); }
     if (event.key === "ArrowLeft") { event.preventDefault(); turnBookPage(-1); }
     if (event.key === "Escape" && isBookMode) setBookMode(false);
   });
-  bookSpread?.addEventListener("pointerdown", (event) => { bookTouchStartX = event.clientX; });
-  bookSpread?.addEventListener("pointerup", (event) => {
-    if (bookTouchStartX === null) return;
+  bookSpread?.addEventListener("pointerdown", (event) => {
+    if (bookShowingContents || bookIsTurning || event.target.closest("button,a")) return;
+    bookTouchStartX = event.clientX;
+    bookPointerId = event.pointerId;
+    bookSpread.classList.add("is-dragging");
+    bookSpread.setPointerCapture?.(event.pointerId);
+  });
+  bookSpread?.addEventListener("pointermove", (event) => {
+    if (bookTouchStartX === null || event.pointerId !== bookPointerId) return;
+    const delta = event.clientX - bookTouchStartX;
+    const progress = Math.max(-1, Math.min(1, delta / Math.max(180, bookSpread.clientWidth * .42)));
+    bookSpread.style.setProperty("--book-drag-angle", String(progress * -105) + "deg");
+  });
+  const finishBookDrag = (event) => {
+    if (bookTouchStartX === null || (bookPointerId !== null && event.pointerId !== bookPointerId)) return;
     const delta = event.clientX - bookTouchStartX;
     bookTouchStartX = null;
-    if (Math.abs(delta) >= 55) turnBookPage(delta < 0 ? 1 : -1);
-  });
+    bookPointerId = null;
+    bookSpread.classList.remove("is-dragging");
+    bookSpread.style.removeProperty("--book-drag-angle");
+    if (Math.abs(delta) >= Math.max(45, bookSpread.clientWidth * .12)) turnBookPage(delta < 0 ? 1 : -1);
+  };
+  bookSpread?.addEventListener("pointerup", finishBookDrag);
+  bookSpread?.addEventListener("pointercancel", finishBookDrag);
 
   function updateFilterButtons(previewFilter = null) {
     workFilters.querySelectorAll("[data-filter]").forEach((button) => {
