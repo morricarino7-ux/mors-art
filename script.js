@@ -133,6 +133,12 @@ function installArtworkStatusStyles() {
       overflow: hidden;
     }
 
+    /* Let the ribbon sit over the complete outer frame edge.
+       The actual artwork remains clipped by its inner image wrapper. */
+    .art-card .art-image {
+      overflow: visible !important;
+    }
+
     .art-status-label {
       position: absolute;
       z-index: 5;
