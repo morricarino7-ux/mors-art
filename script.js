@@ -319,21 +319,17 @@ function installArtworkStatusStyles() {
               palette.push(rgb);
             }
 
-            if (palette.length === 4) break;
+            if (palette.length === 12) break;
           }
 
           if (palette.length > 0) {
             const fallback = palette[palette.length - 1];
 
-            const c1 = palette[0] || fallback;
-            const c2 = palette[1] || c1;
-            const c3 = palette[2] || c2;
-            const c4 = palette[3] || c3;
+            for (let i = 0; i < 12; i++) {
+  const color = palette[i] || fallback;
 
-            frameBox.style.setProperty("--c1", c1);
-            frameBox.style.setProperty("--c2", c2);
-            frameBox.style.setProperty("--c3", c3);
-            frameBox.style.setProperty("--c4", c4);
+  frameBox.style.setProperty(`--c${i + 1}`, color);
+}
           }
         } catch (_err) {
           // Keep default frame colors if canvas access is blocked.
