@@ -2286,22 +2286,36 @@ body[data-theme="dark"] .site-header .header-artist-title {
   color: #c5a76b;
 }
 
+/* MOBILE HEADER TYPE — FORCE COMPACT SIZE IN CHROME */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 @media (max-width: 800px) {
   .site-header > .site-logo {
     flex: 0 1 auto !important;
-    min-width: 0;
+    min-width: 0 !important;
     gap: 3px !important;
+    font-size: 10px !important;
+    line-height: 1.15 !important;
+    -webkit-text-size-adjust: 100% !important;
+    text-size-adjust: 100% !important;
   }
 
   .site-header .header-artist-name {
-    font-size: 10px;
-    letter-spacing: .045em;
-    line-height: 1.15;
+    display: block !important;
+    font-size: 10px !important;
+    line-height: 1.15 !important;
+    letter-spacing: .035em !important;
+    white-space: nowrap !important;
   }
 
   .site-header .header-artist-title {
-    font-size: 7px;
-    letter-spacing: .18em;
-    line-height: 1.2;
+    display: block !important;
+    font-size: 7px !important;
+    line-height: 1.2 !important;
+    letter-spacing: .18em !important;
+    white-space: nowrap !important;
   }
 }
