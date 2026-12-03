@@ -2427,57 +2427,6 @@ if (workFilters) {
   });
 
 
-  // MOBILE QUICK-SCROLL CONTROL — appears after a fast page scroll.
-  const quickScrollButton = document.createElement("button");
-  quickScrollButton.type = "button";
-  quickScrollButton.className = "mors-quick-scroll";
-  quickScrollButton.setAttribute("aria-label", "Back to top");
-  quickScrollButton.setAttribute("title", "Back to top");
-  quickScrollButton.innerHTML = '<span aria-hidden="true">↑</span><small>TOP</small>';
-  document.body.appendChild(quickScrollButton);
-
-  let quickScrollLastY = window.scrollY;
-  let quickScrollLastTime = performance.now();
-  let quickScrollHideTimer = null;
-  let quickScrollWasFast = false;
-
-  function hideQuickScroll() {
-    quickScrollButton.classList.remove("is-visible");
-    quickScrollWasFast = false;
-  }
-
-  window.addEventListener("scroll", () => {
-    if (!window.matchMedia("(max-width: 800px)").matches) return;
-    const now = performance.now();
-    const y = window.scrollY;
-    const elapsed = Math.max(1, now - quickScrollLastTime);
-    const speed = Math.abs(y - quickScrollLastY) / elapsed;
-
-    if (speed > 1.05 && y > 180) {
-      quickScrollWasFast = true;
-      quickScrollButton.classList.add("is-visible");
-    }
-
-    quickScrollLastY = y;
-    quickScrollLastTime = now;
-
-    if (quickScrollHideTimer) window.clearTimeout(quickScrollHideTimer);
-    if (quickScrollWasFast) {
-      quickScrollHideTimer = window.setTimeout(() => {
-        if (!quickScrollButton.matches(":focus")) hideQuickScroll();
-      }, 2600);
-    }
-  }, { passive: true });
-
-  quickScrollButton.addEventListener("click", () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-    hideQuickScroll();
-  });
-
-  window.addEventListener("resize", () => {
-    if (!window.matchMedia("(max-width: 800px)").matches) hideQuickScroll();
-  }, { passive: true });
-
   const year = $("#year");
   if (year) year.textContent = new Date().getFullYear();
 
