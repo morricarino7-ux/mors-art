@@ -1279,7 +1279,8 @@ if (workFilters) {
       return `
   
   <figure
-    class="art-preview-item"
+    class="art-preview-item status-${esc(normalizeDisplayStatus(artwork.display_status))}"
+    data-display-status="${esc(normalizeDisplayStatus(artwork.display_status))}"
     data-artwork-id="${esc(artwork.id)}"
     role="button"
     tabindex="0"
