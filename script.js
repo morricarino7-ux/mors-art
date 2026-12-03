@@ -2232,7 +2232,7 @@ if (workFilters) {
     }
 
     // Ten seconds of flight and two complete five-second firefly glow cycles.
-    window.setTimeout(() => layer?.remove(), 10500);
+    window.setTimeout(() => layer?.remove(), 7500);
   }
 
   // Toggle between dark and light.
