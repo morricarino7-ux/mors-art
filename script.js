@@ -1810,9 +1810,22 @@ if (workFilters) {
     contact: "CONTACT"
   };
 
+  let currentPageId = null;
+  let pageScrollDirection = "down";
+
   function updateCurrentPage(id) {
     const name = pageNames[id] || "HOME";
-    if (currentPageLabel) currentPageLabel.textContent = name;
+
+    if (currentPageLabel && currentPageId !== id) {
+      currentPageLabel.classList.remove("pan-up", "pan-down");
+      void currentPageLabel.offsetWidth;
+      currentPageLabel.textContent = name;
+      currentPageLabel.classList.add(
+        pageScrollDirection === "up" ? "pan-up" : "pan-down"
+      );
+    }
+
+    currentPageId = id;
     currentPageButton?.setAttribute("aria-label", `Current section: ${name}. Open section menu`);
 
     mainNav?.querySelectorAll("a").forEach((link) => {
@@ -1822,6 +1835,24 @@ if (workFilters) {
       else link.removeAttribute("aria-current");
     });
   }
+
+  // On mobile, any actual page scroll closes an opened hamburger menu.
+  window.addEventListener("scroll", () => {
+    const currentY = window.scrollY;
+    if (currentY !== window.__morsLastScrollY) {
+      pageScrollDirection = currentY < (window.__morsLastScrollY ?? currentY)
+        ? "up"
+        : "down";
+      window.__morsLastScrollY = currentY;
+    }
+
+    if (
+      window.matchMedia("(max-width: 800px)").matches &&
+      mainNav?.classList.contains("open")
+    ) {
+      setMenuOpen(false);
+    }
+  }, { passive: true });
 
   if ("IntersectionObserver" in window && pageSections.length) {
     const pageObserver = new IntersectionObserver((entries) => {
