@@ -2807,3 +2807,7 @@ body[data-theme="dark"] .book-navigation{background:#e9e4d9}
 
 /* Keep the gallery category/filter strip out of Art Book mode. */
 .works-section.is-book-mode #workFilters{display:none!important}
+
+
+/* Ensure the linear artwork gallery is fully hidden in Art Book mode. */
+#artGrid[hidden]{display:none!important}
