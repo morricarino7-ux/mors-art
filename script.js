@@ -2148,19 +2148,8 @@ if (workFilters) {
           }
         }
         @keyframes morsFireflyGlow {
-          0%, 18%, 38%, 62%, 82%, 100% {
-            opacity: .78;
-            filter: brightness(0) saturate(100%) invert(72%) sepia(87%) saturate(1500%) hue-rotate(350deg) brightness(105%) contrast(105%)
-              drop-shadow(0 0 4px rgba(255,164,55,.65))
-              drop-shadow(0 0 9px rgba(255,190,75,.38));
-          }
-          10%, 30%, 52%, 72%, 92% {
-            opacity: 1;
-            filter: brightness(0) saturate(100%) invert(72%) sepia(87%) saturate(1500%) hue-rotate(350deg) brightness(112%) contrast(110%)
-              drop-shadow(0 0 8px rgba(255,190,75,1))
-              drop-shadow(0 0 18px rgba(255,155,35,.88))
-              drop-shadow(0 0 30px rgba(255,130,20,.55));
-          }
+          0%, 18%, 38%, 62%, 82%, 100% { opacity: .72; }
+          10%, 30%, 52%, 72%, 92% { opacity: 1; }
         }
         .theme-butterfly-burst .butterfly-flight {
           position: absolute;
@@ -2177,8 +2166,10 @@ if (workFilters) {
           width: 100%;
           height: 100%;
           object-fit: contain;
+          /* Apply the orange tint once; animate opacity rather than recalculating filters. */
+          filter: brightness(0) saturate(100%) invert(72%) sepia(87%) saturate(1500%) hue-rotate(350deg) brightness(105%) contrast(105%)
+            drop-shadow(0 0 8px rgba(255,164,55,.72));
           animation: morsFireflyGlow 5s ease-in-out 0s 2 both;
-          will-change: filter, opacity;
         }
         @media (prefers-reduced-motion: reduce) {
           .theme-butterfly-burst { display: none !important; }
