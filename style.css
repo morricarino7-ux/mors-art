@@ -2582,3 +2582,13 @@ body[data-theme="dark"] .current-page-button[aria-expanded="true"] {
   filter: blur(9px) !important;
   transform: none !important;
 }
+
+
+/* Keep Upcoming Release blurred in the temporary category-hover preview too. */
+#artGrid.is-preview .art-preview-item.status-upcoming_release .art-image > img,
+#artGrid.is-preview .art-preview-item.status-upcoming_release:hover .art-image > img {
+  filter: blur(9px) !important;
+  transform: none !important;
+  transition: none !important;
+  pointer-events: none !important;
+}
