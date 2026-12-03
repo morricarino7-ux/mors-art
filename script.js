@@ -253,97 +253,88 @@ function installArtworkStatusStyles() {
   // =========================================
   // DYNAMIC ARTWORK FRAME PALETTE
   // =========================================
+function applyPicturePaletteToFrames(container = document) {
+  const cards = container.querySelectorAll(".art-card, .art-preview-item");
 
-  function applyPicturePaletteToFrames(container = document) {
-    const cards = container.querySelectorAll(".art-card");
+  cards.forEach((card) => {
+    const frameBox = card.querySelector(".art-image");
+    const img = card.querySelector(".art-image img");
 
-    cards.forEach((card) => {
-      const frameBox = card.querySelector(".art-image");
-      const img = card.querySelector(".art-image img");
-      if (!frameBox || !img) return;
+    if (!frameBox || !img) return;
 
-      const extractPalette = () => {
-        try {
-          if (!img.crossOrigin) {
-            img.crossOrigin = "anonymous";
-          }
+    const extractPalette = () => {
+      try {
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d");
 
-          const canvas = document.createElement("canvas");
-          const ctx = canvas.getContext("2d");
+        canvas.width = 32;
+        canvas.height = 32;
 
-          canvas.width = 32;
-          canvas.height = 32;
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const { data } = ctx.getImageData(
+          0, 0, canvas.width, canvas.height
+        );
 
-          const { data } = ctx.getImageData(
-            0, 0, canvas.width, canvas.height
-          );
+        const buckets = new Map();
 
-          const buckets = new Map();
+        for (let i = 0; i < data.length; i += 4) {
+          const r = data[i];
+          const g = data[i + 1];
+          const b = data[i + 2];
+          const a = data[i + 3];
 
-          for (let i = 0; i < data.length; i += 4) {
-            const r = data[i];
-            const g = data[i + 1];
-            const b = data[i + 2];
-            const a = data[i + 3];
+          if (a < 128) continue;
 
-            if (a < 128) continue;
+          const qr = Math.round(r / 28) * 28;
+          const qg = Math.round(g / 28) * 28;
+          const qb = Math.round(b / 28) * 28;
 
-            const qr = Math.round(r / 28) * 28;
-            const qg = Math.round(g / 28) * 28;
-            const qb = Math.round(b / 28) * 28;
-
-            const key = `${qr},${qg},${qb}`;
-            buckets.set(key, (buckets.get(key) || 0) + 1);
-          }
-
-          const sorted = [...buckets.entries()]
-            .sort((a, b) => b[1] - a[1]);
-
-          const palette = [];
-
-          const isDistinct = (rgbA, rgbB) => {
-            const [r1, g1, b1] = rgbA.split(",").map(Number);
-            const [r2, g2, b2] = rgbB.split(",").map(Number);
-
-            return Math.hypot(
-              r1 - r2,
-              g1 - g2,
-              b1 - b2
-            ) > 45;
-          };
-
-          for (const [rgb] of sorted) {
-            if (palette.every((chosen) => isDistinct(chosen, rgb))) {
-              palette.push(rgb);
-            }
-
-            if (palette.length === 12) break;
-          }
-
-          if (palette.length > 0) {
-            const fallback = palette[palette.length - 1];
-
-            for (let i = 0; i < 12; i++) {
-  const color = palette[i] || fallback;
-
-  frameBox.style.setProperty(`--c${i + 1}`, color);
-}
-          }
-        } catch (_err) {
-          // Keep default frame colors if canvas access is blocked.
+          const key = `${qr},${qg},${qb}`;
+          buckets.set(key, (buckets.get(key) || 0) + 1);
         }
-      };
 
-      if (img.complete && img.naturalWidth > 0) {
-        extractPalette();
-      } else {
-        img.addEventListener("load", extractPalette, { once: true });
+        const sorted = [...buckets.entries()]
+          .sort((a, b) => b[1] - a[1]);
+
+        const palette = [];
+
+        const isDistinct = (rgbA, rgbB) => {
+          const [r1, g1, b1] = rgbA.split(",").map(Number);
+          const [r2, g2, b2] = rgbB.split(",").map(Number);
+
+          return Math.hypot(r1 - r2, g1 - g2, b1 - b2) > 45;
+        };
+
+        for (const [rgb] of sorted) {
+          if (palette.every((chosen) => isDistinct(chosen, rgb))) {
+            palette.push(rgb);
+          }
+
+          if (palette.length === 12) break;
+        }
+
+        if (palette.length > 0) {
+          const fallback = palette[palette.length - 1];
+
+          for (let i = 0; i < 12; i++) {
+            const color = palette[i] || fallback;
+            frameBox.style.setProperty(`--c${i + 1}`, color);
+          }
+        }
+      } catch (_err) {
+        // Keep default frame colors if canvas access is blocked.
       }
-    });
-  }
+    };
 
+    if (img.complete && img.naturalWidth > 0) {
+      extractPalette();
+    } else {
+      img.addEventListener("load", extractPalette, { once: true });
+    }
+  });
+}
+ 
   // =========================================
   // PROFILE
   // =========================================
@@ -1038,155 +1029,204 @@ function renderArtwork(artwork) {
     applyPicturePaletteToFrames(grid);
   }
 
+// =========================================
+// ARTWORK FILTERS — HOVER PREVIEW + CLICK LOCK
+// =========================================
 
-  // =========================================
-  // ARTWORK FILTERS — HOVER PREVIEW + CLICK LOCK
-  // =========================================
+const workFilters = $("#workFilters");
+const worksSection = $("#works");
 
-  const workFilters = $("#workFilters");
-  const worksSection = $("#works");
+const artworkFilters = [
+  { label: "ALL WORKS", value: "all" },
+  { label: "PAINTING", value: "painting" },
+  { label: "MIXED MEDIA", value: "mixed_media" },
+  { label: "SCULPTURE", value: "sculpture" },
+  { label: "DIGITAL ARTS", value: "digital_arts" },
+  { label: "BEYOND CANVAS", value: "beyond_canvas" },
+  { label: "UPCOMING RELEASE", value: "upcoming_release" },
+  { label: "WORK IN PROGRESS", value: "work_in_progress" },
+  { label: "STUDY OF ARTWORKS", value: "study_of_artworks" }
+];
 
-  const artworkFilters = [
-    { label: "ALL WORKS", value: "all" },
-    { label: "PAINTING", value: "painting" },
-    { label: "MIXED MEDIA", value: "mixed_media" },
-    { label: "SCULPTURE", value: "sculpture" },
-    { label: "DIGITAL ARTS", value: "digital_arts" },
-    { label: "BEYOND CANVAS", value: "beyond_canvas" },
-    { label: "UPCOMING RELEASE", value: "upcoming_release" },
-    { label: "WORK IN PROGRESS", value: "work_in_progress" },
-    { label: "STUDY OF ARTWORKS", value: "study_of_artworks" }
-  ];
+let selectedArtworkFilter = "all";
+let previewArtworkFilter = null;
+let mobileTapCandidate = null;
 
-  let selectedArtworkFilter = "all";
-  let previewArtworkFilter = null;
+const hasDesktopHover = () =>
+  window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
-  if (workFilters) {
-    workFilters.innerHTML = artworkFilters.map((filter) => `
-      <button
-        type="button"
-        class="filter ${filter.value === "all" ? "active" : ""}"
-        data-filter="${filter.value}"
-      >
-        ${filter.label}
-      </button>
-    `).join("");
+if (workFilters) {
+  workFilters.innerHTML = artworkFilters.map((filter) => `
+    <button
+      type="button"
+      class="filter ${filter.value === "all" ? "active" : ""}"
+      data-filter="${filter.value}"
+      aria-pressed="${filter.value === "all" ? "true" : "false"}"
+    >
+      ${filter.label}
+    </button>
+  `).join("");
 
-    // HOVER PREVIEW: pictures and titles only
-    function renderArtworkPreviewGrid(filter = "all") {
-      const grid = $("#artGrid");
-      if (!grid) return;
+  function getArtworksForFilter(filter) {
+    const categoryFilters = [
+      "painting",
+      "mixed_media",
+      "sculpture",
+      "digital_arts",
+      "beyond_canvas"
+    ];
 
-      const categoryFilters = [
-        "painting",
-        "mixed_media",
-        "sculpture",
-        "digital_arts",
-        "beyond_canvas"
-      ];
+    const statusFilters = [
+      "upcoming_release",
+      "work_in_progress",
+      "study_of_artworks"
+    ];
 
-      const statusFilters = [
-        "upcoming_release",
-        "work_in_progress",
-        "study_of_artworks"
-      ];
+    return allArtworks.filter((artwork) => {
+      const category = normalizeCategory(artwork.category);
+      const status = normalizeDisplayStatus(artwork.display_status);
 
-      const filtered = allArtworks.filter((artwork) => {
-        const category = normalizeCategory(artwork.category);
-        const status = normalizeDisplayStatus(artwork.display_status);
-
-        if (filter === "all") {
-          return status === "published";
-        }
-
-        if (categoryFilters.includes(filter)) {
-          return status === "published" && category === filter;
-        }
-
-        if (statusFilters.includes(filter)) {
-          return status === filter;
-        }
-
-        return false;
-      });
-
-      grid.classList.add("is-preview");
-
-      if (!filtered.length) {
-        grid.innerHTML =
-          '<p class="muted">No artworks found in this collection yet.</p>';
-        return;
+      if (filter === "all") {
+        return status === "published";
       }
 
-      grid.innerHTML = filtered.map((artwork) => {
-        const url = imageUrl(artwork.image_path);
+      if (categoryFilters.includes(filter)) {
+        return status === "published" && category === filter;
+      }
 
-        if (!url) return "";
+      if (statusFilters.includes(filter)) {
+        return status === filter;
+      }
 
-        return `
-          <figure class="art-preview-item">
+      return false;
+    });
+  }
+
+  function updateFilterButtons(previewFilter = null) {
+    workFilters.querySelectorAll("[data-filter]").forEach((button) => {
+      const filter = button.dataset.filter;
+
+      button.classList.toggle(
+        "active",
+        filter === selectedArtworkFilter
+      );
+
+      button.classList.toggle(
+        "previewing",
+        Boolean(previewFilter) && filter === previewFilter
+      );
+
+      button.setAttribute(
+        "aria-pressed",
+        String(filter === selectedArtworkFilter)
+      );
+    });
+  }
+
+  function renderArtworkPreviewGrid(filter = "all") {
+    const grid = $("#artGrid");
+    if (!grid) return;
+
+    const filtered = getArtworksForFilter(filter);
+
+    grid.classList.add("is-preview");
+
+    if (!filtered.length) {
+      grid.innerHTML =
+        '<p class="muted">No artworks found in this collection yet.</p>';
+      return;
+    }
+
+    grid.innerHTML = filtered.map((artwork) => {
+      const url = imageUrl(artwork.image_path);
+      if (!url) return "";
+
+      return `
+        <figure class="art-preview-item">
+          <div class="art-image">
             <img
               src="${esc(url)}"
               alt="${esc(artwork.image_alt || artwork.title || "Artwork")}"
+              crossorigin="anonymous"
               loading="lazy"
             >
-            <figcaption>${esc(artwork.title || "")}</figcaption>
-          </figure>
-        `;
-      }).join("");
+          </div>
+          <figcaption>${esc(artwork.title || "")}</figcaption>
+        </figure>
+      `;
+    }).join("");
+
+    applyPicturePaletteToFrames(grid);
+  }
+
+  function showArtworkPreview(filter) {
+    previewArtworkFilter = filter;
+    renderArtworkPreviewGrid(filter);
+    updateFilterButtons(filter);
+  }
+
+  function selectArtworkFilter(filter) {
+    selectedArtworkFilter = filter;
+    previewArtworkFilter = null;
+    mobileTapCandidate = null;
+
+    updateFilterButtons();
+    renderArtworkGrid(selectedArtworkFilter);
+  }
+
+  // DESKTOP: Hover temporarily previews the category.
+  workFilters.addEventListener("pointerover", (event) => {
+    if (!hasDesktopHover()) return;
+
+    const button = event.target.closest("[data-filter]");
+    if (!button || !workFilters.contains(button)) return;
+
+    const filter = button.dataset.filter;
+
+    if (previewArtworkFilter === filter) return;
+
+    showArtworkPreview(filter);
+  });
+
+  // CLICK / TOUCH:
+  // Desktop click selects immediately.
+  // Mobile first tap previews; second tap selects.
+  workFilters.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-filter]");
+    if (!button || !workFilters.contains(button)) return;
+
+    const filter = button.dataset.filter;
+
+    // Keyboard activation selects immediately.
+    if (hasDesktopHover() || event.detail === 0) {
+      selectArtworkFilter(filter);
+      return;
     }
 
-    // HOVER: temporarily preview a category
-    workFilters.addEventListener("pointerover", (event) => {
-      if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
-        return;
-      }
+    // Mobile: second tap on the same preview selects it.
+    if (
+      previewArtworkFilter === filter &&
+      mobileTapCandidate === filter
+    ) {
+      selectArtworkFilter(filter);
+      return;
+    }
 
-      const button = event.target.closest("[data-filter]");
-      if (!button || !workFilters.contains(button)) return;
+    // Mobile: first tap shows the preview.
+    mobileTapCandidate = filter;
+    showArtworkPreview(filter);
+  });
 
-      const filter = button.dataset.filter;
+  // DESKTOP: Leaving Selected Works restores the last selected category.
+  worksSection?.addEventListener("pointerleave", () => {
+    if (!hasDesktopHover() || !previewArtworkFilter) return;
 
-      if (previewArtworkFilter === filter) return;
+    previewArtworkFilter = null;
+    updateFilterButtons();
+    renderArtworkGrid(selectedArtworkFilter);
+  });
+}
 
-      previewArtworkFilter = filter;
-      renderArtworkPreviewGrid(filter);
-
-      workFilters.querySelectorAll("[data-filter]").forEach((item) => {
-        item.classList.toggle("previewing", item === button);
-      });
-    });
-
-    // CLICK: lock the selected category and show full artwork cards
-    workFilters.addEventListener("click", (event) => {
-      const button = event.target.closest("[data-filter]");
-      if (!button || !workFilters.contains(button)) return;
-
-      selectedArtworkFilter = button.dataset.filter;
-      previewArtworkFilter = null;
-
-      workFilters.querySelectorAll("[data-filter]").forEach((item) => {
-        item.classList.toggle("active", item === button);
-        item.classList.remove("previewing");
-      });
-
-      renderArtworkGrid(selectedArtworkFilter);
-    });
-
-    // Leave the entire Selected Works section:
-    // return to the last clicked category.
-    worksSection?.addEventListener("pointerleave", () => {
-      if (!previewArtworkFilter) return;
-
-      previewArtworkFilter = null;
-
-      workFilters.querySelectorAll("[data-filter]").forEach((item) => {
-        item.classList.remove("previewing");
-      });
-
-      renderArtworkGrid(selectedArtworkFilter);
-    });
-  }
 
   // =========================================
   // ARTWORK DETAILS EXPANSION
