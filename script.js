@@ -156,8 +156,8 @@ function installArtworkStatusStyles() {
 
     /* COMING SOON — CLASSIC HORIZONTAL SOLD-STYLE RIBBON */
     .art-status-label.status-upcoming_release {
-      top: 34px;
-      left: -58px;
+      top: -23px;
+      left: -119px;
       width: 238px;
       min-height: 46px;
       padding: 13px 34px;
