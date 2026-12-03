@@ -192,7 +192,7 @@
   async function createArtworkPublicVariant(originalBlob, displayStatus) {
     const file = displayStatus === "upcoming_release"
       ? await createBlurredArtworkFile(originalBlob)
-      : new File([originalBlob], "artwork-original", { type: originalBlob.type || "image/jpeg", lastModified: Date.now() });
+      : new File([originalBlob], `artwork-original.${(originalBlob.type || "image/jpeg").split("/")[1] || "jpg"}`, { type: originalBlob.type || "image/jpeg", lastModified: Date.now() });
     return uploadToBucket(file, BUCKET);
   }
 
