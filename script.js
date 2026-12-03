@@ -253,6 +253,7 @@ function installArtworkStatusStyles() {
   // =========================================
   // DYNAMIC ARTWORK FRAME PALETTE
   // =========================================
+
 function applyPicturePaletteToFrames(container = document) {
   const cards = container.querySelectorAll(".art-card, .art-preview-item");
 
@@ -263,9 +264,16 @@ function applyPicturePaletteToFrames(container = document) {
     if (!frameBox || !img) return;
 
     const extractPalette = () => {
+      // Huwag mag-extract kung hindi pa loaded ang image.
+      if (!img.complete || !img.naturalWidth || !img.naturalHeight) {
+        return;
+      }
+
       try {
         const canvas = document.createElement("canvas");
         const ctx = canvas.getContext("2d");
+
+        if (!ctx) return;
 
         canvas.width = 32;
         canvas.height = 32;
@@ -277,6 +285,7 @@ function applyPicturePaletteToFrames(container = document) {
         );
 
         const buckets = new Map();
+        const glowBuckets = new Map();
 
         for (let i = 0; i < data.length; i += 4) {
           const r = data[i];
@@ -286,14 +295,42 @@ function applyPicturePaletteToFrames(container = document) {
 
           if (a < 128) continue;
 
-          const qr = Math.round(r / 28) * 28;
-          const qg = Math.round(g / 28) * 28;
-          const qb = Math.round(b / 28) * 28;
+          // ORIGINAL FRAME COLOR EXTRACTION
+          const qr = Math.min(255, Math.round(r / 28) * 28);
+          const qg = Math.min(255, Math.round(g / 28) * 28);
+          const qb = Math.min(255, Math.round(b / 28) * 28);
 
           const key = `${qr},${qg},${qb}`;
           buckets.set(key, (buckets.get(key) || 0) + 1);
+
+          // SEPARATE RGB BACKLIGHT EXTRACTION
+          const max = Math.max(r, g, b);
+          const min = Math.min(r, g, b);
+          const saturation = max === 0 ? 0 : (max - min) / max;
+
+          // Ignore near-white, near-black, and dull gray pixels.
+          if (
+            max < 24 ||
+            min > 238 ||
+            saturation < 0.16 ||
+            max - min < 24
+          ) {
+            continue;
+          }
+
+          const gr = Math.min(255, Math.round(r / 24) * 24);
+          const gg = Math.min(255, Math.round(g / 24) * 24);
+          const gb = Math.min(255, Math.round(b / 24) * 24);
+
+          const glowKey = `${gr},${gg},${gb}`;
+
+          glowBuckets.set(
+            glowKey,
+            (glowBuckets.get(glowKey) || 0) + 1
+          );
         }
 
+        // PRESERVE ORIGINAL 12-COLOR FRAME PALETTE
         const sorted = [...buckets.entries()]
           .sort((a, b) => b[1] - a[1]);
 
@@ -303,7 +340,11 @@ function applyPicturePaletteToFrames(container = document) {
           const [r1, g1, b1] = rgbA.split(",").map(Number);
           const [r2, g2, b2] = rgbB.split(",").map(Number);
 
-          return Math.hypot(r1 - r2, g1 - g2, b1 - b2) > 45;
+          return Math.hypot(
+            r1 - r2,
+            g1 - g2,
+            b1 - b2
+          ) > 45;
         };
 
         for (const [rgb] of sorted) {
@@ -314,45 +355,72 @@ function applyPicturePaletteToFrames(container = document) {
           if (palette.length === 12) break;
         }
 
-      if (palette.length > 0) {
-  const fallback = palette[palette.length - 1];
+        if (!palette.length) return;
 
-  // Dominant artwork color
-  frameBox.style.setProperty(
-    "--art-dominant-color",
-    palette[0]
-  );
+        const fallback = palette[palette.length - 1];
 
-  // ADAPTIVE RGB BACKLIGHT COLORS
-  const glowColors = [
-    palette[0] || fallback,
-    palette[1] || palette[0] || fallback,
-    palette[2] || palette[1] || palette[0] || fallback
-  ];
+        // ORIGINAL DOMINANT COLOR
+        frameBox.style.setProperty(
+          "--art-dominant-color",
+          palette[0]
+        );
 
-  frameBox.style.setProperty(
-    "--art-glow-1",
-    `rgba(${glowColors[0]}, 0.60)`
-  );
+        // GET THE MOST DOMINANT VIVID COLORS
+        const sortedGlow = [...glowBuckets.entries()]
+          .sort((a, b) => b[1] - a[1]);
 
-  frameBox.style.setProperty(
-    "--art-glow-2",
-    `rgba(${glowColors[1]}, 0.38)`
-  );
+        const glowPalette = [];
 
-  frameBox.style.setProperty(
-    "--art-glow-3",
-    `rgba(${glowColors[2]}, 0.24)`
-  );
+        for (const [rgb] of sortedGlow) {
+          if (
+            glowPalette.every((chosen) =>
+              isDistinct(chosen, rgb)
+            )
+          ) {
+            glowPalette.push(rgb);
+          }
 
-  // PRESERVE EXISTING 12-COLOR FRAME PALETTE
-  for (let i = 0; i < 12; i++) {
-    const color = palette[i] || fallback;
-    frameBox.style.setProperty(`--c${i + 1}`, color);
-  }
-}
-      } catch (_err) {
-        // Keep default frame colors if canvas access is blocked.
+          if (glowPalette.length === 3) break;
+        }
+
+        // Use actual artwork colors first.
+        // Fall back to original palette for monochrome artwork.
+        const glowColors = [
+          glowPalette[0] || palette[0] || fallback,
+          glowPalette[1] || glowPalette[0] || palette[1] || fallback,
+          glowPalette[2] || glowPalette[1] || glowPalette[0] || fallback
+        ];
+
+        frameBox.style.setProperty(
+          "--art-glow-1",
+          `rgba(${glowColors[0]}, 0.60)`
+        );
+
+        frameBox.style.setProperty(
+          "--art-glow-2",
+          `rgba(${glowColors[1]}, 0.38)`
+        );
+
+        frameBox.style.setProperty(
+          "--art-glow-3",
+          `rgba(${glowColors[2]}, 0.24)`
+        );
+
+        // KEEP THE EXISTING 12-COLOR FRAME
+        for (let i = 0; i < 12; i++) {
+          const color = palette[i] || fallback;
+
+          frameBox.style.setProperty(
+            `--c${i + 1}`,
+            color
+          );
+        }
+
+      } catch (error) {
+        console.warn(
+          "Artwork color extraction failed:",
+          error.message
+        );
       }
     };
 
@@ -363,6 +431,7 @@ function applyPicturePaletteToFrames(container = document) {
     }
   });
 }
+
  
   // =========================================
   // PROFILE
