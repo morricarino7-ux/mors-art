@@ -45,9 +45,16 @@
     })[char]);
 
   function imageUrl(path) {
-    if (!path || !db)  "";
-    return db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
-  }
+  if (!path || !db) return "";
+
+  const { data, error } = db.storage
+    .from(BUCKET)
+    .getPublicUrl(path);
+
+  if (error || !data?.publicUrl) return "";
+
+  return data.publicUrl;
+}
 
   function safeUrl(value) {
     if (!value) return "";
@@ -254,6 +261,7 @@ function installArtworkStatusStyles() {
   // DYNAMIC ARTWORK FRAME PALETTE
   // =========================================
 
+
 function applyPicturePaletteToFrames(container = document) {
   const cards = container.querySelectorAll(".art-card, .art-preview-item");
 
@@ -264,7 +272,6 @@ function applyPicturePaletteToFrames(container = document) {
     if (!frameBox || !img) return;
 
     const extractPalette = () => {
-      // Huwag mag-extract kung hindi pa loaded ang image.
       if (!img.complete || !img.naturalWidth || !img.naturalHeight) {
         return;
       }
@@ -275,10 +282,10 @@ function applyPicturePaletteToFrames(container = document) {
 
         if (!ctx) return;
 
-        canvas.width = 32;
-        canvas.height = 32;
+        canvas.width = 48;
+        canvas.height = 48;
 
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, 48, 48);
 
         const { data } = ctx.getImageData(
           0, 0, canvas.width, canvas.height
@@ -295,7 +302,7 @@ function applyPicturePaletteToFrames(container = document) {
 
           if (a < 128) continue;
 
-          // ORIGINAL FRAME COLOR EXTRACTION
+          // ORIGINAL 12-COLOR FRAME PALETTE
           const qr = Math.min(255, Math.round(r / 28) * 28);
           const qg = Math.min(255, Math.round(g / 28) * 28);
           const qb = Math.min(255, Math.round(b / 28) * 28);
@@ -303,17 +310,17 @@ function applyPicturePaletteToFrames(container = document) {
           const key = `${qr},${qg},${qb}`;
           buckets.set(key, (buckets.get(key) || 0) + 1);
 
-          // SEPARATE RGB BACKLIGHT EXTRACTION
+          // SEPARATE RGB BACKLIGHT PALETTE
           const max = Math.max(r, g, b);
           const min = Math.min(r, g, b);
           const saturation = max === 0 ? 0 : (max - min) / max;
 
-          // Ignore near-white, near-black, and dull gray pixels.
+          // Exclude gray, near-white, and near-black pixels.
           if (
-            max < 24 ||
-            min > 238 ||
-            saturation < 0.16 ||
-            max - min < 24
+            max < 35 ||
+            max > 245 ||
+            saturation < 0.20 ||
+            max - min < 28
           ) {
             continue;
           }
@@ -324,11 +331,111 @@ function applyPicturePaletteToFrames(container = document) {
 
           const glowKey = `${gr},${gg},${gb}`;
 
+          // Give more weight to vivid colors.
+          const weight = 0.7 + saturation;
+
           glowBuckets.set(
             glowKey,
-            (glowBuckets.get(glowKey) || 0) + 1
+            (glowBuckets.get(glowKey) || 0) + weight
           );
         }
+
+        // EXTRACT ORIGINAL FRAME COLORS
+        const sorted = [...buckets.entries()]
+          .sort((a, b) => b[1] - a[1]);
+
+        const palette = [];
+
+        const isDistinct = (rgbA, rgbB) => {
+          const [r1, g1, b1] = rgbA.split(",").map(Number);
+          const [r2, g2, b2] = rgbB.split(",").map(Number);
+
+          return Math.hypot(
+            r1 - r2,
+            g1 - g2,
+            b1 - b2
+          ) > 45;
+        };
+
+        for (const [rgb] of sorted) {
+          if (palette.every((chosen) => isDistinct(chosen, rgb))) {
+            palette.push(rgb);
+          }
+
+          if (palette.length === 12) break;
+        }
+
+        if (!palette.length) return;
+
+        const fallback = palette[palette.length - 1];
+
+        frameBox.style.setProperty(
+          "--art-dominant-color",
+          palette[0]
+        );
+
+        // EXTRACT THREE DISTINCT VIVID GLOW COLORS
+        const sortedGlow = [...glowBuckets.entries()]
+          .sort((a, b) => b[1] - a[1]);
+
+        const glowPalette = [];
+
+        for (const [rgb] of sortedGlow) {
+          if (glowPalette.every((chosen) => isDistinct(chosen, rgb))) {
+            glowPalette.push(rgb);
+          }
+
+          if (glowPalette.length === 3) break;
+        }
+
+        // If the artwork is monochrome, use its original palette.
+        const glowColors = [
+          glowPalette[0] || palette[0] || fallback,
+          glowPalette[1] || glowPalette[0] || palette[1] || fallback,
+          glowPalette[2] || glowPalette[1] || glowPalette[0] || fallback
+        ];
+
+        frameBox.style.setProperty(
+          "--art-glow-1",
+          `rgba(${glowColors[0]}, 0.60)`
+        );
+
+        frameBox.style.setProperty(
+          "--art-glow-2",
+          `rgba(${glowColors[1]}, 0.38)`
+        );
+
+        frameBox.style.setProperty(
+          "--art-glow-3",
+          `rgba(${glowColors[2]}, 0.24)`
+        );
+
+        // PRESERVE THE EXISTING 12-COLOR FRAME
+        for (let i = 0; i < 12; i++) {
+          const color = palette[i] || fallback;
+
+          frameBox.style.setProperty(
+            `--c${i + 1}`,
+            color
+          );
+        }
+
+      } catch (error) {
+        console.warn(
+          "Artwork color extraction failed:",
+          error.message
+        );
+      }
+    };
+
+    if (img.complete && img.naturalWidth > 0) {
+      extractPalette();
+    } else {
+      img.addEventListener("load", extractPalette, { once: true });
+    }
+  });
+}
+
 
         // PRESERVE ORIGINAL 12-COLOR FRAME PALETTE
         const sorted = [...buckets.entries()]
