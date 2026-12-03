@@ -57,6 +57,7 @@
         <button class="tab" data-tab="awards">AWARDS</button>
         <button class="tab" data-tab="profile">PROFILE</button>
         <button class="tab" data-tab="inquiries">INQUIRIES</button>
+        <button class="tab" data-tab="lighting">ARTWORK LIGHTING</button>
       </div>
 
       <div class="admin-content">
@@ -118,6 +119,77 @@
           <h2>Messages from visitors</h2>
           <div id="inquiryList" class="admin-list"></div>
         </section>
+
+        
+<section class="tab-panel" id="panel-lighting" hidden>
+
+  <div class="section-heading">
+    <div>
+      <h2>ARTWORK LIGHTING</h2>
+      <p class="muted">
+        Control the spotlight and backlight effects on the public website.
+      </p>
+    </div>
+  </div>
+
+  <form id="lightingForm" class="editor-form">
+
+    <div class="form-group">
+      <label>
+        <input type="checkbox" id="lightingEnabled">
+        Enable Artwork Lighting
+      </label>
+    </div>
+
+    <div class="form-group">
+      <label for="lightingMode">Lighting Effect</label>
+      <select id="lightingMode">
+        <option value="spotlight">Museum Spotlight</option>
+        <option value="rgb">RGB Backlight</option>
+        <option value="ambient">Soft Ambient Glow</option>
+        <option value="halo">Artwork Halo</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="lightingIntensity">Intensity</label>
+      <input type="range" id="lightingIntensity" min="0" max="100" value="70">
+      <output id="lightingIntensityValue">70</output>
+    </div>
+
+    <div class="form-group">
+      <label for="lightingSpread">Light Spread</label>
+      <input type="range" id="lightingSpread" min="0" max="100" value="60">
+      <output id="lightingSpreadValue">60</output>
+    </div>
+
+    <div class="form-group">
+      <label for="lightingBlur">Blur</label>
+      <input type="range" id="lightingBlur" min="0" max="100" value="50">
+      <output id="lightingBlurValue">50</output>
+    </div>
+
+    <div class="form-group">
+      <label for="lightingBrightness">Brightness</label>
+      <input type="range" id="lightingBrightness" min="0" max="200" value="100">
+      <output id="lightingBrightnessValue">100</output>
+    </div>
+
+    <div class="form-group">
+      <label for="lightingColor">Light Color</label>
+      <input type="color" id="lightingColor" value="#ffffff">
+    </div>
+
+    <button type="submit" class="button">
+      SAVE LIGHTING SETTINGS
+    </button>
+
+    <p id="lightingStatus" class="form-status" aria-live="polite"></p>
+
+  </form>
+
+</section>
+
 
       </div>
     </section>
