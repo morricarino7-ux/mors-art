@@ -1172,6 +1172,7 @@ function renderArtwork(artwork) {
     allArtworks = data || [];
 
     await loadAdditionalArtworkPhotos(allArtworks);
+    if (activeNavPreviewKey === "works") renderNavArtworkStamps();
 
     renderArtworkGrid(filter);
   }
@@ -1869,19 +1870,61 @@ if (workFilters) {
     }
   };
 
+  let activeNavPreviewKey = "home";
+
+  function renderNavArtworkStamps() {
+    const preview = $("#navPreview");
+    const description = $("#navPreviewDescription");
+    if (!preview || !description) return;
+
+    let stampStrip = $("#navArtworkStamps");
+    if (!stampStrip) {
+      stampStrip = document.createElement("div");
+      stampStrip.id = "navArtworkStamps";
+      stampStrip.className = "nav-artwork-stamps";
+      stampStrip.setAttribute("aria-label", "Selected artwork previews");
+      description.insertAdjacentElement("afterend", stampStrip);
+    }
+
+    const selected = allArtworks
+      .filter((artwork) =>
+        normalizeDisplayStatus(artwork.display_status) === "published" &&
+        artwork.image_path
+      )
+      .slice(0, 5);
+
+    stampStrip.innerHTML = selected.map((artwork, index) => {
+      const url = imageUrl(artwork.image_path);
+      if (!url) return "";
+      return `<span class="nav-artwork-stamp stamp-${index + 1}">
+        <img src="${esc(url)}" alt="" loading="lazy">
+      </span>`;
+    }).join("");
+
+    stampStrip.hidden = !selected.length;
+  }
+
   function showNavPreview(key) {
     const content = navPreviewContent[key];
     if (!content) return;
 
+    activeNavPreviewKey = key;
     const kicker = $("#navPreviewKicker");
     const title = $("#navPreviewTitle");
     const description = $("#navPreviewDescription");
     const hint = $("#navPreviewHint");
+    const stampStrip = $("#navArtworkStamps");
 
     if (kicker) kicker.textContent = content.kicker;
     if (title) title.textContent = content.title;
     if (description) description.textContent = content.description;
     if (hint) hint.textContent = content.hint;
+
+    if (key === "works") {
+      renderNavArtworkStamps();
+    } else if (stampStrip) {
+      stampStrip.hidden = true;
+    }
   }
 
   mainNav?.querySelectorAll("a[data-preview]").forEach((link) => {
