@@ -1960,3 +1960,33 @@ body[data-theme="dark"] .site-logo-img {
   }
 }
 
+
+/* =========================================
+   MORS ART — NIGHT MODE STATUS COLORS
+========================================= */
+
+/* AVAILABLE — GREEN */
+body[data-theme="dark"] .artwork-status-marker.status-available .artwork-status-logo {
+  background-color: #55E69A !important;
+}
+
+/* SOLD — RED */
+body[data-theme="dark"] .artwork-status-marker.status-sold .artwork-status-logo {
+  background-color: #FF7777 !important;
+}
+
+/* IN COLLECTION — GOLD */
+body[data-theme="dark"] .artwork-status-marker.status-collection .artwork-status-logo {
+  background-color: #FFD477 !important;
+}
+
+/* ON LOAN — BLUE */
+body[data-theme="dark"] .artwork-status-marker.status-on-loan .artwork-status-logo {
+  background-color: #80C9FF !important;
+}
+
+/* DEFAULT — GRAY */
+body[data-theme="dark"] .artwork-status-marker.status-default .artwork-status-logo {
+  background-color: #B8B8B8 !important;
+}
+
