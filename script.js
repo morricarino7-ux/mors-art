@@ -352,26 +352,69 @@ function installArtworkStatusStyles() {
   // PROFILE
   // =========================================
 
-  async function loadProfile() {
-    if (!db) return;
+  
+async function loadAwards() {
+  const container = $("#awardList");
+  if (!container || !db) return;
 
-    const { data, error } = await db
-      .from("site_profile")
-      .select("*")
-      .limit(1)
-      .maybeSingle();
+  container.innerHTML = '<p class="muted">Loading milestones...</p>';
 
-    if (error) {
-      console.error("Profile loading error:", error.message);
-      return;
-    }
+  const { data, error } = await db
+    .from("awards")
+    .select("*")
+    .eq("published", true)
+    .order("year", { ascending: false });
 
-    if (!data) return;
+  if (error) {
+    console.error("Awards loading error:", error);
 
-    setText("#artistName", data.artist_name);
-    setText("#artistBio", data.bio);
-    setText("#heroIntro", data.hero_intro);
+    container.innerHTML =
+      '<p class="muted">Unable to load milestones.</p>';
+
+    return;
   }
+
+  if (!data || data.length === 0) {
+    container.innerHTML =
+      '<p class="muted">Awards and exhibitions will appear here.</p>';
+    return;
+  }
+
+  container.innerHTML = data.map((award) => {
+    const details = award.description || "";
+
+    return `
+      <article class="award-item">
+        <div class="award-main">
+          <div class="award-year">${esc(award.year || "")}</div>
+
+          <div class="award-copy">
+            <p class="eyebrow">${esc(award.organization || "")}</p>
+            <h3>${esc(award.title || "")}</h3>
+            <p>${esc(award.recognition || "")}</p>
+          </div>
+
+          ${details ? `
+            <button
+              type="button"
+              class="award-toggle"
+              aria-expanded="false"
+              aria-label="View milestone details"
+            >
+              <span>↓</span>
+            </button>
+          ` : ""}
+        </div>
+
+        ${details ? `
+          <div class="award-details" hidden>
+            <p>${esc(details)}</p>
+          </div>
+        ` : ""}
+      </article>
+    `;
+  }).join("");
+}
 
   // =========================================
   // HERO ARTWORK SLIDESHOW + GLITCH
