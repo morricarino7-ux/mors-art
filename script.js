@@ -1927,10 +1927,17 @@ if (workFilters) {
     }
   }
 
+  let navPreviewTimer = null;
   mainNav?.querySelectorAll("a[data-preview]").forEach((link) => {
-    const preview = () => showNavPreview(link.dataset.preview);
+    const preview = () => {
+      window.clearTimeout(navPreviewTimer);
+      navPreviewTimer = window.setTimeout(() => {
+        showNavPreview(link.dataset.preview);
+      }, 180);
+    };
     link.addEventListener("mouseenter", preview);
     link.addEventListener("focus", preview);
+    link.addEventListener("mouseleave", () => window.clearTimeout(navPreviewTimer));
   });
 
   function setMenuOpen(open) {
