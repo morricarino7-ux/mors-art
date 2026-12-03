@@ -45,7 +45,7 @@
     })[char]);
 
   function imageUrl(path) {
-    if (!path || !db) return "";
+    if (!path || !db)  "";
     return db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
   }
 
@@ -1142,7 +1142,7 @@ if (workFilters) {
       if (!url) return "";
 
       return `
-        return `
+  
   <figure
     class="art-preview-item"
     data-artwork-id="${esc(artwork.id)}"
