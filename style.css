@@ -2925,7 +2925,7 @@ body[data-theme="dark"] .book-page-foot{color:#b9ad96}
 }
 
 
-/* MOBILE ART BOOK — centered page-turn arrows */
+/* MOBILE ART BOOK — minimalist page-turn arrows */
 @media(max-width:800px){
   .book-artwork-page{position:relative}
   .book-navigation{
@@ -2946,35 +2946,38 @@ body[data-theme="dark"] .book-page-foot{color:#b9ad96}
     display:flex;
     align-items:center;
     justify-content:center;
-    width:40px;
-    height:40px;
+    width:32px;
+    height:42px;
     padding:0;
-    border:1px solid #b99a54;
-    border-radius:50%;
-    background:rgba(247,244,236,.94);
-    color:#6f5b38;
-    box-shadow:0 3px 12px #00000020;
+    border:0;
+    border-radius:0;
+    background:transparent;
+    color:#75664d;
+    box-shadow:none;
     font-size:0;
     letter-spacing:0;
     pointer-events:auto;
+    opacity:.72;
     -webkit-tap-highlight-color:transparent;
   }
   .book-nav-button::before{
     font-family:Arial,sans-serif;
-    font-size:25px;
+    font-size:30px;
     line-height:1;
-    font-weight:400;
+    font-weight:300;
   }
-  #bookPrevious{left:7px}
+  #bookPrevious{left:5px}
   #bookPrevious::before{content:"‹"}
-  #bookNext{right:7px}
+  #bookNext{right:5px}
   #bookNext::before{content:"›"}
-  .book-nav-button:disabled{opacity:.28;box-shadow:none}
+  .book-nav-button:disabled{opacity:.18;box-shadow:none}
+  .book-nav-button:not(:disabled):active{opacity:1}
   .book-page-indicator{display:none}
+  body[data-theme="dark"] .book-nav-button{color:#d2bd91}
 }
 @media(max-width:520px){
-  .book-nav-button{width:36px;height:36px}
-  .book-nav-button::before{font-size:23px}
-  #bookPrevious{left:5px}
-  #bookNext{right:5px}
+  .book-nav-button{width:28px;height:38px}
+  .book-nav-button::before{font-size:27px}
+  #bookPrevious{left:3px}
+  #bookNext{right:3px}
 }
