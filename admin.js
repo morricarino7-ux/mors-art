@@ -225,40 +225,6 @@
     if (error) console.warn("Private original cleanup warning:", error.message);
   }
 
-    if (!file) return null;
-
-    if (!file.type || !file.type.startsWith("image/")) {
-      throw new Error("Please select an image file.");
-    }
-
-    if (file.size > 8 * 1024 * 1024) {
-      throw new Error(`"${file.name}" exceeds the 8 MB limit.`);
-    }
-
-    const user = currentUser || await ensureAdminUser();
-
-    const extension =
-      file.name.split(".").pop()?.toLowerCase() || "jpg";
-
-    const safeExtension = /^[a-z0-9]+$/.test(extension)
-      ? extension
-      : "jpg";
-
-    const path =
-      `${user.id}/${crypto.randomUUID()}.${safeExtension}`;
-
-    const { error } = await db.storage
-      .from(BUCKET)
-      .upload(path, file, {
-        cacheControl: "3600",
-        upsert: false,
-        contentType: file.type
-      });
-
-    if (error) throw error;
-
-    return path;
-  }
 
   async function removeStorageFiles(paths) {
     const validPaths = [...new Set((paths || []).filter(Boolean))];
