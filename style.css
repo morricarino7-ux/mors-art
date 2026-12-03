@@ -2319,3 +2319,94 @@ html {
     white-space: nowrap !important;
   }
 }
+
+
+/* =========================================
+   MORS ART — STICKY SECTION MENU + CURRENT PAGE CHIP
+========================================= */
+.site-header > #mainNav {
+  transition: opacity .2s ease, transform .2s ease;
+}
+.site-header > #mainNav a {
+  display: block;
+  width: 100%;
+  padding: 5px 0;
+  cursor: pointer;
+  transition: color .2s ease, transform .2s ease, opacity .2s ease;
+}
+.site-header > #mainNav a:hover,
+.site-header > #mainNav a.is-current {
+  color: #b18a43 !important;
+  opacity: 1 !important;
+  transform: translateX(4px);
+}
+.site-header > #mainNav a:focus-visible {
+  outline: 1px solid #b99a54;
+  outline-offset: 5px;
+}
+.current-page-button {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 9997;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 34px;
+  padding: 0 13px;
+  border: 1px solid rgba(177,138,67,.65);
+  border-radius: 3px;
+  background: rgba(244,243,239,.94);
+  color: #171613;
+  box-shadow: 0 5px 18px rgba(0,0,0,.12);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .15em;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  transition: background .2s ease, color .2s ease, border-color .2s ease;
+}
+.current-page-button:hover,
+.current-page-button[aria-expanded="true"] {
+  background: #b99a54;
+  border-color: #b99a54;
+  color: #fff;
+}
+.current-page-dot {
+  width: 6px;
+  height: 6px;
+  flex: 0 0 6px;
+  border-radius: 50%;
+  background: #b99a54;
+}
+.current-page-button:hover .current-page-dot,
+.current-page-button[aria-expanded="true"] .current-page-dot {
+  background: currentColor;
+}
+.current-page-chevron {
+  font-size: 12px;
+  line-height: 1;
+  transition: transform .2s ease;
+}
+.current-page-button[aria-expanded="true"] .current-page-chevron {
+  transform: rotate(180deg);
+}
+body[data-theme="dark"] .current-page-button {
+  background: rgba(20,19,17,.94);
+  color: #eee9df;
+  border-color: rgba(197,167,107,.65);
+}
+body[data-theme="dark"] .current-page-button:hover,
+body[data-theme="dark"] .current-page-button[aria-expanded="true"] {
+  background: #b99a54;
+  color: #111;
+}
+@media (max-width: 520px) {
+  .current-page-button {
+    right: 14px;
+    bottom: 14px;
+    min-height: 32px;
+    padding: 0 11px;
+    font-size: 8px;
+  }
+}
