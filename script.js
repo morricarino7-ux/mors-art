@@ -1410,12 +1410,9 @@ if (workFilters) {
   function fitBookDescription() {
     const description = $("#bookArtworkDescription");
     if (!description) return;
-    let size = window.matchMedia("(max-width: 800px)").matches ? 13 : 14;
-    description.style.fontSize = `${size}px`;
-    while (size > 9 && description.scrollHeight > description.clientHeight + 1) {
-      size -= 0.5;
-      description.style.fontSize = `${size}px`;
-    }
+    // Keep comfortable, readable type; the details panel now expands/scrolls
+    // instead of shrinking long descriptions into tiny text.
+    description.style.fontSize = window.matchMedia("(max-width: 800px)").matches ? "13px" : "14px";
   }
 
   function selectBookCategory(category) {
