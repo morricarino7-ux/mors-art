@@ -156,8 +156,8 @@ function installArtworkStatusStyles() {
 
     /* CLEAN RECTANGULAR STATUS LABEL — 30px below the frame's top edge */
     .art-status-label.status-upcoming_release {
-      top: 30px;
-      left: 0;
+      top: 40px;
+      left: -12px;
       width: 238px;
       min-height: 46px;
       padding: 13px 24px;
