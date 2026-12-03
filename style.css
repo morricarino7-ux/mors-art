@@ -2087,3 +2087,61 @@ body[data-theme="light"] .menu-toggle-img {
 body[data-theme="dark"] .menu-toggle-img {
   content: url("https://dkzfznznpmcgtqcglgni.supabase.co/storage/v1/object/public/portfolio-images/06a9c57e-c355-458b-a15b-ec9629ea1e18/branding/bar%20menu%20color.png");
 }
+
+
+/* =========================================
+   MORS ART — DESKTOP HAMBURGER VISIBILITY
+   Keep menu icon on the LEFT of the logo.
+========================================= */
+@media (min-width: 801px) {
+  .site-header {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 12px !important;
+  }
+
+  .site-header > .menu-toggle {
+    order: 1 !important;
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    position: relative !important;
+    flex: 0 0 42px !important;
+    width: 42px !important;
+    height: 42px !important;
+    margin: 0 !important;
+    padding: 5px !important;
+    z-index: 10000 !important;
+  }
+
+  .site-header > .site-logo {
+    order: 2 !important;
+    margin: 0 auto 0 0 !important;
+  }
+
+  .site-header > #mainNav {
+    display: none !important;
+    position: absolute !important;
+    top: 82px !important;
+    left: 5% !important;
+    right: auto !important;
+    min-width: 220px !important;
+    padding: 22px 26px !important;
+    flex-direction: column !important;
+    gap: 18px !important;
+    background: #f4f3ef !important;
+    border: 1px solid #deddd8 !important;
+    box-shadow: 0 12px 30px rgba(0,0,0,.14) !important;
+    z-index: 9999 !important;
+  }
+
+  .site-header > #mainNav.open {
+    display: flex !important;
+  }
+
+  body[data-theme="dark"] .site-header > #mainNav {
+    background: #111110 !important;
+    border-color: #33312c !important;
+  }
+}
