@@ -595,6 +595,8 @@
     }).join("");
   }
 
+  
+  async function refresh() {
     await Promise.all([
       list("artworks", "#artworkAdminList"),
       list("stories", "#storyAdminList"),
@@ -602,6 +604,7 @@
       loadInquiries()
     ]);
   }
+
 
   // =========================================
   // DELETE CONTENT
