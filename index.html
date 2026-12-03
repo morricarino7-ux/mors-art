@@ -167,11 +167,62 @@
         </p>
       </div>
 
+      <div class="works-view-switch">
+        <span class="works-view-label">VIEW MODE</span>
+        <button type="button" class="works-mode-toggle" id="worksModeToggle" aria-pressed="false" aria-label="Switch to Art Book view">
+          <span class="works-mode-option is-active" data-mode-label="gallery">GALLERY</span>
+          <span class="works-mode-track" aria-hidden="true"><span class="works-mode-thumb"></span></span>
+          <span class="works-mode-option" data-mode-label="book">ART BOOK</span>
+        </button>
+      </div>
+
       <div class="filter-row" id="workFilters">
         <button class="filter active" data-filter="all">ALL WORKS</button>
         <button class="filter" data-filter="painting">PAINTING</button>
         <button class="filter" data-filter="mixed media">MIXED MEDIA</button>
         <button class="filter" data-filter="other">OTHER</button>
+      </div>
+
+      <div class="art-book-view" id="artBookView" hidden>
+        <div class="art-book-toolbar">
+          <button type="button" class="book-contents-button" id="bookContentsButton">CONTENTS</button>
+          <span class="book-collection-label" id="bookCollectionLabel">MORS ART / THE COLLECTION</span>
+          <span class="book-page-count" id="bookPageCount">INDEX</span>
+        </div>
+        <div class="art-book-shell">
+          <nav class="book-bookmarks" id="bookBookmarks" aria-label="Artwork category bookmarks"></nav>
+          <div class="book-spread" id="bookSpread" tabindex="0" aria-label="Art book. Use left and right arrow keys to turn pages.">
+            <div class="book-toc-page" id="bookTocPage">
+              <div class="book-toc-inner">
+                <p class="book-page-eyebrow">MORS ART / COLLECTION INDEX</p>
+                <h3>Table of <em>Contents</em></h3>
+                <p class="book-toc-intro">Choose a collection to begin exploring the works.</p>
+                <div class="book-toc-list" id="bookTocList"></div>
+                <p class="book-page-foot">THERE IS MORE TO ART.</p>
+              </div>
+              <div class="book-toc-side"><span>THE ART BOOK</span><strong>M.</strong><small>VOL. 01 / 2023—2026</small></div>
+            </div>
+            <div class="book-artwork-page" id="bookArtworkPage" hidden>
+              <section class="book-image-page">
+                <div class="book-artwork-image-wrap" id="bookArtworkImage"></div>
+                <p class="book-image-caption" id="bookImageCaption"></p>
+              </section>
+              <section class="book-details-page">
+                <p class="book-page-eyebrow" id="bookArtworkCategory">SELECTED WORK</p>
+                <h3 id="bookArtworkTitle"></h3>
+                <p class="book-artwork-meta" id="bookArtworkMeta"></p>
+                <div class="book-details-rule"></div>
+                <p class="book-artwork-description" id="bookArtworkDescription"></p>
+                <p class="book-artwork-number" id="bookArtworkNumber"></p>
+              </section>
+            </div>
+          </div>
+        </div>
+        <div class="book-navigation">
+          <button type="button" class="book-nav-button" id="bookPrevious" disabled>← PREVIOUS</button>
+          <span class="book-navigation-hint">TURN THE PAGE TO EXPLORE</span>
+          <button type="button" class="book-nav-button" id="bookNext" disabled>NEXT →</button>
+        </div>
       </div>
 
       <div class="art-grid" id="artGrid">
