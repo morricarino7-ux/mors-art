@@ -2439,3 +2439,118 @@ body[data-theme="dark"] .current-page-button[aria-expanded="true"] {
     animation: none !important;
   }
 }
+
+
+/* =========================================
+   MORS ART — HAMBURGER MINI SECTION PREVIEW
+========================================= */
+@media (min-width: 801px) {
+  .site-header > #mainNav {
+    display: none !important;
+    grid-template-columns: 170px minmax(260px, 1fr) !important;
+    align-items: stretch !important;
+    gap: 26px !important;
+    width: min(650px, 90vw) !important;
+    min-width: 0 !important;
+    max-width: calc(100vw - 10%) !important;
+    padding: 24px !important;
+    top: 82px !important;
+    left: 5% !important;
+    right: auto !important;
+    flex-direction: initial !important;
+    border: 1px solid #deddd8 !important;
+    border-radius: 3px !important;
+    box-shadow: 0 18px 45px rgba(0,0,0,.16) !important;
+  }
+
+  .site-header > #mainNav.open {
+    display: grid !important;
+  }
+
+  .site-header > #mainNav .nav-links {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 13px;
+    min-width: 0;
+  }
+
+  .site-header > #mainNav .nav-links a {
+    padding: 7px 0 !important;
+    font-size: 10px !important;
+    letter-spacing: .16em !important;
+  }
+
+  .site-header > #mainNav .nav-preview {
+    display: flex;
+    min-height: 205px;
+    flex-direction: column;
+    justify-content: center;
+    padding: 23px 25px;
+    border-left: 1px solid #deddd8;
+    background:
+      radial-gradient(circle at 88% 12%, rgba(177,138,67,.18), transparent 42%),
+      linear-gradient(135deg, rgba(177,138,67,.07), transparent 70%);
+  }
+
+  .site-header > #mainNav .nav-preview-kicker {
+    margin: 0 0 18px;
+    color: #a17d3c;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: .2em;
+  }
+
+  .site-header > #mainNav .nav-preview-title {
+    margin: 0 0 10px;
+    font-family: Georgia, serif;
+    font-size: clamp(21px, 2vw, 28px);
+    font-weight: 400;
+    line-height: 1.08;
+    letter-spacing: -.025em;
+  }
+
+  .site-header > #mainNav .nav-preview-description {
+    max-width: 310px;
+    margin: 0;
+    color: #77736b;
+    font-size: 11px;
+    line-height: 1.7;
+  }
+
+  .site-header > #mainNav .nav-preview-hint {
+    margin-top: 22px;
+    color: #a17d3c;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: .16em;
+  }
+
+  body[data-theme="dark"] .site-header > #mainNav {
+    background: #111110 !important;
+    border-color: #39362f !important;
+  }
+
+  body[data-theme="dark"] .site-header > #mainNav .nav-preview {
+    border-left-color: #39362f;
+    background:
+      radial-gradient(circle at 88% 12%, rgba(193,153,77,.16), transparent 42%),
+      linear-gradient(135deg, rgba(193,153,77,.08), transparent 70%);
+  }
+
+  body[data-theme="dark"] .site-header > #mainNav .nav-preview-description {
+    color: #aaa69d;
+  }
+}
+
+@media (max-width: 800px) {
+  .site-header > #mainNav .nav-preview {
+    display: none !important;
+  }
+
+  .site-header > #mainNav .nav-links {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+}
