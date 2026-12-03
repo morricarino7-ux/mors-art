@@ -59,7 +59,7 @@ button,input,textarea,select{font:inherit}
 .art-description{font-size:12px;line-height:1.7;color:#666}
 .art-description[hidden]{display:none!important}
 .art-card .art-description{margin-top:16px;padding:16px 18px;border-left:2px solid #b99a54;background:rgba(185,154,84,.07);animation:artReveal .3s ease}
-.art-card .art-description p{margin:0;font-size:13px;line-height:1.9;color:#6b6963}
+.art-card .art-description p{margin:0;font-size:17px;line-height:1.9;color:#6b6963}
 .muted{color:#888;font-size:13px}
 .setup-note{padding:25px;border:1px dashed #aaa;color:#777;font-size:13px;line-height:1.8}
 .setup-note strong{color:#111}
@@ -76,7 +76,7 @@ button,input,textarea,select{font:inherit}
   border: none !important; /* tinatanggal ang black border */
   color: #94711f !important;
   font-family: Georgia, "Times New Roman", serif !important;
-  font-size: 10px !important;
+  font-size: 13px !important;
   font-style: italic !important;
   font-weight: 400 !important;
   line-height: 1.3;
