@@ -314,14 +314,21 @@ function applyPicturePaletteToFrames(container = document) {
           if (palette.length === 12) break;
         }
 
-        if (palette.length > 0) {
-          const fallback = palette[palette.length - 1];
+       if (palette.length > 0) {
+  const fallback = palette[palette.length - 1];
 
-          for (let i = 0; i < 12; i++) {
-            const color = palette[i] || fallback;
-            frameBox.style.setProperty(`--c${i + 1}`, color);
-          }
-        }
+  // Get the most dominant color of this artwork
+  frameBox.style.setProperty(
+    "--art-dominant-color",
+    palette[0]
+  );
+
+  // Preserve the existing 12-color frame palette
+  for (let i = 0; i < 12; i++) {
+    const color = palette[i] || fallback;
+    frameBox.style.setProperty(`--c${i + 1}`, color);
+  }
+}
       } catch (_err) {
         // Keep default frame colors if canvas access is blocked.
       }
