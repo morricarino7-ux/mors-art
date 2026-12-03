@@ -1320,8 +1320,6 @@ if (workFilters) {
   let bookCategory = "all";
   let bookArtworkIndex = 0;
   let bookShowingContents = true;
-  let bookTouchStartX = null;
-  let bookPointerId = null;
   let bookIsTurning = false;
 
   const bookCategoryColors = {
@@ -1427,16 +1425,15 @@ if (workFilters) {
     const nextIndex = bookArtworkIndex + direction;
     if (nextIndex < 0 || nextIndex >= getBookArtworks().length) return;
     bookIsTurning = true;
-    bookSpread?.classList.remove("is-turning-next", "is-turning-previous", "is-dragging");
-    bookSpread?.style.removeProperty("--book-drag-angle");
+    bookSpread?.classList.remove("is-turning-next", "is-turning-previous");
     void bookSpread?.offsetWidth;
-    bookSpread?.classList.add(direction > 0 ? "is-turning-next" : "is-turning-previous");
     bookArtworkIndex = nextIndex;
+    renderBookArtwork();
+    bookSpread?.classList.add(direction > 0 ? "is-turning-next" : "is-turning-previous");
     window.setTimeout(() => {
-      renderBookArtwork();
       bookSpread?.classList.remove("is-turning-next", "is-turning-previous");
       bookIsTurning = false;
-    }, 460);
+    }, 380);
   }
 
   function setBookMode(enabled) {
@@ -1485,31 +1482,6 @@ if (workFilters) {
     if (event.key === "ArrowLeft") { event.preventDefault(); turnBookPage(-1); }
     if (event.key === "Escape" && isBookMode) setBookMode(false);
   });
-  bookSpread?.addEventListener("pointerdown", (event) => {
-    if (bookShowingContents || bookIsTurning || event.target.closest("button,a")) return;
-    bookTouchStartX = event.clientX;
-    bookPointerId = event.pointerId;
-    bookSpread.classList.add("is-dragging");
-    bookSpread.setPointerCapture?.(event.pointerId);
-  });
-  bookSpread?.addEventListener("pointermove", (event) => {
-    if (bookTouchStartX === null || event.pointerId !== bookPointerId) return;
-    const delta = event.clientX - bookTouchStartX;
-    const progress = Math.max(-1, Math.min(1, delta / Math.max(180, bookSpread.clientWidth * .42)));
-    bookSpread.style.setProperty("--book-drag-angle", String(progress * -105) + "deg");
-  });
-  const finishBookDrag = (event) => {
-    if (bookTouchStartX === null || (bookPointerId !== null && event.pointerId !== bookPointerId)) return;
-    const delta = event.clientX - bookTouchStartX;
-    bookTouchStartX = null;
-    bookPointerId = null;
-    bookSpread.classList.remove("is-dragging");
-    bookSpread.style.removeProperty("--book-drag-angle");
-    if (Math.abs(delta) >= Math.max(45, bookSpread.clientWidth * .12)) turnBookPage(delta < 0 ? 1 : -1);
-  };
-  bookSpread?.addEventListener("pointerup", finishBookDrag);
-  bookSpread?.addEventListener("pointercancel", finishBookDrag);
-
   function updateFilterButtons(previewFilter = null) {
     workFilters.querySelectorAll("[data-filter]").forEach((button) => {
       const filter = button.dataset.filter;
