@@ -47,13 +47,22 @@
 
 
     
-<nav id="mainNav">
-  <a href="#home">HOME</a>
-  <a href="#journey">JOURNEY</a>
-  <a href="#works">ARTWORKS</a>
-  <a href="#about">ABOUT</a>
-  <a href="#commissions">COMMISSIONS</a>
-  <a href="#contact">CONTACT</a>
+<nav id="mainNav" aria-label="Main navigation">
+  <div class="nav-links">
+    <a href="#home" data-preview="home">HOME</a>
+    <a href="#journey" data-preview="journey">JOURNEY</a>
+    <a href="#works" data-preview="works">ARTWORKS</a>
+    <a href="#about" data-preview="about">ABOUT</a>
+    <a href="#commissions" data-preview="commissions">COMMISSIONS</a>
+    <a href="#contact" data-preview="contact">CONTACT</a>
+  </div>
+
+  <div class="nav-preview" id="navPreview" aria-live="polite">
+    <p class="nav-preview-kicker" id="navPreviewKicker">WELCOME TO MORS ART</p>
+    <h3 class="nav-preview-title" id="navPreviewTitle">There Is More to Art.</h3>
+    <p class="nav-preview-description" id="navPreviewDescription">An introduction to ideas, stories, and the human experience through art.</p>
+    <span class="nav-preview-hint" id="navPreviewHint">EXPLORE THE WEBSITE ↗</span>
+  </div>
 </nav>
 
 
