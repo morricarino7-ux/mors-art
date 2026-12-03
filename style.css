@@ -1228,3 +1228,24 @@ section {
   }
 }
 
+/* KEEP HEADER ABOVE ARTWORK STATUS MARKERS */
+.site-header {
+  z-index: 9999;
+  isolation: isolate;
+}
+
+/* KEEP STATUS MARKERS BELOW HEADER */
+.artwork-status-marker {
+  z-index: 1;
+}
+
+@media (max-width: 800px) {
+  .site-header {
+    z-index: 9999;
+  }
+
+  .artwork-status-marker {
+    z-index: 1;
+  }
+}
+
