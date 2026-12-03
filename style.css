@@ -1249,3 +1249,94 @@ section {
   }
 }
 
+
+/* =========================================
+   MORS ART — MASONRY HOVER GALLERY PREVIEW
+========================================= */
+
+/* Category preview highlight */
+#workFilters .filter.previewing {
+  color: #8b7040;
+  border-bottom: 1px solid #8b7040;
+}
+
+/* Masonry gallery */
+#artGrid.is-preview {
+  display: block;
+  columns: 3 220px;
+  column-gap: 22px;
+  column-fill: balance;
+  margin-top: 35px;
+}
+
+/* Individual gallery item */
+#artGrid.is-preview .art-preview-item {
+  display: inline-block;
+  width: 100%;
+  margin: 0 0 25px;
+  break-inside: avoid;
+  vertical-align: top;
+  animation: previewReveal .35s ease both;
+}
+
+/* Artwork picture */
+#artGrid.is-preview .art-preview-item img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  background: #e8e6df;
+  transition: opacity .35s ease, transform .5s ease;
+}
+
+/* Artwork hover effect */
+#artGrid.is-preview .art-preview-item:hover img {
+  transform: translateY(-4px);
+}
+
+/* Artwork title */
+#artGrid.is-preview .art-preview-item figcaption {
+  padding-top: 10px;
+  font-family: "Playfair Display", serif;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #514941;
+}
+
+/* Preview animation */
+@keyframes previewReveal {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Tablet */
+@media (max-width: 800px) {
+  #artGrid.is-preview {
+    columns: 2 160px;
+    column-gap: 15px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 520px) {
+  #artGrid.is-preview {
+    columns: 2 130px;
+    column-gap: 12px;
+  }
+
+  #artGrid.is-preview .art-preview-item {
+    margin-bottom: 18px;
+  }
+
+  #artGrid.is-preview .art-preview-item figcaption {
+    font-size: 12px;
+  }
+}
+
