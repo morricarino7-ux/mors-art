@@ -216,41 +216,71 @@ function installArtworkStatusStyles() {
       outline-offset: 3px;
     }
 
-    /* ARTWORK AVAILABILITY COLOR CODING */
-    .artwork-availability {
-      display: inline-block;
-      width: fit-content;
-      padding: 5px 10px;
-      border-radius: 3px;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 1px;
-    }
+    
+/* ARTWORK AVAILABILITY COLOR CODING */
+.artwork-availability {
+  display: inline-block;
+  width: fit-content;
+  padding: 5px 10px;
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  transition: color .3s ease, background .3s ease;
+}
 
-    .artwork-availability.status-available {
-      color: #236b43;
-      background: #e0f1e6;
-    }
+/* LIGHT MODE */
+body[data-theme="light"] .artwork-availability.status-available {
+  color: #236b43;
+  background: #e0f1e6;
+}
 
-    .artwork-availability.status-sold {
-      color: #a52d2d;
-      background: #f8e2e0;
-    }
+body[data-theme="light"] .artwork-availability.status-sold {
+  color: #a52d2d;
+  background: #f8e2e0;
+}
 
-    .artwork-availability.status-collection {
-      color: #85631b;
-      background: #f5ebc9;
-    }
+body[data-theme="light"] .artwork-availability.status-collection {
+  color: #85631b;
+  background: #f5ebc9;
+}
 
-    .artwork-availability.status-on-loan {
-      color: #315f82;
-      background: #e1edf6;
-    }
+body[data-theme="light"] .artwork-availability.status-on-loan {
+  color: #315f82;
+  background: #e1edf6;
+}
 
-    .artwork-availability.status-default {
-      color: #514941;
-      background: #e2ded9;
-    }
+body[data-theme="light"] .artwork-availability.status-default {
+  color: #514941;
+  background: #e2ded9;
+}
+
+/* DARK MODE */
+body[data-theme="dark"] .artwork-availability.status-available {
+  color: #72E6A0 !important;
+  background: #153D2A !important;
+}
+
+body[data-theme="dark"] .artwork-availability.status-sold {
+  color: #FF8585 !important;
+  background: #4A2020 !important;
+}
+
+body[data-theme="dark"] .artwork-availability.status-collection {
+  color: #FFD477 !important;
+  background: #493918 !important;
+}
+
+body[data-theme="dark"] .artwork-availability.status-on-loan {
+  color: #80C9FF !important;
+  background: #183B55 !important;
+}
+
+body[data-theme="dark"] .artwork-availability.status-default {
+  color: #D0CBC1 !important;
+  background: #393631 !important;
+}
+
   `;
 
   document.head.appendChild(style);
