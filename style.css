@@ -1990,3 +1990,36 @@ body[data-theme="dark"] .artwork-status-marker.status-default .artwork-status-lo
   background-color: #B8B8B8 !important;
 }
 
+
+/* =========================================
+   MORS ART — HAMBURGER MENU IMAGE
+========================================= */
+
+.menu-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  padding: 8px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.menu-toggle-img {
+  display: block;
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}
+
+/* DAY MODE — BLACK */
+body[data-theme="light"] .menu-toggle-img {
+  content: url("https://dkzfznznpmcgtqcglgni.supabase.co/storage/v1/object/public/portfolio-images/06a9c57e-c355-458b-a15b-ec9629ea1e18/branding/bar%20menu%20black.png");
+}
+
+/* DARK MODE — COLORED */
+body[data-theme="dark"] .menu-toggle-img {
+  content: url("https://dkzfznznpmcgtqcglgni.supabase.co/storage/v1/object/public/portfolio-images/06a9c57e-c355-458b-a15b-ec9629ea1e18/branding/bar%20menu%20color.png");
+}
+
