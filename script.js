@@ -1769,20 +1769,24 @@ if (workFilters) {
   }
 
   menuToggle?.addEventListener("click", () => {
-    // Desktop hover may already have opened the menu before click fires.
-    // Keep it open on click so the pointer interaction never closes it immediately.
+    // Clicking the hamburger always closes an already-open desktop menu.
+    // A second click also keeps it closed; hover can reopen it after re-entry.
     if (window.matchMedia("(min-width: 801px)").matches) {
-      setMenuOpen(true);
+      setMenuOpen(false);
       return;
     }
 
     setMenuOpen(!mainNav?.classList.contains("open"));
   });
 
-  // Desktop: hovering the hamburger opens the menu; it stays open
-  // while choosing a category and closes after selection or outside click.
+  // Desktop: entering the hamburger opens the menu.
   menuToggle?.addEventListener("mouseenter", () => {
     if (window.matchMedia("(min-width: 801px)").matches) setMenuOpen(true);
+  });
+
+  // Close when the pointer leaves the header/menu area.
+  siteHeader?.addEventListener("mouseleave", () => {
+    if (window.matchMedia("(min-width: 801px)").matches) setMenuOpen(false);
   });
 
   currentPageButton?.addEventListener("click", () => {
@@ -1843,7 +1847,7 @@ if (workFilters) {
     });
   }
 
-  // On mobile, any actual page scroll closes an opened hamburger menu.
+  // Any actual page scroll closes an opened hamburger menu on desktop and mobile.
   window.addEventListener("scroll", () => {
     const currentY = window.scrollY;
     if (currentY !== window.__morsLastScrollY) {
@@ -1853,10 +1857,7 @@ if (workFilters) {
       window.__morsLastScrollY = currentY;
     }
 
-    if (
-      window.matchMedia("(max-width: 800px)").matches &&
-      mainNav?.classList.contains("open")
-    ) {
+    if (mainNav?.classList.contains("open")) {
       setMenuOpen(false);
     }
   }, { passive: true });
