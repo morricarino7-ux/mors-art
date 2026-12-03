@@ -705,7 +705,7 @@
 
         const { data: artwork, error: artworkError } = await db
           .from("artworks")
-          .select("image_path")
+          .select("image_path, original_image_path")
           .eq("id", id)
           .single();
 
@@ -724,6 +724,7 @@
         if (error) throw error;
 
         await removeStorageFiles(paths);
+        await removeOriginalFiles([artwork?.original_image_path]);
 
       } else {
         const { data: item, error: findError } = await db
@@ -762,6 +763,12 @@
 
     setButtonLoading(saveButton, true);
     setStatus("#editorStatus", "Saving...");
+
+    let pendingArtworkPublicPath = null;
+    let pendingArtworkOriginalPath = null;
+    let artworkAssetsCommitted = false;
+    const oldArtworkPublicPath = currentItem?.image_path || null;
+    const oldArtworkOriginalPath = currentItem?.original_image_path || null;
 
     try {
       await ensureAdminUser();
@@ -814,14 +821,25 @@
 
           show_inquiry: isChecked("show_inquiry"),
 
-          image_path: currentItem?.image_path || null
+          image_path: currentItem?.image_path || null,
+          original_image_path: currentItem?.original_image_path || null
         };
 
         const mainImage = getField("artwork_image")?.files?.[0];
+        const nextDisplayStatus = payload.display_status;
 
         if (mainImage) {
-          const newPath = await upload(mainImage);
-          payload.image_path = newPath;
+          const assets = await uploadArtworkImageAssets(mainImage, nextDisplayStatus);
+          pendingArtworkPublicPath = assets.publicPath;
+          pendingArtworkOriginalPath = assets.originalPath;
+          payload.image_path = assets.publicPath;
+          payload.original_image_path = assets.originalPath;
+        } else if (currentItem?.original_image_path && currentItem.display_status !== nextDisplayStatus) {
+          const original = await downloadPrivateOriginal(currentItem.original_image_path);
+          pendingArtworkPublicPath = await createArtworkPublicVariant(original, nextDisplayStatus);
+          payload.image_path = pendingArtworkPublicPath;
+        } else if (nextDisplayStatus === "upcoming_release" && !currentItem?.original_image_path && currentItem?.image_path) {
+          throw new Error("To secure this Upcoming Release image, re-upload its main artwork image. The website will then store a private original and a blurred public copy.");
         }
 
       } else if (currentKind === "stories") {
@@ -874,6 +892,16 @@
         savedItem = data;
       }
 
+      if (currentKind === "artworks") {
+        artworkAssetsCommitted = true;
+        if (pendingArtworkPublicPath && oldArtworkPublicPath && oldArtworkPublicPath !== pendingArtworkPublicPath) {
+          await removeStorageFiles([oldArtworkPublicPath]);
+        }
+        if (pendingArtworkOriginalPath && oldArtworkOriginalPath && oldArtworkOriginalPath !== pendingArtworkOriginalPath) {
+          await removeOriginalFiles([oldArtworkOriginalPath]);
+        }
+      }
+
       // Save additional artwork photos after the artwork exists.
       if (currentKind === "artworks") {
         const additionalFiles =
@@ -901,6 +929,10 @@
       editorForm?.reset();
 
     } catch (error) {
+      if (currentKind === "artworks" && !artworkAssetsCommitted) {
+        if (pendingArtworkPublicPath) await removeStorageFiles([pendingArtworkPublicPath]);
+        if (pendingArtworkOriginalPath) await removeOriginalFiles([pendingArtworkOriginalPath]);
+      }
       console.error("Save error:", error);
 
       setStatus(
