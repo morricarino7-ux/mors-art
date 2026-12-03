@@ -1804,7 +1804,31 @@ if (workFilters) {
   });
 
   mainNav?.querySelectorAll("a").forEach((link) => {
-    link.addEventListener("click", () => { desktopMenuPinned = false; setMenuOpen(false); });
+    link.addEventListener("click", (event) => {
+      const href = link.getAttribute("href");
+      if (!href || !href.startsWith("#")) {
+        desktopMenuPinned = false;
+        setMenuOpen(false);
+        return;
+      }
+
+      const target = document.querySelector(href);
+      if (!target) {
+        desktopMenuPinned = false;
+        setMenuOpen(false);
+        return;
+      }
+
+      event.preventDefault();
+      desktopMenuPinned = false;
+      setMenuOpen(false);
+
+      // Smoothly bring the selected section into view, below the sticky header.
+      const headerHeight = siteHeader?.offsetHeight || 0;
+      const targetTop = target.getBoundingClientRect().top + window.scrollY - headerHeight;
+      window.history.pushState(null, "", href);
+      window.scrollTo({ top: Math.max(0, targetTop), behavior: "smooth" });
+    });
   });
 
   document.addEventListener("click", (event) => {
