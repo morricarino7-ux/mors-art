@@ -1827,4 +1827,15 @@ body[data-theme="dark"] .art-card:hover .art-image {
   }
 }
 
+/* SECRET ADMIN ACCESS */
+.secret-admin-link {
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.secret-admin-link:hover {
+  opacity: 0.75;
+}
+
 
