@@ -487,6 +487,17 @@
   // =========================================
 
  
+  function renderArtworkAdminActions(item) {
+    if (item.display_status === "upcoming_release") {
+      const categories = ["Painting", "Mixed Media", "Sculpture", "Digital Arts", "Beyond Canvas"];
+      const options = categories.map((category) => `<option value="${esc(category)}" ${item.category === category ? "selected" : ""}>${esc(category)}</option>`).join("");
+      return `<label class="release-category-label"><span class="muted">Release category</span><select class="release-category" data-id="${esc(item.id)}">${options}</select></label><button type="button" class="button button-dark release-artwork" data-id="${esc(item.id)}" ${item.original_image_path ? "" : "disabled title=\"Re-upload the main image in Edit first\""}>${item.original_image_path ? "RELEASE NOW" : "RE-UPLOAD IMAGE"}</button>`;
+    }
+    if (item.display_status === "published" && item.original_image_path) {
+      return `<button type="button" class="button button-outline move-to-upcoming" data-id="${esc(item.id)}">MOVE TO UPCOMING</button>`;
+    }
+    return "";
+  }
   async function list(table, target) {
     const container = $(target);
 
@@ -605,6 +616,7 @@
           </div>
 
           <div class="admin-item-actions">
+            ${table === "artworks" ? renderArtworkAdminActions(item) : ""}
             <button
               type="button"
               class="button button-outline edit-item"
@@ -630,6 +642,39 @@
   }
 
   
+  async function releaseArtwork(id) {
+    const card = document.querySelector(`.admin-item[data-id="${CSS.escape(id)}"]`);
+    const category = card?.querySelector(".release-category")?.value || "Painting";
+    if (!confirm("Release this artwork now? Its original image will become visible on the public website.")) return;
+    try {
+      await ensureAdminUser();
+      const { data: artwork, error: readError } = await db.from("artworks").select("id,title,image_path,original_image_path").eq("id", id).single();
+      if (readError) throw readError;
+      const original = await downloadPrivateOriginal(artwork.original_image_path);
+      const newPublicPath = await createArtworkPublicVariant(original, "published");
+      const { error: updateError } = await db.from("artworks").update({ category, display_status: "published", image_path: newPublicPath }).eq("id", id);
+      if (updateError) { await removeStorageFiles([newPublicPath]); throw updateError; }
+      await removeStorageFiles([artwork.image_path]);
+      await refresh();
+      alert(`"${artwork.title}" has been released under ${category}.`);
+    } catch (error) { alert(`Release failed: ${error.message}`); }
+  }
+
+  async function moveArtworkToUpcoming(id) {
+    if (!confirm("Move this artwork back to Upcoming Release? The public image will become a blurred preview.")) return;
+    try {
+      await ensureAdminUser();
+      const { data: artwork, error: readError } = await db.from("artworks").select("id,title,image_path,original_image_path").eq("id", id).single();
+      if (readError) throw readError;
+      const original = await downloadPrivateOriginal(artwork.original_image_path);
+      const newPublicPath = await createArtworkPublicVariant(original, "upcoming_release");
+      const { error: updateError } = await db.from("artworks").update({ display_status: "upcoming_release", image_path: newPublicPath }).eq("id", id);
+      if (updateError) { await removeStorageFiles([newPublicPath]); throw updateError; }
+      await removeStorageFiles([artwork.image_path]);
+      await refresh();
+      alert(`"${artwork.title}" is now back in Upcoming Release.`);
+    } catch (error) { alert(`Unable to move artwork: ${error.message}`); }
+  }
   async function refresh() {
     await Promise.all([
       list("artworks", "#artworkAdminList"),
@@ -1224,6 +1269,18 @@
       }
 
       setMode(table, data);
+      return;
+    }
+
+    const releaseButton = event.target.closest(".release-artwork");
+    if (releaseButton) {
+      await releaseArtwork(releaseButton.dataset.id);
+      return;
+    }
+
+    const upcomingButton = event.target.closest(".move-to-upcoming");
+    if (upcomingButton) {
+      await moveArtworkToUpcoming(upcomingButton.dataset.id);
       return;
     }
 
