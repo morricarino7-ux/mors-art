@@ -2804,3 +2804,6 @@ body[data-theme="dark"] .book-navigation{background:#e9e4d9}
 @media(prefers-reduced-motion:reduce){
  .book-spread.is-book-opening .book-toc-page,.book-spread.is-turning-next .book-artwork-page,.book-spread.is-turning-previous .book-artwork-page{animation:none!important}
 }
+
+/* Keep the gallery category/filter strip out of Art Book mode. */
+.works-section.is-book-mode #workFilters{display:none!important}
