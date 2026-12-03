@@ -1793,4 +1793,19 @@ body[data-theme="dark"] .art-card:hover .art-image {
     drop-shadow(0 0 65px rgba(255, 175, 65, .18));
 }
 
+/* =========================================
+   MORS ART — ADAPTIVE RGB BACKLIGHT
+   DARK MODE ONLY
+========================================= */
 
+body[data-theme="dark"] .art-card .art-image {
+  position: relative;
+  z-index: 2;
+
+  box-shadow:
+    0 0 12px 3px var(--art-glow-1, rgba(120, 120, 255, .4)),
+    0 0 30px 10px var(--art-glow-2, rgba(120, 120, 255, .3)),
+    0 0 60px 20px var(--art-glow-3, rgba(120, 120, 255, .2)) !important;
+
+  transition: box-shadow .6s ease;
+}
