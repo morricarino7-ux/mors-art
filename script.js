@@ -1174,7 +1174,6 @@ function renderArtwork(artwork) {
     await loadAdditionalArtworkPhotos(allArtworks);
 
     renderArtworkGrid(filter);
-    renderBookContents();
   }
 
   // =========================================
