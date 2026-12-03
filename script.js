@@ -1638,6 +1638,66 @@ if (workFilters) {
   // FOOTER YEAR
   // =========================================
 
+  
+  // =========================================
+  // DARK / LIGHT MODE TOGGLE
+  // =========================================
+
+  const themeToggle = $("#themeToggle");
+  const themeIcon = $("#themeIcon");
+
+  function applyTheme(theme) {
+    const selectedTheme = theme === "dark" ? "dark" : "light";
+
+    document.body.setAttribute("data-theme", selectedTheme);
+
+    if (themeIcon) {
+      themeIcon.textContent =
+        selectedTheme === "dark" ? "☀" : "☾";
+    }
+
+    if (themeToggle) {
+      const nextTheme =
+        selectedTheme === "dark" ? "light" : "dark";
+
+      themeToggle.setAttribute(
+        "aria-label",
+        `Switch to ${nextTheme} mode`
+      );
+
+      themeToggle.setAttribute(
+        "title",
+        `Switch to ${nextTheme} mode`
+      );
+    }
+
+    try {
+      localStorage.setItem("mors-art-theme", selectedTheme);
+    } catch (error) {
+      console.warn("Theme preference could not be saved.");
+    }
+  }
+
+  // Restore the previously selected theme.
+  let savedTheme = "light";
+
+  try {
+    savedTheme = localStorage.getItem("mors-art-theme") || "light";
+  } catch (error) {
+    savedTheme = "light";
+  }
+
+  applyTheme(savedTheme);
+
+  // Toggle between dark and light.
+  themeToggle?.addEventListener("click", () => {
+    const currentTheme =
+      document.body.getAttribute("data-theme") || "light";
+
+    applyTheme(currentTheme === "dark" ? "light" : "dark");
+  });
+
+
   const year = $("#year");
   if (year) year.textContent = new Date().getFullYear();
 
