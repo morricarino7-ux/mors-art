@@ -1743,7 +1743,12 @@ body[data-theme="dark"] .art-card:hover .art-image {
    ADMIN ARTWORK CATEGORY & STATUS BADGES
 ========================================= */
 
-.artwork-legend {
+
+/* =========================================
+   ADMIN ARTWORK CATEGORY & STATUS BADGES
+========================================= */
+
+.admin-body .artwork-legend {
   display: flex;
   flex-wrap: wrap;
   gap: 25px;
@@ -1753,23 +1758,23 @@ body[data-theme="dark"] .art-card:hover .art-image {
   background: #faf9f6;
 }
 
-.legend-group {
+.admin-body .legend-group {
   min-width: 200px;
 }
 
-.legend-group h3 {
+.admin-body .legend-group h3 {
   font-size: 10px;
   letter-spacing: .12em;
   margin: 0 0 12px;
 }
 
-.legend-items {
+.admin-body .legend-items {
   display: flex;
   flex-wrap: wrap;
   gap: 10px 15px;
 }
 
-.legend-items span {
+.admin-body .legend-items span {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -1777,71 +1782,34 @@ body[data-theme="dark"] .art-card:hover .art-image {
   color: #555;
 }
 
-.legend-dot {
+.admin-body .legend-dot {
   width: 9px;
   height: 9px;
   border-radius: 50%;
   display: inline-block;
 }
 
-/* CATEGORY COLORS */
+.admin-body .category-painting { background: #2563eb; }
+.admin-body .category-mixed-media { background: #16a34a; }
+.admin-body .category-sculpture { background: #9333ea; }
+.admin-body .category-digital-arts { background: #d97706; }
+.admin-body .category-beyond-canvas { background: #db2777; }
+.admin-body .category-default { background: #777; }
 
-.category-painting {
-  background: #2563eb;
-}
+.admin-body .status-available { background: #16a34a; }
+.admin-body .status-sold { background: #777; }
+.admin-body .status-on-loan { background: #2563eb; }
+.admin-body .status-in-collection { background: #9333ea; }
+.admin-body .status-default { background: #999; }
 
-.category-mixed-media {
-  background: #16a34a;
-}
-
-.category-sculpture {
-  background: #9333ea;
-}
-
-.category-digital-arts {
-  background: #d97706;
-}
-
-.category-beyond-canvas {
-  background: #db2777;
-}
-
-.category-default {
-  background: #777;
-}
-
-/* STATUS COLORS */
-
-.status-available {
-  background: #16a34a;
-}
-
-.status-sold {
-  background: #777;
-}
-
-.status-on-loan {
-  background: #2563eb;
-}
-
-.status-in-collection {
-  background: #9333ea;
-}
-
-.status-default {
-  background: #999;
-}
-
-/* ARTWORK BADGES */
-
-.admin-badges {
+.admin-body .admin-badges {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
   margin-top: 8px;
 }
 
-.admin-badge {
+.admin-body .admin-badge {
   display: inline-flex;
   align-items: center;
   padding: 5px 9px;
@@ -1854,8 +1822,9 @@ body[data-theme="dark"] .art-card:hover .art-image {
 }
 
 @media (max-width: 520px) {
-  .artwork-legend {
+  .admin-body .artwork-legend {
     gap: 18px;
   }
 }
+
 
