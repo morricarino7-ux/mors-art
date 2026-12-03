@@ -1729,3 +1729,54 @@ body[data-theme="dark"] .art-card:hover .art-image {
 }
 
 
+
+/* =========================================
+   SOFT MUSEUM SPOTLIGHT BEAMS
+========================================= */
+
+body[data-theme="dark"] .art-card .art-image > a::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+
+  background:
+    radial-gradient(
+      ellipse 27% 100% at 16.5% 0%,
+      rgba(255, 231, 183, .38) 0%,
+      rgba(255, 221, 160, .22) 38%,
+      rgba(255, 215, 145, .08) 70%,
+      transparent 100%
+    ),
+    radial-gradient(
+      ellipse 27% 100% at 50% 0%,
+      rgba(255, 231, 183, .38) 0%,
+      rgba(255, 221, 160, .22) 38%,
+      rgba(255, 215, 145, .08) 70%,
+      transparent 100%
+    ),
+    radial-gradient(
+      ellipse 27% 100% at 83.5% 0%,
+      rgba(255, 231, 183, .38) 0%,
+      rgba(255, 221, 160, .22) 38%,
+      rgba(255, 215, 145, .08) 70%,
+      transparent 100%
+    );
+
+  mix-blend-mode: screen;
+  opacity: .9;
+}
+
+
+/* WARM GALLERY COLOR GRADING */
+body[data-theme="dark"] .art-card .art-image > a img {
+  filter:
+    sepia(18%)
+    saturate(1.12)
+    hue-rotate(-5deg)
+    brightness(1.04);
+  transition: filter .4s ease;
+}
+
+
