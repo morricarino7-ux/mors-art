@@ -992,9 +992,11 @@ function renderArtwork(artwork) {
   // RENDER ARTWORK GRID
   // =========================================
 
-  function renderArtworkGrid(filter = "all") {
-    const grid = $("#artGrid");
-    if (!grid) return;
+ function renderArtworkGrid(filter = "all") {
+  const grid = $("#artGrid");
+  if (!grid) return;
+
+  grid.classList.remove("is-preview");
 
     const categoryFilters = [
       "painting",
@@ -1040,11 +1042,13 @@ function renderArtwork(artwork) {
     applyPicturePaletteToFrames(grid);
   }
 
+
   // =========================================
-  // ARTWORK FILTERS
+  // ARTWORK FILTERS — HOVER PREVIEW + CLICK LOCK
   // =========================================
 
   const workFilters = $("#workFilters");
+  const worksSection = $("#works");
 
   const artworkFilters = [
     { label: "ALL WORKS", value: "all" },
@@ -1058,6 +1062,9 @@ function renderArtwork(artwork) {
     { label: "STUDY OF ARTWORKS", value: "study_of_artworks" }
   ];
 
+  let selectedArtworkFilter = "all";
+  let previewArtworkFilter = null;
+
   if (workFilters) {
     workFilters.innerHTML = artworkFilters.map((filter) => `
       <button
@@ -1069,17 +1076,119 @@ function renderArtwork(artwork) {
       </button>
     `).join("");
 
-    workFilters.addEventListener("click", (event) => {
+    // HOVER PREVIEW: pictures and titles only
+    function renderArtworkPreviewGrid(filter = "all") {
+      const grid = $("#artGrid");
+      if (!grid) return;
+
+      const categoryFilters = [
+        "painting",
+        "mixed_media",
+        "sculpture",
+        "digital_arts",
+        "beyond_canvas"
+      ];
+
+      const statusFilters = [
+        "upcoming_release",
+        "work_in_progress",
+        "study_of_artworks"
+      ];
+
+      const filtered = allArtworks.filter((artwork) => {
+        const category = normalizeCategory(artwork.category);
+        const status = normalizeDisplayStatus(artwork.display_status);
+
+        if (filter === "all") {
+          return status === "published";
+        }
+
+        if (categoryFilters.includes(filter)) {
+          return status === "published" && category === filter;
+        }
+
+        if (statusFilters.includes(filter)) {
+          return status === filter;
+        }
+
+        return false;
+      });
+
+      grid.classList.add("is-preview");
+
+      if (!filtered.length) {
+        grid.innerHTML =
+          '<p class="muted">No artworks found in this collection yet.</p>';
+        return;
+      }
+
+      grid.innerHTML = filtered.map((artwork) => {
+        const url = imageUrl(artwork.image_path);
+
+        if (!url) return "";
+
+        return `
+          <figure class="art-preview-item">
+            <img
+              src="${esc(url)}"
+              alt="${esc(artwork.image_alt || artwork.title || "Artwork")}"
+              loading="lazy"
+            >
+            <figcaption>${esc(artwork.title || "")}</figcaption>
+          </figure>
+        `;
+      }).join("");
+    }
+
+    // HOVER: temporarily preview a category
+    workFilters.addEventListener("pointerover", (event) => {
+      if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+        return;
+      }
+
       const button = event.target.closest("[data-filter]");
       if (!button || !workFilters.contains(button)) return;
 
       const filter = button.dataset.filter;
 
+      if (previewArtworkFilter === filter) return;
+
+      previewArtworkFilter = filter;
+      renderArtworkPreviewGrid(filter);
+
+      workFilters.querySelectorAll("[data-filter]").forEach((item) => {
+        item.classList.toggle("previewing", item === button);
+      });
+    });
+
+    // CLICK: lock the selected category and show full artwork cards
+    workFilters.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-filter]");
+      if (!button || !workFilters.contains(button)) return;
+
+      selectedArtworkFilter = button.dataset.filter;
+      previewArtworkFilter = null;
+
       workFilters.querySelectorAll("[data-filter]").forEach((item) => {
         item.classList.toggle("active", item === button);
+        item.classList.remove("previewing");
       });
 
-      renderArtworkGrid(filter);
+      renderArtworkGrid(selectedArtworkFilter);
+    });
+
+    // Leave the entire Selected Works section:
+    // return to the last clicked category.
+    worksSection?.addEventListener("pointerleave", () => {
+      if (!previewArtworkFilter) return;
+
+      previewArtworkFilter = null;
+
+      workFilters.querySelectorAll("[data-filter]").forEach((item) => {
+        item.classList.remove("previewing");
+      });
+
+      renderArtworkGrid(selectedArtworkFilter);
     });
   }
 
