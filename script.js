@@ -2087,7 +2087,7 @@ if (workFilters) {
 
   applyTheme(savedTheme);
 
-  // One-time firework-like butterfly burst when switching into dark mode.
+  // One-time orange firefly-butterfly fireworks when switching into dark mode.
   function launchThemeButterflies() {
     if (!themeToggle) return;
 
@@ -2120,30 +2120,46 @@ if (workFilters) {
         @keyframes morsButterflyBurstFly {
           0% {
             opacity: 0;
-            transform: translate3d(0, 0, 0) scale(.2) rotate(var(--start-rotate));
+            transform: translate3d(0, 0, 0) scale(.25) rotate(var(--start-rotate));
           }
-          12% { opacity: 1; }
+          7% { opacity: 1; }
+          24% {
+            transform: translate3d(var(--fly-x1), var(--fly-y1), 0)
+              scale(1.12) rotate(calc(var(--start-rotate) + 28deg));
+          }
           48% {
-            transform: translate3d(calc(var(--fly-x) * .58), calc(var(--fly-y) * .58), 0)
-              scale(1.08) rotate(calc(var(--start-rotate) + 24deg));
+            transform: translate3d(var(--fly-x2), var(--fly-y2), 0)
+              scale(.96) rotate(calc(var(--start-rotate) - 18deg));
+          }
+          70% {
+            transform: translate3d(var(--fly-x3), var(--fly-y3), 0)
+              scale(1.08) rotate(calc(var(--start-rotate) + 38deg));
+            opacity: 1;
+          }
+          86% {
+            transform: translate3d(var(--fly-x4), var(--fly-y4), 0)
+              scale(.92) rotate(calc(var(--start-rotate) + 12deg));
+            opacity: .9;
           }
           100% {
-            opacity: 1;
-            transform: translate3d(var(--fly-x), var(--fly-y), 0)
-              scale(.9) rotate(calc(var(--start-rotate) + 55deg));
+            transform: translate3d(var(--fly-x5), var(--fly-y5), 0)
+              scale(.72) rotate(calc(var(--start-rotate) + 55deg));
+            opacity: 0;
           }
         }
         @keyframes morsFireflyGlow {
           0%, 18%, 38%, 62%, 82%, 100% {
-            opacity: .72;
-            filter: drop-shadow(0 0 3px rgba(255,225,130,.55))
-                    drop-shadow(0 0 7px rgba(255,205,90,.28));
+            opacity: .78;
+            filter: brightness(0) saturate(100%) invert(72%) sepia(87%) saturate(1500%) hue-rotate(350deg) brightness(105%) contrast(105%)
+              drop-shadow(0 0 4px rgba(255,164,55,.65))
+              drop-shadow(0 0 9px rgba(255,190,75,.38));
           }
           10%, 30%, 52%, 72%, 92% {
             opacity: 1;
-            filter: drop-shadow(0 0 7px rgba(255,235,155,.95))
-                    drop-shadow(0 0 17px rgba(255,205,90,.78))
-                    drop-shadow(0 0 27px rgba(255,185,65,.42));
+            filter: brightness(0) saturate(100%) invert(72%) sepia(87%) saturate(1500%) hue-rotate(350deg) brightness(112%) contrast(110%)
+              drop-shadow(0 0 8px rgba(255,190,75,1))
+              drop-shadow(0 0 18px rgba(255,155,35,.88))
+              drop-shadow(0 0 30px rgba(255,130,20,.55));
           }
         }
         .theme-butterfly-burst .butterfly-flight {
@@ -2153,7 +2169,7 @@ if (workFilters) {
           width: var(--butterfly-size);
           height: var(--butterfly-size);
           opacity: 0;
-          animation: morsButterflyBurstFly 3.2s cubic-bezier(.12,.65,.2,1) var(--fly-delay) both;
+          animation: morsButterflyBurstFly 10s cubic-bezier(.18,.58,.24,1) var(--fly-delay) both;
           will-change: transform, opacity;
         }
         .theme-butterfly-burst img {
@@ -2161,7 +2177,7 @@ if (workFilters) {
           width: 100%;
           height: 100%;
           object-fit: contain;
-          animation: morsFireflyGlow 5s ease-in-out var(--glow-delay) 2 both;
+          animation: morsFireflyGlow 5s ease-in-out 0s 2 both;
           will-change: filter, opacity;
         }
         @media (prefers-reduced-motion: reduce) {
@@ -2174,14 +2190,14 @@ if (workFilters) {
     const screenW = window.innerWidth;
     const screenH = window.innerHeight;
 
-    // Several random launch points create multiple simultaneous firework bursts.
+    // Ten random fireworks; exactly five butterflies scatter from each point.
     const burstPoints = Array.from({ length: 10 }, () => ({
       x: screenW * (.08 + Math.random() * .84),
-      y: screenH * (.12 + Math.random() * .76)
+      y: screenH * (.10 + Math.random() * .80)
     }));
 
-    for (let i = 0; i < 100; i++) {
-      const point = burstPoints[i % burstPoints.length];
+    for (let i = 0; i < 50; i++) {
+      const point = burstPoints[Math.floor(i / 5)];
       const butterflyFlight = document.createElement("span");
       const butterfly = document.createElement("img");
       butterflyFlight.className = "butterfly-flight";
@@ -2189,26 +2205,34 @@ if (workFilters) {
       butterfly.alt = "";
 
       const angle = Math.random() * Math.PI * 2;
-      const distance = 90 + Math.random() * 260;
-      const flyX = Math.cos(angle) * distance;
-      const flyY = Math.sin(angle) * distance;
-      const jitter = 24;
+      const distance = 150 + Math.random() * 300;
+      const driftAngle = angle + (Math.random() - .5) * 1.15;
+      const driftDistance = 70 + Math.random() * 170;
+      const jitter = 18;
+      const px = (value) => value.toFixed(0) + "px";
 
-      butterflyFlight.style.setProperty("--start-x", (point.x + (Math.random() - .5) * jitter) + "px");
-      butterflyFlight.style.setProperty("--start-y", (point.y + (Math.random() - .5) * jitter) + "px");
-      butterflyFlight.style.setProperty("--fly-x", flyX.toFixed(0) + "px");
-      butterflyFlight.style.setProperty("--fly-y", flyY.toFixed(0) + "px");
+      butterflyFlight.style.setProperty("--start-x", px(point.x + (Math.random() - .5) * jitter));
+      butterflyFlight.style.setProperty("--start-y", px(point.y + (Math.random() - .5) * jitter));
+      butterflyFlight.style.setProperty("--fly-x1", px(Math.cos(angle) * distance * .42));
+      butterflyFlight.style.setProperty("--fly-y1", px(Math.sin(angle) * distance * .42));
+      butterflyFlight.style.setProperty("--fly-x2", px(Math.cos(angle + .35) * distance * .72));
+      butterflyFlight.style.setProperty("--fly-y2", px(Math.sin(angle + .35) * distance * .72));
+      butterflyFlight.style.setProperty("--fly-x3", px(Math.cos(driftAngle) * (distance + driftDistance * .45)));
+      butterflyFlight.style.setProperty("--fly-y3", px(Math.sin(driftAngle) * (distance + driftDistance * .45)));
+      butterflyFlight.style.setProperty("--fly-x4", px(Math.cos(driftAngle + .22) * (distance + driftDistance * .8)));
+      butterflyFlight.style.setProperty("--fly-y4", px(Math.sin(driftAngle + .22) * (distance + driftDistance * .8)));
+      butterflyFlight.style.setProperty("--fly-x5", px(Math.cos(driftAngle + .42) * (distance + driftDistance)));
+      butterflyFlight.style.setProperty("--fly-y5", px(Math.sin(driftAngle + .42) * (distance + driftDistance)));
       butterflyFlight.style.setProperty("--start-rotate", (Math.random() * 90 - 45).toFixed(0) + "deg");
-      butterflyFlight.style.setProperty("--butterfly-size", (20 + Math.random() * 27).toFixed(0) + "px");
-      butterflyFlight.style.setProperty("--fly-delay", (Math.random() * .65).toFixed(2) + "s");
-      butterfly.style.setProperty("--glow-delay", (3 + Math.random() * .45).toFixed(2) + "s");
+      butterflyFlight.style.setProperty("--butterfly-size", (21 + Math.random() * 27).toFixed(0) + "px");
+      butterflyFlight.style.setProperty("--fly-delay", (Math.random() * .22).toFixed(2) + "s");
 
       butterflyFlight.appendChild(butterfly);
       layer.appendChild(butterflyFlight);
     }
 
-    // Keep the butterflies glowing and flickering like fireflies for two 5-second cycles.
-    window.setTimeout(() => layer?.remove(), 14000);
+    // Ten seconds of flight and two complete five-second firefly glow cycles.
+    window.setTimeout(() => layer?.remove(), 10500);
   }
 
   // Toggle between dark and light.
