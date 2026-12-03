@@ -2811,3 +2811,97 @@ body[data-theme="dark"] .book-navigation{background:#e9e4d9}
 
 /* Ensure the linear artwork gallery is fully hidden in Art Book mode. */
 #artGrid[hidden]{display:none!important}
+
+
+/* =========================================
+   ART BOOK — RESPONSIVE IMAGE + READABLE DETAILS
+   ========================================= */
+.art-book-view{width:100%;max-width:100%;min-width:0}
+.art-book-shell{width:100%;min-width:0}
+.book-spread{height:clamp(590px,58vw,720px);min-height:0}
+.book-toc-page,.book-artwork-page{height:100%;min-height:0}
+.book-artwork-page{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:34px minmax(0,1fr) 42px}
+.book-image-page{min-width:0;min-height:0;display:flex;flex-direction:column;align-items:stretch;justify-content:center;padding:clamp(16px,2.8vw,38px);overflow:hidden}
+.book-artwork-image-wrap{width:100%;height:auto;min-height:0;max-height:none;flex:1 1 auto;display:flex;align-items:center;justify-content:center;padding:10px;background:#e9e5dc}
+.book-artwork-image-wrap img{display:block;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;object-position:center}
+.book-image-caption{flex:0 0 auto;margin-top:12px;max-height:48px;overflow:auto}
+.book-details-page{min-width:0;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;padding:clamp(20px,3vw,38px)}
+.book-artwork-description{flex:0 0 auto;max-height:none;min-height:0;overflow:visible;white-space:pre-line;overflow-wrap:anywhere;font-size:14px;line-height:1.75}
+.book-artwork-extras{flex:0 0 auto;max-height:none;overflow:visible}
+.book-artwork-extras .artwork-info-item{background:#eee9df;color:#39352d}
+.book-artwork-extras .artwork-info-item>span{color:#756b5b}
+.book-artwork-extras .artwork-info-item strong{color:#29251f}
+.book-artwork-extras .artwork-social-links h4,
+.book-artwork-extras .artwork-social-links a{color:#514a3d}
+.book-artwork-extras .artwork-inquiry{color:#fff}
+.book-artwork-number{margin-top:18px}
+
+/* The paper changes with the site theme, so every detail stays legible. */
+body[data-theme="dark"] .book-toc-page,
+body[data-theme="dark"] .book-artwork-page{background:#24231f;color:#f1ede4;box-shadow:inset 0 0 35px #0003}
+body[data-theme="dark"] .book-artwork-running-head{border-color:#48443a;color:#d2b77e}
+body[data-theme="dark"] .book-image-page{border-color:#48443a}
+body[data-theme="dark"] .book-artwork-image-wrap{background:#171715}
+body[data-theme="dark"] .book-image-caption{color:#c0b8a8}
+body[data-theme="dark"] .book-details-page h3{color:#f5f0e6}
+body[data-theme="dark"] .book-details-page .book-page-eyebrow{color:#d4b77c}
+body[data-theme="dark"] .book-artwork-meta{color:#c0b8a8}
+body[data-theme="dark"] .book-details-rule{background:#c6a45e}
+body[data-theme="dark"] .book-artwork-description{color:#e0dbd0}
+body[data-theme="dark"] .book-artwork-number{color:#d0b477}
+body[data-theme="dark"] .book-artwork-extras .artwork-info-item{background:#343129;color:#f2eee5;border:1px solid #4b463a}
+body[data-theme="dark"] .book-artwork-extras .artwork-info-item>span{color:#c9b98f}
+body[data-theme="dark"] .book-artwork-extras .artwork-info-item strong{color:#fff9ed}
+body[data-theme="dark"] .book-artwork-extras .artwork-social-links h4{color:#e9dfc9}
+body[data-theme="dark"] .book-artwork-extras .artwork-social-links a{color:#d8bd83}
+body[data-theme="dark"] .book-artwork-extras .artwork-social-links a:hover{color:#fff0c9}
+body[data-theme="dark"] .book-artwork-extras .artwork-gallery-toggle{color:#e8d7b2}
+body[data-theme="dark"] .book-artwork-extras .artwork-gallery-photo{border-color:#514b3e}
+body[data-theme="dark"] .book-navigation{background:#302d26;border-color:#4b463b}
+body[data-theme="dark"] .book-navigation .book-nav-button{color:#e2c88f}
+body[data-theme="dark"] .book-page-indicator{color:#e2c88f}
+body[data-theme="dark"] .book-toc-inner h3{color:#f5f0e6}
+body[data-theme="dark"] .book-toc-intro{color:#c9c1b2}
+body[data-theme="dark"] .book-toc-item{color:#eee8dc;border-color:#4b463b}
+body[data-theme="dark"] .book-toc-name{color:#eee8dc}
+body[data-theme="dark"] .book-toc-index,
+body[data-theme="dark"] .book-toc-count{color:#d2b77e}
+body[data-theme="dark"] .book-toc-dots{border-color:#716956}
+body[data-theme="dark"] .book-page-foot{color:#b9ad96}
+
+@media(max-width:800px){
+ .art-book-shell{padding-right:27px}
+ .book-spread{height:auto;min-height:0;padding:8px}
+ .book-toc-page{height:auto;min-height:690px}
+ .book-artwork-page{height:auto;min-height:0;grid-template-columns:minmax(0,1fr);grid-template-rows:32px auto minmax(390px,auto) 42px}
+ .book-image-page{min-height:0;height:auto;padding:16px 16px 12px;border-right:0;border-bottom:1px solid #e0dbd1}
+ .book-artwork-image-wrap{width:100%;height:clamp(190px,48vw,340px);min-height:190px;max-height:340px;flex:0 0 auto;padding:8px}
+ .book-artwork-image-wrap img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain}
+ .book-image-caption{margin-top:8px;max-height:none}
+ .book-details-page{min-height:390px;max-height:none;overflow:visible;padding:20px 22px 24px}
+ .book-details-page h3{font-size:clamp(25px,6vw,32px)}
+ .book-artwork-description{max-height:none;overflow:visible;font-size:13px;line-height:1.65}
+ .book-artwork-extras{max-height:none;overflow:visible}
+ .book-artwork-number{margin-top:16px}
+ .book-navigation{padding:0 14px}
+}
+@media(max-width:520px){
+ .works-view-switch{gap:10px;flex-wrap:wrap}
+ .works-mode-toggle{gap:8px;padding:8px 10px}
+ .works-mode-option{font-size:8px}
+ .book-spread{padding:6px}
+ .book-toc-page{min-height:620px}
+ .book-toc-inner{padding:28px 20px}
+ .book-toc-inner h3{font-size:32px}
+ .book-artwork-page{grid-template-rows:30px auto minmax(390px,auto) 40px}
+ .book-artwork-running-head{padding:0 12px;font-size:6px;letter-spacing:.1em}
+ .book-image-page{padding:12px 12px 10px}
+ .book-artwork-image-wrap{height:clamp(170px,52vw,250px);min-height:170px;max-height:250px}
+ .book-details-page{padding:18px 16px 22px}
+ .book-details-page h3{font-size:25px}
+ .book-artwork-meta{font-size:8px}
+ .book-artwork-description{font-size:13px;line-height:1.65}
+ .book-artwork-extras .artwork-info-item{flex-basis:100px}
+ .book-navigation{padding:0 10px}
+ .book-navigation .book-nav-button{font-size:7px}
+}
