@@ -84,3 +84,14 @@ GitHub Pages is free for public repositories. The `github.io` address uses your 
 - **Login works but save fails:** confirm your email matches the `YOUR_GOOGLE_EMAIL` value you replaced in SQL, and that you ran the full SQL script.
 - **Images do not appear:** confirm the bucket is named `portfolio-images` and is Public.
 - **Website says it is not connected:** confirm `config.js` contains the correct Supabase Project URL and anon/public key, then commit the file to GitHub.
+
+
+## Upcoming Release image protection
+
+1. Deploy the latest website files from GitHub.
+2. Open `upcoming-release-security.sql` and run it once in Supabase **SQL Editor**. It adds `original_image_path`, creates the private `artwork-originals` bucket, and restricts that bucket to the authorized admin email.
+3. In Admin → Artworks, edit each existing **Upcoming Release** artwork and re-upload its main image. Existing files in the public `portfolio-images` bucket do not become private automatically; re-uploading creates a private original and a separate downscaled, blurred public preview.
+4. New main artwork uploads are automatically stored as a private original plus a public display copy. Upcoming Release uses the blurred copy; published artwork uses the original-quality public copy.
+5. Use **RELEASE NOW** in the artwork list to choose a category and publish the original. Use **MOVE TO UPCOMING** to regenerate a blurred preview from the private original.
+
+Do not delete old public image files for existing Upcoming Release items until the replacement blurred preview has been uploaded and verified.
