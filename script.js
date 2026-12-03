@@ -897,12 +897,12 @@ function renderArtwork(artwork) {
     description || information || photos || social || inquiry;
 
   return `
-    <article
-      class="art-card status-${esc(displayStatus)}"
-      data-category="${esc(category)}"
-      data-display-status="${esc(displayStatus)}"
-    >
-
+   <article
+  class="art-card status-${esc(displayStatus)}"
+  data-artwork-id="${esc(artwork.id)}"
+  data-category="${esc(category)}"
+  data-display-status="${esc(displayStatus)}"
+>
       ${image}
 
       <div class="art-card-content">
@@ -1142,7 +1142,14 @@ if (workFilters) {
       if (!url) return "";
 
       return `
-        <figure class="art-preview-item">
+        return `
+  <figure
+    class="art-preview-item"
+    data-artwork-id="${esc(artwork.id)}"
+    role="button"
+    tabindex="0"
+    aria-label="Open details for ${esc(artwork.title || "Artwork")}"
+  >
           <div class="art-image">
             <img
               src="${esc(url)}"
@@ -1218,6 +1225,7 @@ if (workFilters) {
   });
 
   // DESKTOP: Leaving Selected Works restores the last selected category.
+ 
   worksSection?.addEventListener("pointerleave", () => {
     if (!hasDesktopHover() || !previewArtworkFilter) return;
 
@@ -1225,7 +1233,82 @@ if (workFilters) {
     updateFilterButtons();
     renderArtworkGrid(selectedArtworkFilter);
   });
+
+  // CLICK A PREVIEW ARTWORK TO OPEN ITS FULL DETAILS
+  function openArtworkFromPreview(artworkId) {
+    if (!artworkId) return;
+
+    const grid = $("#artGrid");
+    if (!grid) return;
+
+    const artwork = allArtworks.find(
+      (item) => String(item.id) === String(artworkId)
+    );
+
+    if (!artwork) return;
+
+    // Lock the category currently being previewed.
+    const category = previewArtworkFilter || selectedArtworkFilter;
+
+    selectedArtworkFilter = category;
+    previewArtworkFilter = null;
+    mobileTapCandidate = null;
+
+    updateFilterButtons();
+
+    // Restore the original artwork card interface.
+    renderArtworkGrid(selectedArtworkFilter);
+
+    // Find the selected artwork in the restored grid.
+    const selectedCard = Array.from(
+      grid.querySelectorAll(".art-card")
+    ).find(
+      (card) => card.dataset.artworkId === String(artworkId)
+    );
+
+    if (!selectedCard) return;
+
+    // Automatically expand its existing details.
+    const details = selectedCard.querySelector(".art-details");
+    const expandButton = selectedCard.querySelector(".art-expand");
+
+    if (details && expandButton) {
+      details.hidden = false;
+
+      expandButton.setAttribute("aria-expanded", "true");
+      expandButton.classList.add("active");
+
+      const arrow = expandButton.querySelector("span");
+      if (arrow) arrow.textContent = "↑";
+    }
+
+    // Scroll to the selected artwork.
+    selectedCard.scrollIntoView({
+      behavior: "smooth",
+      block: "center"
+    });
+  }
+
+  // Mouse / touch click
+  $("#artGrid")?.addEventListener("click", (event) => {
+    const previewItem = event.target.closest(".art-preview-item");
+    if (!previewItem) return;
+
+    openArtworkFromPreview(previewItem.dataset.artworkId);
+  });
+
+  // Keyboard accessibility
+  $("#artGrid")?.addEventListener("keydown", (event) => {
+    const previewItem = event.target.closest(".art-preview-item");
+    if (!previewItem) return;
+
+    if (event.key !== "Enter" && event.key !== " ") return;
+
+    event.preventDefault();
+    openArtworkFromPreview(previewItem.dataset.artworkId);
+  });
 }
+
 
 
   // =========================================
