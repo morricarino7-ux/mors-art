@@ -2087,7 +2087,7 @@ if (workFilters) {
 
   applyTheme(savedTheme);
 
-  // One-time butterfly burst when switching into dark mode.
+  // One-time firework-like butterfly burst when switching into dark mode.
   function launchThemeButterflies() {
     if (!themeToggle) return;
 
@@ -2117,35 +2117,52 @@ if (workFilters) {
       const style = document.createElement("style");
       style.id = styleId;
       style.textContent = `
-        @keyframes morsButterflyFly {
+        @keyframes morsButterflyBurstFly {
           0% {
             opacity: 0;
-            transform: translate3d(0, 0, 0) rotate(var(--start-rotate)) scale(.35);
+            transform: translate3d(0, 0, 0) scale(.2) rotate(var(--start-rotate));
           }
           12% { opacity: 1; }
-          38% {
-            transform: translate3d(calc(var(--fly-x) * .42), calc(var(--fly-y) * .38), 0)
-              rotate(calc(var(--start-rotate) + 22deg)) scale(1);
-          }
-          62% {
-            transform: translate3d(calc(var(--fly-x) * .72), calc(var(--fly-y) * .72), 0)
-              rotate(calc(var(--start-rotate) - 18deg)) scale(.9);
+          48% {
+            transform: translate3d(calc(var(--fly-x) * .58), calc(var(--fly-y) * .58), 0)
+              scale(1.08) rotate(calc(var(--start-rotate) + 24deg));
           }
           100% {
-            opacity: 0;
+            opacity: 1;
             transform: translate3d(var(--fly-x), var(--fly-y), 0)
-              rotate(calc(var(--start-rotate) + 35deg)) scale(.55);
+              scale(.9) rotate(calc(var(--start-rotate) + 55deg));
           }
         }
-        .theme-butterfly-burst img {
+        @keyframes morsFireflyGlow {
+          0%, 18%, 38%, 62%, 82%, 100% {
+            opacity: .72;
+            filter: drop-shadow(0 0 3px rgba(255,225,130,.55))
+                    drop-shadow(0 0 7px rgba(255,205,90,.28));
+          }
+          10%, 30%, 52%, 72%, 92% {
+            opacity: 1;
+            filter: drop-shadow(0 0 7px rgba(255,235,155,.95))
+                    drop-shadow(0 0 17px rgba(255,205,90,.78))
+                    drop-shadow(0 0 27px rgba(255,185,65,.42));
+          }
+        }
+        .theme-butterfly-burst .butterfly-flight {
           position: absolute;
+          left: var(--start-x);
+          top: var(--start-y);
           width: var(--butterfly-size);
           height: var(--butterfly-size);
-          object-fit: contain;
           opacity: 0;
-          filter: drop-shadow(0 2px 5px rgba(0,0,0,.18));
-          animation: morsButterflyFly var(--fly-duration) cubic-bezier(.2,.65,.25,1) var(--fly-delay) both;
+          animation: morsButterflyBurstFly 3.2s cubic-bezier(.12,.65,.2,1) var(--fly-delay) both;
           will-change: transform, opacity;
+        }
+        .theme-butterfly-burst img {
+          display: block;
+          width: 100%;
+          height: 100%;
+          object-fit: contain;
+          animation: morsFireflyGlow 5s ease-in-out var(--glow-delay) 2 both;
+          will-change: filter, opacity;
         }
         @media (prefers-reduced-motion: reduce) {
           .theme-butterfly-burst { display: none !important; }
@@ -2157,31 +2174,41 @@ if (workFilters) {
     const screenW = window.innerWidth;
     const screenH = window.innerHeight;
 
-    for (let i = 0; i < 30; i++) {
+    // Several random launch points create multiple simultaneous firework bursts.
+    const burstPoints = Array.from({ length: 10 }, () => ({
+      x: screenW * (.08 + Math.random() * .84),
+      y: screenH * (.12 + Math.random() * .76)
+    }));
+
+    for (let i = 0; i < 100; i++) {
+      const point = burstPoints[i % burstPoints.length];
+      const butterflyFlight = document.createElement("span");
       const butterfly = document.createElement("img");
+      butterflyFlight.className = "butterfly-flight";
       butterfly.src = imageSrc;
       butterfly.alt = "";
-      const startX = Math.random() * screenW;
-      const startY = Math.random() * screenH;
-      const angle = Math.random() * Math.PI * 2;
-      const distance = 140 + Math.random() * 360;
-      const flyX = Math.cos(angle) * distance;
-      const flyY = Math.sin(angle) * distance - (50 + Math.random() * 160);
 
-      Object.assign(butterfly.style, {
-        left: startX + "px",
-        top: startY + "px"
-      });
-      butterfly.style.setProperty("--fly-x", flyX.toFixed(0) + "px");
-      butterfly.style.setProperty("--fly-y", flyY.toFixed(0) + "px");
-      butterfly.style.setProperty("--start-rotate", (Math.random() * 70 - 35).toFixed(0) + "deg");
-      butterfly.style.setProperty("--butterfly-size", (22 + Math.random() * 24).toFixed(0) + "px");
-      butterfly.style.setProperty("--fly-duration", (2.3 + Math.random() * 1.5).toFixed(2) + "s");
-      butterfly.style.setProperty("--fly-delay", (Math.random() * .38).toFixed(2) + "s");
-      layer.appendChild(butterfly);
+      const angle = Math.random() * Math.PI * 2;
+      const distance = 90 + Math.random() * 260;
+      const flyX = Math.cos(angle) * distance;
+      const flyY = Math.sin(angle) * distance;
+      const jitter = 24;
+
+      butterflyFlight.style.setProperty("--start-x", (point.x + (Math.random() - .5) * jitter) + "px");
+      butterflyFlight.style.setProperty("--start-y", (point.y + (Math.random() - .5) * jitter) + "px");
+      butterflyFlight.style.setProperty("--fly-x", flyX.toFixed(0) + "px");
+      butterflyFlight.style.setProperty("--fly-y", flyY.toFixed(0) + "px");
+      butterflyFlight.style.setProperty("--start-rotate", (Math.random() * 90 - 45).toFixed(0) + "deg");
+      butterflyFlight.style.setProperty("--butterfly-size", (20 + Math.random() * 27).toFixed(0) + "px");
+      butterflyFlight.style.setProperty("--fly-delay", (Math.random() * .65).toFixed(2) + "s");
+      butterfly.style.setProperty("--glow-delay", (3 + Math.random() * .45).toFixed(2) + "s");
+
+      butterflyFlight.appendChild(butterfly);
+      layer.appendChild(butterflyFlight);
     }
 
-    window.setTimeout(() => layer?.remove(), 4800);
+    // Keep the butterflies glowing and flickering like fireflies for two 5-second cycles.
+    window.setTimeout(() => layer?.remove(), 14000);
   }
 
   // Toggle between dark and light.
