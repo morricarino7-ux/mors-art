@@ -652,7 +652,7 @@
       if (readError) throw readError;
       const original = await downloadPrivateOriginal(artwork.original_image_path);
       const newPublicPath = await createArtworkPublicVariant(original, "published");
-      const { error: updateError } = await db.from("artworks").update({ category, display_status: "published", image_path: newPublicPath }).eq("id", id);
+      const { error: updateError } = await db.from("artworks").update({ category, display_status: "published", published: true, image_path: newPublicPath }).eq("id", id);
       if (updateError) { await removeStorageFiles([newPublicPath]); throw updateError; }
       await removeStorageFiles([artwork.image_path]);
       await refresh();
