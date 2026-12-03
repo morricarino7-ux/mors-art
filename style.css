@@ -1660,127 +1660,6 @@ body[data-theme="dark"] #artGrid.is-preview .art-preview-item figcaption {
 
 
 /* =========================================
-   MORS ART — DARK MODE ARTWORK SPOTLIGHT
-   Always ON in Dark Mode — No Hover Required
-========================================= */
-
-body[data-theme="dark"] .art-card .art-image {
-  position: relative;
-  isolation: isolate;
-
-  /* Golden light behind the artwork frame */
-  filter:
-    drop-shadow(0 0 12px rgba(201, 163, 74, 0.20))
-    drop-shadow(0 0 30px rgba(201, 163, 74, 0.12));
-
-  transition: filter .5s ease;
-}
-
-/* Warm spotlight shining from above */
-body[data-theme="dark"] .art-card .art-image > a {
-  position: relative;
-  isolation: isolate;
-}
-
-/* Light falling across the painting */
-body[data-theme="dark"] .art-card .art-image > a::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  pointer-events: none;
-
-  background:
-    radial-gradient(
-      ellipse 65% 35% at 50% 0%,
-      rgba(255, 239, 190, 0.25) 0%,
-      rgba(230, 195, 120, 0.12) 35%,
-      transparent 100%
-    ),
-    linear-gradient(
-      180deg,
-      rgba(255, 230, 170, 0.10) 0%,
-      transparent 45%
-    );
-
-  mix-blend-mode: screen;
-}
-
-/* Keep artwork above the frame background */
-body[data-theme="dark"] .art-card .art-image > a img {
-  position: relative;
-  z-index: 1;
-}
-
-/* Dark gallery atmosphere */
-body[data-theme="dark"] #artGrid {
-  color: #eeeae1;
-}
-
-body[data-theme="dark"] .art-card {
-  border-color: rgba(201, 163, 74, 0.16);
-}
-
-/* Keep the spotlight static — not hover dependent */
-body[data-theme="dark"] .art-card:hover .art-image {
-  filter:
-    drop-shadow(0 0 12px rgba(201, 163, 74, 0.20))
-    drop-shadow(0 0 30px rgba(201, 163, 74, 0.12));
-}
-
-
-
-/* =========================================
-   SOFT MUSEUM SPOTLIGHT BEAMS
-========================================= */
-
-body[data-theme="dark"] .art-card .art-image > a::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  pointer-events: none;
-
-  background:
-    radial-gradient(
-      ellipse 27% 100% at 16.5% 0%,
-      rgba(255, 231, 183, .38) 0%,
-      rgba(255, 221, 160, .22) 38%,
-      rgba(255, 215, 145, .08) 70%,
-      transparent 100%
-    ),
-    radial-gradient(
-      ellipse 27% 100% at 50% 0%,
-      rgba(255, 231, 183, .38) 0%,
-      rgba(255, 221, 160, .22) 38%,
-      rgba(255, 215, 145, .08) 70%,
-      transparent 100%
-    ),
-    radial-gradient(
-      ellipse 27% 100% at 83.5% 0%,
-      rgba(255, 231, 183, .38) 0%,
-      rgba(255, 221, 160, .22) 38%,
-      rgba(255, 215, 145, .08) 70%,
-      transparent 100%
-    );
-
-  mix-blend-mode: screen;
-  opacity: .9;
-}
-
-
-/* WARM GALLERY COLOR GRADING */
-body[data-theme="dark"] .art-card .art-image > a img {
-  filter:
-    sepia(18%)
-    saturate(1.12)
-    hue-rotate(-5deg)
-    brightness(1.04);
-  transition: filter .4s ease;
-}
-
-
-/* =========================================
    MORS ART — STRONG GOLDEN BACKLIGHT
    Dark Mode Only
 ========================================= */
@@ -1808,4 +1687,41 @@ body[data-theme="dark"] .art-card .art-image {
     0 0 60px 20px var(--art-glow-3, rgba(120, 120, 255, .2)) !important;
 
   transition: box-shadow .6s ease;
+}
+
+/* =========================================
+   MORS ART — TRUE ADAPTIVE RGB BACKLIGHT
+   DARK MODE ONLY
+========================================= */
+
+body[data-theme="dark"] .art-card .art-image {
+  position: relative;
+  z-index: 2;
+  filter: none !important;
+
+  box-shadow:
+    0 0 14px 3px var(--art-glow-1, transparent),
+    0 0 35px 12px var(--art-glow-2, transparent),
+    0 0 65px 22px var(--art-glow-3, transparent) !important;
+
+  transition: box-shadow .6s ease;
+}
+
+body[data-theme="dark"] .art-card .art-image > a::before,
+body[data-theme="dark"] .art-card .art-image > a::after {
+  content: none !important;
+  display: none !important;
+}
+
+body[data-theme="dark"] .art-card .art-image > a img {
+  filter: none !important;
+}
+
+body[data-theme="dark"] .art-card:hover .art-image {
+  filter: none !important;
+
+  box-shadow:
+    0 0 14px 3px var(--art-glow-1, transparent),
+    0 0 35px 12px var(--art-glow-2, transparent),
+    0 0 65px 22px var(--art-glow-3, transparent) !important;
 }
