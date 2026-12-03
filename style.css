@@ -2286,14 +2286,22 @@ body[data-theme="dark"] .site-header .header-artist-title {
   color: #c5a76b;
 }
 
-@media (max-width: 520px) {
+@media (max-width: 800px) {
+  .site-header > .site-logo {
+    flex: 0 1 auto !important;
+    min-width: 0;
+    gap: 3px !important;
+  }
+
   .site-header .header-artist-name {
-    font-size: 11px;
-    letter-spacing: .08em;
+    font-size: 10px;
+    letter-spacing: .045em;
+    line-height: 1.15;
   }
 
   .site-header .header-artist-title {
-    font-size: 8px;
-    letter-spacing: .2em;
+    font-size: 7px;
+    letter-spacing: .18em;
+    line-height: 1.2;
   }
 }
