@@ -1324,16 +1324,15 @@ if (workFilters) {
 
   const bookCategoryColors = {
     all: "#b99a54", painting: "#a65c45", mixed_media: "#71866b",
-    sculpture: "#8a789f", digital_arts: "#647f9b", beyond_canvas: "#b07b48"
+    sculpture: "#8a789f", digital_arts: "#647f9b", beyond_canvas: "#b07b48",
+    upcoming_release: "#a88b50", work_in_progress: "#8b795f", study_of_artworks: "#777f86"
   };
   const bookCategoryFilters = artworkFilters.filter((item) =>
-    ["all", "painting", "mixed_media", "sculpture", "digital_arts", "beyond_canvas"].includes(item.value)
+    ["all", "painting", "mixed_media", "sculpture", "digital_arts", "beyond_canvas", "upcoming_release", "work_in_progress", "study_of_artworks"].includes(item.value)
   );
   const getBookCategoryColor = (category) => bookCategoryColors[category] || "#9b8765";
   const getBookArtworks = (category = bookCategory) =>
-    getArtworksForFilter(category).filter((artwork) =>
-      normalizeDisplayStatus(artwork.display_status) === "published" && artwork.image_path
-    );
+    getArtworksForFilter(category).filter((artwork) => Boolean(artwork.image_path));
 
   function renderBookContents() {
     if (!bookTocList || !bookBookmarks) return;
@@ -1347,7 +1346,7 @@ if (workFilters) {
     }).join("");
     bookBookmarks.innerHTML = bookCategoryFilters.map((item) => {
       const count = getBookArtworks(item.value);
-      return `<button type="button" class="book-bookmark" data-book-category="${esc(item.value)}" style="--bookmark-color:${getBookCategoryColor(item.value)}" title="${esc(item.label)} (${count.length})" aria-label="Open ${esc(item.label)} category" ${count.length ? "" : "disabled"}><span>${String(bookCategoryFilters.indexOf(item) + 1).padStart(2, "0")}</span></button>`;
+      return `<button type="button" class="book-bookmark" data-book-category="${esc(item.value)}" data-tooltip="${esc(item.label)}" style="--bookmark-color:${getBookCategoryColor(item.value)}" title="${esc(item.label)} (${count.length})" aria-label="Open ${esc(item.label)} category" ${count.length ? "" : "disabled"}><span>${String(bookCategoryFilters.indexOf(item) + 1).padStart(2, "0")}</span></button>`;
     }).join("");
   }
 
@@ -1453,6 +1452,7 @@ if (workFilters) {
 
   worksModeToggle?.addEventListener("click", () => setBookMode(!isBookMode));
   bookContentsButton?.addEventListener("click", showBookContents);
+  $("#bookReturnContents")?.addEventListener("click", showBookContents);
   bookPrevious?.addEventListener("click", () => turnBookPage(-1));
   bookNext?.addEventListener("click", () => turnBookPage(1));
   bookTocList?.addEventListener("click", (event) => {
