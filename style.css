@@ -3848,18 +3848,22 @@ body[data-theme="dark"] #bookContentsButton{color:#d2bd91}
 }
 
 
-/* Dark mode uses the same original category ribbon colors as Day Mode. */
+/* DARK MODE — soft glow follows each ribbon's own category color. */
+body[data-theme="dark"] .book-bookmarks .book-bookmark{
+  box-shadow:
+    0 0 5px color-mix(in srgb,var(--bookmark-color) 38%,transparent),
+    0 0 11px color-mix(in srgb,var(--bookmark-color) 24%,transparent),
+    0 3px 9px #0009!important;
+  transition:box-shadow .28s ease,filter .28s ease;
+}
 body[data-theme="dark"] .book-bookmarks .book-bookmark:hover,
 body[data-theme="dark"] .book-bookmarks .book-bookmark:focus-visible,
 body[data-theme="dark"] .book-bookmarks .book-bookmark.is-active,
 body[data-theme="dark"] .book-bookmarks .book-bookmark.is-current{
-  background:linear-gradient(180deg,
-    color-mix(in srgb,var(--bookmark-color) white 38%),
-    color-mix(in srgb,var(--bookmark-color) white 8%) 58%,
-    var(--bookmark-color))!important;
-  box-shadow:0 0 8px color-mix(in srgb,var(--bookmark-color) white 20%),
-             0 0 18px color-mix(in srgb,var(--bookmark-color) transparent 12%),
-             0 0 28px color-mix(in srgb,var(--bookmark-color) transparent 28%),
-             0 4px 12px #000a!important;
-  filter:saturate(2.2) brightness(1.28)!important;
+  box-shadow:
+    0 0 8px color-mix(in srgb,var(--bookmark-color) 68%,transparent),
+    0 0 18px color-mix(in srgb,var(--bookmark-color) 52%,transparent),
+    0 0 30px color-mix(in srgb,var(--bookmark-color) 34%,transparent),
+    0 4px 12px #000b!important;
+  filter:saturate(1.35) brightness(1.12)!important;
 }
