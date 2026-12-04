@@ -2981,3 +2981,87 @@ body[data-theme="dark"] .book-page-foot{color:#b9ad96}
   #bookPrevious{left:3px}
   #bookNext{right:3px}
 }
+
+
+/* =========================================
+   ART BOOK — NOTEBOOK SPINE + COMPACT DESKTOP
+========================================= */
+@media(min-width:801px){
+  .works-section.is-book-mode{scroll-margin-top:92px}
+  .works-section.is-book-mode .section-heading{margin-bottom:20px}
+  .works-section.is-book-mode .works-view-switch{margin:-10px 0 18px}
+  .art-book-view{margin-top:0}
+  .art-book-shell{max-width:1080px;margin:0 auto;padding-right:30px}
+  .book-spread{min-height:0;height:452px;padding:11px;perspective:1600px}
+  .book-toc-page,.book-artwork-page{height:430px;min-height:430px}
+  .book-image-page{padding:25px 32px}
+  .book-artwork-image-wrap{height:320px;max-height:320px}
+  .book-details-page{padding:28px 34px}
+  .book-details-rule{margin:18px 0}
+  .book-artwork-number{margin-top:18px}
+  .book-bookmarks{top:24px;right:0;gap:5px}
+  .book-bookmark{width:34px;height:68px;padding:7px 4px 10px}
+  .book-bookmark:hover,.book-bookmark.is-active,.book-bookmark.is-current{width:40px}
+  .book-bookmark span{font-size:8.5px;letter-spacing:.055em;max-height:100%;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+}
+
+/* A visible notebook spine and a single leaf turning from the center. */
+.book-spread:before{
+  left:50%;
+  width:3px;
+  background:linear-gradient(90deg,#00000018,#ffffffaa 48%,#00000020);
+  box-shadow:0 0 7px #00000018;
+}
+.book-artwork-page{transform:none!important}
+.book-spread.is-turning-next .book-artwork-page,
+.book-spread.is-turning-previous .book-artwork-page{animation:none!important}
+.book-artwork-page::after{content:"";display:none}
+@media(min-width:801px){
+  .book-artwork-page::after{
+    display:block;
+    position:absolute;
+    z-index:6;
+    top:0;
+    bottom:0;
+    width:50%;
+    pointer-events:none;
+    background:linear-gradient(90deg,#00000008,#fff8 8%,#f7f4ec 24%,#e9e4d9 100%);
+    box-shadow:0 0 18px #00000016;
+    backface-visibility:hidden;
+  }
+  .book-spread.is-turning-next .book-artwork-page::after{
+    right:0;
+    transform-origin:left center;
+    animation:notebookTurnNext .38s cubic-bezier(.42,0,.2,1) both;
+  }
+  .book-spread.is-turning-previous .book-artwork-page::after{
+    left:0;
+    transform-origin:right center;
+    background:linear-gradient(270deg,#00000008,#fff8 8%,#f7f4ec 24%,#e9e4d9 100%);
+    animation:notebookTurnPrevious .38s cubic-bezier(.42,0,.2,1) both;
+  }
+}
+@keyframes notebookTurnNext{
+  0%{transform:rotateY(0);filter:brightness(1)}
+  48%{filter:brightness(.82);box-shadow:0 8px 22px #0003}
+  100%{transform:rotateY(-180deg);filter:brightness(1);box-shadow:none}
+}
+@keyframes notebookTurnPrevious{
+  0%{transform:rotateY(0);filter:brightness(1)}
+  48%{filter:brightness(.82);box-shadow:0 8px 22px #0003}
+  100%{transform:rotateY(180deg);filter:brightness(1);box-shadow:none}
+}
+
+/* Bookmark labels: slightly larger, clipped safely inside each tab. */
+.book-bookmark span{
+  font-size:8.5px;
+  letter-spacing:.055em;
+  max-height:100%;
+  max-width:100%;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+@media(max-width:800px){
+  .book-bookmark span{font-size:8px;letter-spacing:.035em}
+  .book-spread:before{display:none}
+}
