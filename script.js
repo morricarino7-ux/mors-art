@@ -1409,7 +1409,7 @@ if (workFilters) {
     if (!description) return;
     // Keep comfortable, readable type; the details panel now expands/scrolls
     // instead of shrinking long descriptions into tiny text.
-    description.style.fontSize = window.matchMedia("(max-width: 800px)").matches ? "20px" : "21px";
+    description.style.fontSize = window.matchMedia("(max-width: 800px)").matches ? "13px" : "14px";
   }
 
   function selectBookCategory(category) {
