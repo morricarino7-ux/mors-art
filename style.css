@@ -3828,10 +3828,10 @@ body[data-theme="dark"] #bookContentsButton{color:#d2bd91}
 .book-bookmarks .book-bookmark:hover > span,
 .book-bookmarks .book-bookmark:focus-visible > span{
   display:block!important;
-  width:23px!important;
-  height:23px!important;
-  min-width:23px!important;
-  min-height:23px!important;
+  width:27px!important;
+  height:27px!important;
+  min-width:27px!important;
+  min-height:27px!important;
   padding:0!important;
   font-size:0!important;
   line-height:0!important;
