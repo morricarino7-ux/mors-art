@@ -4649,3 +4649,23 @@ body[data-theme="dark"] .book-toc-gallery .book-toc-art-card{
 
 
 /* TOC stamp archive: horizontal wheel panning for desktop users. */
+
+
+/* BEHIND THE CANVAS — public entry point and standalone page */
+.behind-canvas-action{display:flex;justify-content:flex-end;margin:-8px 0 22px}
+.behind-canvas-button{display:inline-flex;align-items:center;gap:14px;padding:12px 17px;border:1px solid #b99a54;color:#765f35;background:transparent;font-size:10px;font-weight:700;letter-spacing:.16em;text-decoration:none;transition:background .25s,color .25s,border-color .25s,transform .25s}
+.behind-canvas-button:hover{background:#b99a54;color:#fff;transform:translateY(-2px)}
+.behind-canvas-button span{font-size:15px}
+.behind-canvas-page{min-height:100vh;display:flex;flex-direction:column}
+.behind-canvas-page main{width:min(1120px,calc(100% - 48px));margin:0 auto;flex:1;display:flex;flex-direction:column;justify-content:center;padding:80px 0}
+.behind-canvas-back{align-self:flex-start;display:inline-flex;align-items:center;gap:10px;margin-bottom:54px;color:inherit;text-decoration:none;font-size:10px;font-weight:700;letter-spacing:.15em}
+.behind-canvas-back:hover{color:#b99a54}
+.behind-canvas-kicker{font-size:10px;letter-spacing:.2em;color:#9a8050;font-weight:700}
+.behind-canvas-title{font-family:"Playfair Display",serif;font-size:clamp(42px,8vw,88px);font-weight:500;line-height:1.04;max-width:850px;margin:18px 0 22px}
+.behind-canvas-intro{max-width:620px;font-size:15px;line-height:1.9;color:#777064}
+.behind-canvas-note{margin-top:70px;padding:22px 0;border-top:1px solid #d8d1c3;max-width:620px;font-size:11px;line-height:1.8;letter-spacing:.04em;color:#898174}
+body[data-theme="dark"] .behind-canvas-button{color:#e6c77f;border-color:#b99a54}
+body[data-theme="dark"] .behind-canvas-button:hover{background:#b99a54;color:#171510}
+body[data-theme="dark"] .behind-canvas-intro,body[data-theme="dark"] .behind-canvas-note{color:#b9b1a4}
+body[data-theme="dark"] .behind-canvas-note{border-color:#49443a}
+@media(max-width:700px){.behind-canvas-action{margin:0 0 20px}.behind-canvas-button{font-size:9px;padding:11px 13px}.behind-canvas-page main{width:calc(100% - 36px);padding:52px 0}.behind-canvas-back{margin-bottom:42px}.behind-canvas-note{margin-top:48px}}
