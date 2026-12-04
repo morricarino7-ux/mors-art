@@ -3637,14 +3637,17 @@ body[data-theme="dark"] .book-return-contents{color:#d2bd91}
 #bookContentsButton:hover{color:#a65c45}
 .book-artwork-number{
   position:absolute;
-  z-index:4;
+  z-index:10;
   right:28px;
   bottom:15px;
+  display:block;
   margin:0;
-  font-size:9px;
+  padding:0;
+  font:700 9px/1.2 "DM Sans",sans-serif;
   letter-spacing:.16em;
   color:#a18b62;
   font-variant-numeric:tabular-nums;
+  pointer-events:none;
 }
 .book-details-page{padding-bottom:38px}
 @media(max-width:800px){
