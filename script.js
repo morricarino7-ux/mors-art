@@ -1338,9 +1338,9 @@ if (workFilters) {
   function renderBookGalleryPreview() {
     if (!bookTocGallery) return;
 
-    const artworks = allArtworks.filter((artwork) =>
-      Boolean(artwork.image_path)
-    );
+    const artworks = allArtworks
+      .filter((artwork) => Boolean(artwork.image_path))
+      .slice(0, 20);
 
     bookTocGallery.innerHTML = artworks.map((artwork) => {
       const url = imageUrl(artwork.image_path);
