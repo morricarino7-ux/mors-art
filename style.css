@@ -3762,18 +3762,23 @@ body[data-theme="dark"] #bookContentsButton{color:#d2bd91}
 }
 
 
-/* ART BOOK category ribbons — use the theme-toggle logo as a darker adaptive mark */
-.book-bookmarks .book-bookmark{
-  display:grid!important;
-  place-items:center!important;
+/* ART BOOK category bookmark marker — replace the hover/active square with the theme logo. */
+.book-bookmarks .book-bookmark.is-active,
+.book-bookmarks .book-bookmark.is-current,
+.book-bookmarks .book-bookmark:hover{
+  box-shadow:2px 2px 5px #0002!important;
 }
-.book-bookmarks .book-bookmark .book-bookmark-logo{
+.book-bookmarks .book-bookmark.is-active::before,
+.book-bookmarks .book-bookmark.is-current::before,
+.book-bookmarks .book-bookmark:hover::before{
+  content:""!important;
+  position:absolute!important;
+  top:5px!important;
+  right:5px!important;
+  width:12px!important;
+  height:12px!important;
   display:block!important;
-  width:17px!important;
-  height:17px!important;
-  writing-mode:initial!important;
-  transform:none!important;
-  background-color:color-mix(in srgb,var(--bookmark-color) 58%,#000)!important;
+  background-color:color-mix(in srgb,var(--bookmark-color) 45%,#000)!important;
   -webkit-mask-image:url("https://dkzfznznpmcgtqcglgni.supabase.co/storage/v1/object/public/portfolio-images/06a9c57e-c355-458b-a15b-ec9629ea1e18/branding/output-onlinepngtools%20(1).png");
   mask-image:url("https://dkzfznznpmcgtqcglgni.supabase.co/storage/v1/object/public/portfolio-images/06a9c57e-c355-458b-a15b-ec9629ea1e18/branding/output-onlinepngtools%20(1).png");
   -webkit-mask-repeat:no-repeat;
@@ -3782,5 +3787,5 @@ body[data-theme="dark"] #bookContentsButton{color:#d2bd91}
   mask-position:center;
   -webkit-mask-size:contain;
   mask-size:contain;
-  pointer-events:none;
+  pointer-events:none!important;
 }
