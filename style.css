@@ -3228,3 +3228,115 @@ body[data-theme="dark"] .book-page-foot{color:#b9ad96}
   .book-image-page::after,.book-spread.is-turning-previous .book-details-page::after,
   .book-spread.is-book-opening .book-toc-page::before{animation:none!important}
 }
+
+
+/* ART BOOK — larger spread, clear left-page index, numbered tabs only */
+@media (min-width:801px){
+  .works-section.is-book-mode{padding-top:16px!important;scroll-margin-top:90px}
+  .works-section.is-book-mode .section-heading{margin-bottom:10px}
+  .works-section.is-book-mode .works-view-switch{margin:0 0 10px}
+  .art-book-view{margin-top:0}
+  .art-book-shell{width:100%;max-width:none;margin:0 auto;padding-right:44px}
+  .book-spread{
+    width:100%;
+    height:clamp(520px,calc(100svh - 210px),720px);
+    min-height:520px;
+    padding:10px;
+    overflow:hidden;
+  }
+  .book-toc-page,.book-artwork-page{
+    height:calc(clamp(520px,calc(100svh - 210px),720px) - 20px);
+    min-height:0;
+  }
+  /* Keep the contents list fully on the left leaf, with a clear 30px inset. */
+  .book-toc-inner{
+    width:50%;
+    max-width:50%;
+    height:100%;
+    margin:0;
+    padding:30px;
+    display:flex;
+    flex-direction:column;
+    align-items:stretch;
+    justify-content:flex-start;
+    overflow-y:auto;
+  }
+  .book-toc-inner h3{
+    font-size:clamp(28px,3vw,40px);
+    line-height:1.08;
+    margin:12px 0 12px;
+  }
+  .book-toc-intro{font-size:13px;line-height:1.55;margin:0 0 20px;max-width:34ch}
+  .book-page-eyebrow{font-size:9px;letter-spacing:.16em}
+  .book-toc-list{
+    width:100%;
+    margin:8px 0 0;
+    display:flex;
+    flex-direction:column;
+    gap:0;
+  }
+  .book-toc-item{
+    width:100%;
+    min-height:48px;
+    padding:10px 0;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    text-align:left;
+    cursor:pointer;
+  }
+  .book-toc-index,.book-toc-count{font-size:10px;flex:0 0 auto}
+  .book-toc-name{
+    font-size:12px;
+    font-weight:800;
+    letter-spacing:.1em;
+    line-height:1.3;
+    flex:0 1 auto;
+  }
+  .book-toc-dots{flex:1 1 auto;min-width:10px}
+  .book-page-foot{margin-top:auto;padding-top:18px}
+  /* Number-only ribbon tabs sit along the upper half of the right leaf. */
+  .book-bookmarks{
+    top:92px;
+    right:0;
+    gap:5px;
+    align-items:stretch;
+  }
+  .book-bookmark{
+    width:38px;
+    height:58px;
+    padding:7px 4px 10px;
+    display:flex;
+    justify-content:center;
+    align-items:flex-start;
+  }
+  .book-bookmark:hover,.book-bookmark.is-active,.book-bookmark.is-current{width:42px}
+  .book-bookmark span{
+    writing-mode:horizontal-tb;
+    transform:none;
+    font:700 10px/1 "DM Sans",sans-serif!important;
+    letter-spacing:.04em;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:clip;
+  }
+  .book-artwork-image-wrap{max-height:100%;height:min(48vh,470px)}
+}
+/* Remove all page-turn / opening overlays: artwork remains unobstructed. */
+.book-spread:before{z-index:2}
+.book-artwork-page::after,
+.book-toc-page::after,
+.book-toc-page::before,
+.book-image-page::after,
+.book-details-page::after{display:none!important;content:none!important;animation:none!important}
+.book-spread.is-turning-next .book-artwork-page,
+.book-spread.is-turning-previous .book-artwork-page,
+.book-spread.is-book-opening .book-toc-page{animation:none!important;transform:none!important}
+@media (max-width:800px){
+  .book-bookmark span{
+    writing-mode:horizontal-tb;
+    transform:none;
+    font-size:9px!important;
+    letter-spacing:0;
+  }
+}
