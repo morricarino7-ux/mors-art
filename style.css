@@ -4464,3 +4464,30 @@ body[data-theme="dark"] .book-toc-gallery-heading small{color:#aaa08e}
   .book-toc-inner{padding-bottom:3px!important}
   .book-page-foot{margin-top:3px!important}
 }
+
+
+/* TOC facing-page gallery: align the first artwork row with the left-page heading rhythm. */
+.book-toc-gallery-panel{
+  margin-top:17px!important;
+  padding-top:10px!important;
+  gap:5px!important;
+}
+.book-toc-gallery{
+  padding-top:2px!important;
+  align-content:start!important;
+}
+@media(max-width:800px){
+  .book-toc-gallery-panel{
+    margin-top:12px!important;
+    padding-top:8px!important;
+    gap:5px!important;
+  }
+  .book-toc-gallery{padding-top:2px!important}
+}
+@media(max-width:520px){
+  .book-toc-gallery-panel{
+    margin-top:10px!important;
+    padding-top:6px!important;
+    gap:4px!important;
+  }
+}
