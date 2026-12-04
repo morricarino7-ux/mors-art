@@ -3798,3 +3798,24 @@ body[data-theme="dark"] #bookContentsButton{color:#d2bd91}
   text-indent:-9999px!important;
   pointer-events:none!important;
 }
+
+/* FINAL OVERRIDE — no square focus/active ring around category ribbons. */
+.book-bookmarks .book-bookmark,
+.book-bookmarks .book-bookmark:hover,
+.book-bookmarks .book-bookmark:focus,
+.book-bookmarks .book-bookmark:focus-visible,
+.book-bookmarks .book-bookmark:active,
+.book-bookmarks .book-bookmark.is-active,
+.book-bookmarks .book-bookmark.is-current{
+  outline:0!important;
+  outline-offset:0!important;
+  border:0!important;
+  box-shadow:2px 2px 5px #0002!important;
+  -webkit-tap-highlight-color:transparent!important;
+}
+.book-bookmarks .book-bookmark:hover,
+.book-bookmarks .book-bookmark:focus-visible,
+.book-bookmarks .book-bookmark.is-active,
+.book-bookmarks .book-bookmark.is-current{
+  box-shadow:2px 2px 5px #0002!important;
+}
