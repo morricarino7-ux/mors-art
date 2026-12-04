@@ -3618,3 +3618,77 @@ body[data-theme="dark"] .book-return-contents{color:#d2bd91}
 }
 /* The CONTENTS label belongs only to the contents page; do not repeat it on artwork pages. */
 .book-return-contents{white-space:nowrap}
+
+
+/* Art book: clean folio labels and page controls */
+.book-contents-heading{
+  margin:0 0 24px;
+  color:#78613b;
+  font-size:10px;
+  line-height:1.2;
+  font-weight:700;
+  letter-spacing:.18em;
+}
+.book-artwork-page{position:relative}
+.book-artwork-running-head{
+  grid-column:2;
+  grid-row:1;
+  justify-content:flex-start;
+  padding:0 28px;
+  border-bottom:0;
+  align-self:stretch;
+  min-width:0;
+}
+.book-running-head-left{display:contents}
+#bookCollectionLabel{
+  display:block;
+  position:absolute;
+  z-index:4;
+  left:calc(50% + 28px);
+  top:18px;
+  max-width:calc(50% - 56px);
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  font-size:9px;
+  line-height:1.2;
+  letter-spacing:.15em;
+  color:#99825a;
+}
+#bookContentsButton{
+  position:absolute;
+  z-index:6;
+  left:28px;
+  top:18px;
+  display:inline-flex;
+  align-items:center;
+  border:0;
+  border-bottom:1px solid #b99a54;
+  background:transparent;
+  padding:0 0 4px;
+  color:#78613b;
+  font:700 9px/1.2 "DM Sans",sans-serif;
+  letter-spacing:.12em;
+  cursor:pointer;
+}
+#bookContentsButton:hover{color:#a65c45}
+.book-artwork-number{
+  position:absolute;
+  z-index:4;
+  right:28px;
+  bottom:15px;
+  margin:0;
+  font-size:9px;
+  letter-spacing:.16em;
+  color:#a18b62;
+  font-variant-numeric:tabular-nums;
+}
+.book-details-page{padding-bottom:38px}
+@media(max-width:800px){
+  #bookContentsButton{left:18px;top:12px;font-size:8px}
+  #bookCollectionLabel{left:calc(50% + 18px);top:12px;max-width:calc(50% - 36px);font-size:8px}
+  .book-artwork-number{right:18px;bottom:12px;font-size:8px}
+  .book-artwork-running-head{padding:0}
+}
+body[data-theme="dark"] .book-contents-heading{color:#d0b477}
+body[data-theme="dark"] #bookContentsButton{color:#d2bd91}
