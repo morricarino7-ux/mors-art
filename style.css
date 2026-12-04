@@ -4199,3 +4199,96 @@ body[data-theme="dark"] .book-toc-gallery-heading small{color:#aaa08e}
   .book-toc-gallery .art-image{padding:3px!important}
   .book-toc-gallery .art-image img{max-height:48px!important}
 }
+
+
+/* FINAL TOC ALIGNMENT — scrollbar sits on the book's center seam */
+.book-toc-page{
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+}
+.book-toc-inner{
+  grid-column:1!important;
+  justify-self:stretch!important;
+  align-self:stretch!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:none!important;
+  margin:0!important;
+  padding-left:clamp(18px,2.4vw,38px)!important;
+  padding-right:0!important;
+  overflow-y:scroll!important;
+  overflow-x:hidden!important;
+  scrollbar-gutter:auto!important;
+  box-sizing:border-box!important;
+}
+.book-toc-inner::-webkit-scrollbar{
+  width:6px!important;
+}
+.book-toc-inner::-webkit-scrollbar-track{background:transparent!important}
+.book-toc-inner::-webkit-scrollbar-thumb{
+  background:rgba(130,115,92,.5)!important;
+  border-radius:8px!important;
+}
+/* True masonry: each artwork's frame hugs its own image dimensions */
+.book-toc-gallery{
+  display:block!important;
+  columns:3!important;
+  column-gap:8px!important;
+  column-fill:balance!important;
+  overflow-y:auto!important;
+  overflow-x:hidden!important;
+  padding:4px!important;
+}
+.book-toc-gallery .book-toc-art-card{
+  display:block!important;
+  width:100%!important;
+  margin:0 0 9px!important;
+  break-inside:avoid!important;
+  text-align:center!important;
+}
+.book-toc-gallery .art-image{
+  display:inline-block!important;
+  width:fit-content!important;
+  max-width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  padding:4px!important;
+  border-width:2px!important;
+  margin:0 auto!important;
+  box-sizing:border-box!important;
+  vertical-align:top!important;
+}
+.book-toc-gallery .art-image > a,
+.book-toc-gallery .art-image > .upcoming-image{
+  display:block!important;
+  width:auto!important;
+  height:auto!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-width:100%!important;
+  max-height:none!important;
+  overflow:hidden!important;
+}
+.book-toc-gallery .art-image img{
+  display:block!important;
+  width:auto!important;
+  height:auto!important;
+  max-width:100%!important;
+  max-height:112px!important;
+  object-fit:contain!important;
+  margin:0 auto!important;
+}
+@media(max-width:800px){
+  .book-toc-inner{
+    padding-left:14px!important;
+    padding-right:0!important;
+  }
+  .book-toc-gallery{columns:2!important;column-gap:6px!important}
+  .book-toc-gallery .art-image img{max-height:78px!important}
+}
+@media(max-width:520px){
+  .book-toc-inner{padding-left:10px!important;padding-right:0!important}
+  .book-toc-gallery{columns:2!important;column-gap:5px!important}
+  .book-toc-gallery .book-toc-art-card{margin-bottom:6px!important}
+  .book-toc-gallery .art-image{padding:3px!important}
+  .book-toc-gallery .art-image img{max-height:58px!important}
+}
