@@ -3677,3 +3677,18 @@ body[data-theme="dark"] #bookContentsButton{color:#d2bd91}
     grid-row:3;
   }
 }
+
+
+/* ART BOOK — remove circular browser focus/tap highlight from bookmark tabs */
+.book-bookmark,
+.book-bookmark:hover,
+.book-bookmark:focus,
+.book-bookmark:focus-visible,
+.book-bookmark:active{
+  outline:none!important;
+  -webkit-tap-highlight-color:transparent!important;
+}
+.book-bookmark:focus,
+.book-bookmark:focus-visible{
+  box-shadow:0 3px 7px #0002!important;
+}
