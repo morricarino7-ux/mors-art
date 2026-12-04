@@ -3983,3 +3983,148 @@ body[data-theme="dark"] .book-toc-gallery-heading small{color:#aaa08e}
   .book-toc-gallery-panel{margin-left:12px;margin-right:12px;padding:16px 12px}
   .book-toc-gallery{column-gap:9px}
 }
+
+
+/* ART BOOK TOC — KEEP THE MINIATURE COLLECTION INSIDE THE RIGHT PAGE */
+.book-toc-page{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+  grid-template-rows:minmax(0,1fr)!important;
+  width:100%;
+  height:656px!important;
+  min-height:656px!important;
+  max-height:656px!important;
+  overflow:hidden!important;
+  box-sizing:border-box;
+}
+.book-toc-inner{
+  grid-column:1;
+  grid-row:1;
+  min-width:0;
+  min-height:0;
+  max-height:100%;
+  overflow-y:auto!important;
+  padding:30px clamp(18px,2.4vw,38px)!important;
+  box-sizing:border-box;
+  justify-content:center;
+}
+.book-toc-gallery-panel{
+  grid-column:2;
+  grid-row:1;
+  width:auto;
+  min-width:0;
+  min-height:0;
+  height:auto;
+  max-height:calc(100% - 34px);
+  margin:17px 17px 17px 0!important;
+  padding:12px!important;
+  gap:9px!important;
+  overflow:hidden!important;
+  box-sizing:border-box;
+}
+.book-toc-gallery-heading{
+  flex:0 0 auto;
+  font-size:8px!important;
+  letter-spacing:.12em!important;
+}
+.book-toc-gallery-heading small{font-size:6px!important}
+.book-toc-gallery{
+  display:grid!important;
+  grid-template-columns:repeat(auto-fit,minmax(48px,1fr));
+  grid-auto-rows:minmax(58px,auto);
+  align-content:center;
+  justify-items:center;
+  align-items:center;
+  gap:10px 8px!important;
+  width:100%;
+  min-width:0;
+  min-height:0;
+  flex:1 1 auto;
+  padding:4px!important;
+  overflow-y:auto!important;
+  overflow-x:hidden!important;
+  columns:unset!important;
+  box-sizing:border-box;
+}
+.book-toc-gallery .book-toc-art-card{
+  display:flex!important;
+  align-items:center;
+  justify-content:center;
+  width:100%!important;
+  max-width:100%;
+  min-width:0;
+  margin:0!important;
+  break-inside:avoid;
+}
+.book-toc-gallery .art-image{
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  height:auto!important;
+  min-height:0!important;
+  padding:5px!important;
+  border-width:3px!important;
+  margin:0 auto!important;
+  box-sizing:border-box!important;
+  overflow:hidden!important;
+}
+.book-toc-gallery .art-image > a,
+.book-toc-gallery .art-image > .upcoming-image{
+  display:flex!important;
+  align-items:center;
+  justify-content:center;
+  width:100%!important;
+  height:100%!important;
+  min-height:48px;
+  max-height:76px;
+  overflow:hidden!important;
+  box-sizing:border-box;
+}
+.book-toc-gallery .art-image img{
+  display:block;
+  width:100%!important;
+  height:100%!important;
+  max-height:76px!important;
+  object-fit:contain!important;
+}
+@media(max-width:800px){
+  .book-toc-page{
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+    grid-template-rows:minmax(0,1fr)!important;
+    height:656px!important;
+    min-height:656px!important;
+    max-height:656px!important;
+    overflow:hidden!important;
+  }
+  .book-toc-inner{
+    grid-column:1;
+    grid-row:1;
+    padding:22px 14px!important;
+    overflow-y:auto!important;
+  }
+  .book-toc-gallery-panel{
+    grid-column:2;
+    grid-row:1;
+    margin:12px 12px 12px 0!important;
+    padding:8px!important;
+    max-height:calc(100% - 24px);
+  }
+  .book-toc-gallery{
+    grid-template-columns:repeat(auto-fit,minmax(38px,1fr));
+    gap:7px 5px!important;
+  }
+  .book-toc-gallery .art-image{padding:4px!important;border-width:2px!important}
+  .book-toc-gallery .art-image img{max-height:58px!important}
+}
+@media(max-width:520px){
+  .book-toc-page{
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+  }
+  .book-toc-inner{padding:18px 10px!important}
+  .book-toc-gallery-panel{margin:10px 10px 10px 0!important;padding:6px!important}
+  .book-toc-gallery-heading{font-size:7px!important}
+  .book-toc-gallery-heading small{display:none}
+  .book-toc-gallery{grid-template-columns:repeat(auto-fit,minmax(32px,1fr));gap:5px 4px!important}
+  .book-toc-gallery .art-image{padding:3px!important;border-width:2px!important}
+  .book-toc-gallery .art-image img{max-height:46px!important}
+}
