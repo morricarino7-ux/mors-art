@@ -555,6 +555,11 @@ async function loadProfile() {
     return;
   }
 
+  const behindCanvasButton = $("#behindCanvasButton");
+  if (behindCanvasButton) {
+    behindCanvasButton.hidden = data?.show_behind_canvas === false;
+  }
+
   if (!data) return;
 
   const profileFields = [
