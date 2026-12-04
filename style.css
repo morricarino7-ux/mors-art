@@ -4493,15 +4493,94 @@ body[data-theme="dark"] .book-toc-gallery-heading small{color:#aaa08e}
 }
 
 
-/* TOC: remove the artwork preview and keep the contents page clean. */
-.book-toc-gallery-panel{
-  display:none!important;
-}
+/* TOC: keep the category index on the left and show a panning stamp archive on the right. */
 .book-toc-page{
   grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+  gap:0!important;
 }
 .book-toc-inner{
   grid-column:1!important;
+  min-width:0!important;
+}
+.book-toc-gallery-panel{
+  display:flex!important;
+  grid-column:2!important;
+  min-width:0!important;
+  min-height:0!important;
+  margin:22px 18px 22px 8px!important;
+  padding:16px 12px 12px!important;
+  overflow:hidden!important;
+  border:1px solid #d9d1c1!important;
+  background:linear-gradient(145deg,#eee9dc,#f9f7f0)!important;
+  gap:12px!important;
+}
+.book-toc-gallery{
+  display:flex!important;
+  flex:1 1 auto!important;
+  min-width:0!important;
+  min-height:0!important;
+  height:100%!important;
+  overflow-x:auto!important;
+  overflow-y:hidden!important;
+  columns:unset!important;
+  gap:12px!important;
+  padding:3px 4px 12px!important;
+  scrollbar-width:thin!important;
+  scrollbar-color:#b7a783 transparent!important;
+  cursor:grab;
+  overscroll-behavior-x:contain;
+  touch-action:pan-x pan-y;
+}
+.book-toc-gallery:active{cursor:grabbing}
+.book-toc-stamp-column{
+  display:flex;
+  flex:0 0 clamp(86px,8.2vw,116px);
+  flex-direction:column;
+  align-items:stretch;
+  gap:12px;
+  min-width:0;
+}
+.book-toc-gallery .book-toc-art-card{
+  display:block!important;
+  width:100%!important;
+  margin:0!important;
+  padding:7px!important;
+  break-inside:avoid;
+  border:2px dotted #b9a98b!important;
+  background:#f7f2e7!important;
+  box-shadow:0 3px 9px #4a3b2418!important;
+  clip-path:polygon(0 0,100% 0,100% 100%,0 100%);
+}
+.book-toc-gallery .art-image{
+  width:100%!important;
+  height:auto!important;
+  aspect-ratio:auto!important;
+  padding:0!important;
+  border:0!important;
+  background:transparent!important;
+}
+.book-toc-gallery .art-image>a,
+.book-toc-gallery .art-image>.upcoming-image{
+  display:block!important;
+  width:100%!important;
+  height:auto!important;
+  overflow:hidden!important;
+  background:#e9e2d3!important;
+}
+.book-toc-gallery .art-image img{
+  display:block!important;
+  width:100%!important;
+  height:auto!important;
+  max-height:170px!important;
+  object-fit:contain!important;
+}
+body[data-theme="dark"] .book-toc-gallery-panel{
+  background:linear-gradient(145deg,#26231e,#302c25)!important;
+  border-color:#514b3e!important;
+}
+body[data-theme="dark"] .book-toc-gallery .book-toc-art-card{
+  background:#373126!important;
+  border-color:#a18d66!important;
 }
 
 
@@ -4567,3 +4646,6 @@ body[data-theme="dark"] .book-toc-gallery-heading small{color:#aaa08e}
   .book-spread .book-artwork-page .artwork-social-links a,
   .book-spread .book-artwork-page .artwork-inquiry{font-size:9px!important}
 }
+
+
+/* TOC stamp archive: horizontal wheel panning for desktop users. */
