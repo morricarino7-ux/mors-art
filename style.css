@@ -3065,3 +3065,29 @@ body[data-theme="dark"] .book-page-foot{color:#b9ad96}
   .book-bookmark span{font-size:8px;letter-spacing:.035em}
   .book-spread:before{display:none}
 }
+
+
+/* Open the book from its center seam, like a notebook. */
+@media(min-width:801px){
+  .works-section.is-book-mode{padding-top:76px!important}
+  .book-spread.is-book-opening .book-toc-page{animation:none!important}
+  .book-toc-page::after{
+    content:"";
+    display:none;
+  }
+  .book-spread.is-book-opening .book-toc-page::after{
+    display:block;
+    position:absolute;
+    z-index:6;
+    top:0;
+    right:0;
+    bottom:0;
+    width:50%;
+    pointer-events:none;
+    transform-origin:left center;
+    backface-visibility:hidden;
+    background:linear-gradient(90deg,#00000008,#fff8 8%,#f7f4ec 24%,#e9e4d9 100%);
+    box-shadow:0 0 18px #00000016;
+    animation:notebookTurnNext .4s cubic-bezier(.42,0,.2,1) both;
+  }
+}
