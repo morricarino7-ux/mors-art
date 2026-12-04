@@ -29,6 +29,8 @@
 
   const BUCKET = "portfolio-images";
 
+  let showBehindCanvas = true;
+
   // =========================================
   // HELPERS
   // =========================================
@@ -555,9 +557,7 @@ async function loadProfile() {
     return;
   }
 
-  if (data?.show_behind_canvas === false) {
-    document.querySelectorAll(".behind-canvas-inline").forEach((link) => link.remove());
-  }
+  showBehindCanvas = data?.show_behind_canvas !== false;
 
   if (!data) return;
 
@@ -945,7 +945,7 @@ function renderArtworkInformation(artwork) {
     `);
   }
 
-  if (artwork.show_status && artwork.artwork_status) {
+  if (showBehindCanvas && artwork.show_status && artwork.artwork_status) {
     const status = String(artwork.artwork_status)
       .trim()
       .toLowerCase()
