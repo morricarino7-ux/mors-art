@@ -4491,3 +4491,15 @@ body[data-theme="dark"] .book-toc-gallery-heading small{color:#aaa08e}
     gap:4px!important;
   }
 }
+
+
+/* TOC: remove the artwork preview and keep the contents page clean. */
+.book-toc-gallery-panel{
+  display:none!important;
+}
+.book-toc-page{
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+}
+.book-toc-inner{
+  grid-column:1!important;
+}
