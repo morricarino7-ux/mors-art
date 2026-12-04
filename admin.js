@@ -970,6 +970,54 @@
     setField("bio", data.bio || "");
   }
 
+  async function loadSiteSettings() {
+    const { data, error } = await db
+      .from("site_profile")
+      .select("show_behind_canvas")
+      .limit(1)
+      .maybeSingle();
+
+    if (error) {
+      setStatus("#siteSettingsStatus", error.message, "error");
+      return;
+    }
+
+    const checkbox = $("#siteSettingsForm [name='show_behind_canvas']");
+    if (checkbox) checkbox.checked = data?.show_behind_canvas !== false;
+  }
+
+  async function saveSiteSettings(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const button = form.querySelector('button[type="submit"]');
+    setButtonLoading(button, true, "SAVE SETTINGS");
+    setStatus("#siteSettingsStatus", "Saving settings...");
+
+    try {
+      await ensureAdminUser();
+      const { data: existing, error: readError } = await db
+        .from("site_profile")
+        .select("id")
+        .limit(1)
+        .maybeSingle();
+      if (readError) throw readError;
+
+      const payload = {
+        show_behind_canvas: form.elements.show_behind_canvas.checked
+      };
+      const result = existing?.id
+        ? await db.from("site_profile").update(payload).eq("id", existing.id)
+        : await db.from("site_profile").insert(payload);
+      if (result.error) throw result.error;
+
+      setStatus("#siteSettingsStatus", "Website settings saved successfully!", "success");
+    } catch (error) {
+      setStatus("#siteSettingsStatus", error.message || "Unable to save settings.", "error");
+    } finally {
+      setButtonLoading(button, false, "SAVE SETTINGS");
+    }
+  }
+
   async function saveProfile(event) {
     event.preventDefault();
 
@@ -1259,6 +1307,10 @@
       if (tab === "inquiries") {
         await loadInquiries();
       }
+
+      if (tab === "site-settings") {
+        await loadSiteSettings();
+      }
     });
   });
 
@@ -1409,6 +1461,7 @@
   // =========================================
 
   $("#profileForm")?.addEventListener("submit", saveProfile);
+  $("#siteSettingsForm")?.addEventListener("submit", saveSiteSettings);
 
   // =========================================
   // AUTH STATE CHANGES
