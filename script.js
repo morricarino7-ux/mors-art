@@ -960,16 +960,22 @@ function renderArtworkInformation(artwork) {
     }[status] || "status-default";
 
     information.push(`
-      <div class="artwork-info-item artwork-status-with-story">
+      <div class="artwork-info-item">
         <span>STATUS</span>
-        <div class="artwork-status-line">
-          <strong class="artwork-availability ${statusClass}">
-            ${esc(artwork.artwork_status)}
-          </strong>
-          <a class="behind-canvas-button behind-canvas-inline" href="behind-the-canvas.html?id=${encodeURIComponent(artwork.id)}">
-            BEHIND THE CANVAS <span aria-hidden="true">↗</span>
-          </a>
-        </div>
+        <strong class="artwork-availability ${statusClass}">
+          ${esc(artwork.artwork_status)}
+        </strong>
+      </div>
+    `);
+  }
+
+  if (showBehindCanvas) {
+    information.push(`
+      <div class="artwork-info-item artwork-story-info">
+        <span>MORE ABOUT THIS WORK</span>
+        <a class="behind-canvas-button behind-canvas-inline" href="behind-the-canvas.html?id=${encodeURIComponent(artwork.id)}">
+          BEHIND THE CANVAS <span aria-hidden="true">↗</span>
+        </a>
       </div>
     `);
   }
