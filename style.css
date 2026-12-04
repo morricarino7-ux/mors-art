@@ -4514,3 +4514,22 @@ body[data-theme="dark"] .book-toc-gallery-heading small{color:#aaa08e}
   align-self:stretch!important;
   box-sizing:border-box!important;
 }
+
+
+/* TOC category labels: improve readability without changing other book categories. */
+.book-spread .book-toc-page .book-toc-name{
+  font-size:12px!important;
+  line-height:1.2!important;
+}
+@media(max-width:800px){
+  .book-spread .book-toc-page .book-toc-name{
+    font-size:10px!important;
+    line-height:1.2!important;
+  }
+}
+@media(max-width:520px){
+  .book-spread .book-toc-page .book-toc-name{
+    font-size:9px!important;
+    line-height:1.2!important;
+  }
+}
