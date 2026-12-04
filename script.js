@@ -1376,7 +1376,14 @@ if (workFilters) {
   function renderBookGalleryPreview() {
     if (!bookTocGallery) return;
 
-    const artworks = allArtworks.filter((artwork) => Boolean(artwork.image_path));
+    const artworks = allArtworks.filter((artwork) => {
+      if (!artwork.image_path) return false;
+      const status = normalizeDisplayStatus(artwork.display_status);
+      const category = normalizeCategory(artwork.category);
+      return status !== "upcoming_release"
+        && category !== "study_of_artworks"
+        && category !== "work_in_progress";
+    });
     const stampMarkup = (artwork) => {
       const url = imageUrl(artwork.image_path);
       if (!url) return "";
