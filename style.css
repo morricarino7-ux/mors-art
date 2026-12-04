@@ -3848,18 +3848,28 @@ body[data-theme="dark"] #bookContentsButton{color:#d2bd91}
 }
 
 
-/* ART BOOK — dark-mode neon treatment follows each ribbon's original Day Mode category color. */
+/* ART BOOK — reliable dark-mode neon glow, preserving each category's original Day Mode hue. */
 body[data-theme="dark"] .book-bookmarks .book-bookmark{
-  background:linear-gradient(180deg,
-    color-mix(in srgb,var(--bookmark-color) white 24%),
-    var(--bookmark-color) 58%,
-    color-mix(in srgb,var(--bookmark-color) black 12%))!important;
+  background:var(--bookmark-color)!important;
   color:#fff!important;
-  border:1px solid color-mix(in srgb,var(--bookmark-color) white 58%)!important;
-  box-shadow:0 0 5px color-mix(in srgb,var(--bookmark-color) transparent 25%),
-             0 0 13px color-mix(in srgb,var(--bookmark-color) transparent 38%),
-             0 3px 8px #0009!important;
-  filter:saturate(1.9) brightness(1.18)!important;
+  border:1px solid color-mix(in srgb,var(--bookmark-color),white 62%)!important;
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--bookmark-color),white 25%),
+             0 0 7px 2px var(--bookmark-color),
+             0 0 16px 4px var(--bookmark-color),
+             0 3px 8px #000b!important;
+  filter:saturate(2.1) brightness(1.35)!important;
+}
+body[data-theme="dark"] .book-bookmarks .book-bookmark:hover,
+body[data-theme="dark"] .book-bookmarks .book-bookmark:focus-visible,
+body[data-theme="dark"] .book-bookmarks .book-bookmark.is-active,
+body[data-theme="dark"] .book-bookmarks .book-bookmark.is-current{
+  background:var(--bookmark-color)!important;
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--bookmark-color),white 48%),
+             0 0 9px 3px var(--bookmark-color),
+             0 0 21px 7px var(--bookmark-color),
+             0 0 32px 10px color-mix(in srgb,var(--bookmark-color),transparent 35%),
+             0 4px 12px #000b!important;
+  filter:saturate(2.5) brightness(1.5)!important;
 }
 body[data-theme="dark"] .book-bookmarks .book-bookmark:hover,
 body[data-theme="dark"] .book-bookmarks .book-bookmark:focus-visible,
