@@ -3790,30 +3790,29 @@ body[data-theme="dark"] #bookContentsButton{color:#d2bd91}
   pointer-events:none!important;
 }
 
-/* FINAL FIX — remove the square active outline; use the logo as the category marker. */
+
+/* ART BOOK — replace the active white square outline with a logo indicator only on hover/selection. */
+.book-bookmarks .book-bookmark{
+  position:relative!important;
+}
 .book-bookmarks .book-bookmark.is-active,
 .book-bookmarks .book-bookmark.is-current,
 .book-bookmarks .book-bookmark:hover,
 .book-bookmarks .book-bookmark:focus-visible{
   outline:none!important;
-  box-shadow:2px 2px 5px #0002!important;
+  box-shadow:0 5px 14px #0004!important;
 }
 .book-bookmarks .book-bookmark.is-active::after,
-.book-bookmarks .book-bookmark.is-current::after{
-  content:none!important;
-  display:none!important;
-}
-.book-bookmarks .book-bookmark.is-active::before,
-.book-bookmarks .book-bookmark.is-current::before,
-.book-bookmarks .book-bookmark:hover::before,
-.book-bookmarks .book-bookmark:focus-visible::before{
+.book-bookmarks .book-bookmark.is-current::after,
+.book-bookmarks .book-bookmark:hover::after,
+.book-bookmarks .book-bookmark:focus-visible::after{
   content:""!important;
+  display:block!important;
   position:absolute!important;
   top:5px!important;
   right:5px!important;
   width:13px!important;
   height:13px!important;
-  display:block!important;
   border:0!important;
   border-radius:0!important;
   box-shadow:none!important;
@@ -3821,4 +3820,8 @@ body[data-theme="dark"] #bookContentsButton{color:#d2bd91}
   -webkit-mask:url("https://dkzfznznpmcgtqcglgni.supabase.co/storage/v1/object/public/portfolio-images/06a9c57e-c355-458b-a15b-ec9629ea1e18/branding/output-onlinepngtools%20(1).png") center / contain no-repeat;
   mask:url("https://dkzfznznpmcgtqcglgni.supabase.co/storage/v1/object/public/portfolio-images/06a9c57e-c355-458b-a15b-ec9629ea1e18/branding/output-onlinepngtools%20(1).png") center / contain no-repeat;
   pointer-events:none!important;
+}
+.book-bookmarks .book-bookmark::before{
+  content:none!important;
+  display:none!important;
 }
