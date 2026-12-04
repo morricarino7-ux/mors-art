@@ -1381,6 +1381,8 @@ if (workFilters) {
       const status = normalizeDisplayStatus(artwork.display_status);
       const category = normalizeCategory(artwork.category);
       return status !== "upcoming_release"
+        && status !== "study_of_artworks"
+        && status !== "work_in_progress"
         && category !== "study_of_artworks"
         && category !== "work_in_progress";
     });
