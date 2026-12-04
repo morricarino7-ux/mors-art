@@ -3701,3 +3701,35 @@ body[data-theme="dark"] #bookContentsButton{color:#d2bd91}
 @media (min-width:801px){
   .book-artwork-meta{font-size:11px!important;}
 }
+
+
+/* ART BOOK — hard reset any circular button hover/focus decoration on bookmark numbers */
+.book-bookmarks .book-bookmark,
+.book-bookmarks .book-bookmark:hover,
+.book-bookmarks .book-bookmark:focus,
+.book-bookmarks .book-bookmark:focus-visible,
+.book-bookmarks .book-bookmark:active,
+.book-bookmarks .book-bookmark.is-active,
+.book-bookmarks .book-bookmark.is-current{
+  appearance:none!important;
+  -webkit-appearance:none!important;
+  border-radius:0!important;
+  outline:0!important;
+  box-shadow:2px 2px 5px #0002!important;
+}
+.book-bookmarks .book-bookmark span,
+.book-bookmarks .book-bookmark span:hover,
+.book-bookmarks .book-bookmark span:focus{
+  border:0!important;
+  border-radius:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  background:transparent!important;
+}
+.book-bookmarks .book-bookmark::before,
+.book-bookmarks .book-bookmark::after,
+.book-bookmarks .book-bookmark span::before,
+.book-bookmarks .book-bookmark span::after{
+  border-radius:0!important;
+  box-shadow:none!important;
+}
