@@ -4128,3 +4128,74 @@ body[data-theme="dark"] .book-toc-gallery-heading small{color:#aaa08e}
   .book-toc-gallery .art-image{padding:3px!important;border-width:2px!important}
   .book-toc-gallery .art-image img{max-height:46px!important}
 }
+
+
+/* TOC refinement: move the TOC scrollbar to the center seam and use true masonry columns */
+.book-toc-inner{
+  padding-right:0!important;
+  margin-right:0!important;
+  scrollbar-gutter:stable;
+  scrollbar-width:thin;
+}
+.book-toc-inner::-webkit-scrollbar{
+  width:6px!important;
+}
+.book-toc-inner::-webkit-scrollbar-track{
+  background:transparent!important;
+}
+.book-toc-inner::-webkit-scrollbar-thumb{
+  background:rgba(130,115,92,.48)!important;
+  border-radius:10px!important;
+}
+.book-toc-gallery{
+  display:block!important;
+  columns:3!important;
+  column-gap:7px!important;
+  column-fill:balance;
+  overflow-y:auto!important;
+  overflow-x:hidden!important;
+  padding:4px 2px!important;
+}
+.book-toc-gallery .book-toc-art-card{
+  display:inline-block!important;
+  width:100%!important;
+  margin:0 0 7px!important;
+  break-inside:avoid!important;
+  vertical-align:top;
+}
+.book-toc-gallery .art-image{
+  display:block!important;
+  width:100%!important;
+  height:auto!important;
+  padding:4px!important;
+  border-width:2px!important;
+  overflow:hidden!important;
+}
+.book-toc-gallery .art-image > a,
+.book-toc-gallery .art-image > .upcoming-image{
+  display:block!important;
+  width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  overflow:hidden!important;
+}
+.book-toc-gallery .art-image img{
+  display:block!important;
+  width:100%!important;
+  height:auto!important;
+  max-height:82px!important;
+  object-fit:contain!important;
+}
+@media(max-width:800px){
+  .book-toc-inner{padding-right:0!important}
+  .book-toc-gallery{columns:2!important;column-gap:5px!important}
+  .book-toc-gallery .art-image img{max-height:62px!important}
+}
+@media(max-width:520px){
+  .book-toc-inner{padding-right:0!important}
+  .book-toc-gallery{columns:2!important;column-gap:4px!important}
+  .book-toc-gallery .book-toc-art-card{margin-bottom:5px!important}
+  .book-toc-gallery .art-image{padding:3px!important}
+  .book-toc-gallery .art-image img{max-height:48px!important}
+}
