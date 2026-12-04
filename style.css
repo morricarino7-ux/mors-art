@@ -3819,3 +3819,30 @@ body[data-theme="dark"] #bookContentsButton{color:#d2bd91}
 .book-bookmarks .book-bookmark.is-current{
   box-shadow:2px 2px 5px #0002!important;
 }
+
+
+/* ART BOOK — show the actual theme-toggle logo on selected + hovered bookmarks.
+   Keep the ribbon itself unchanged and remove the square mask/background artifact. */
+.book-bookmarks .book-bookmark.is-active > span,
+.book-bookmarks .book-bookmark.is-current > span,
+.book-bookmarks .book-bookmark:hover > span,
+.book-bookmarks .book-bookmark:focus-visible > span{
+  display:block!important;
+  width:17px!important;
+  height:17px!important;
+  min-width:17px!important;
+  min-height:17px!important;
+  padding:0!important;
+  font-size:0!important;
+  line-height:0!important;
+  color:transparent!important;
+  text-indent:-9999px!important;
+  background:transparent url("https://dkzfznznpmcgtqcglgni.supabase.co/storage/v1/object/public/portfolio-images/06a9c57e-c355-458b-a15b-ec9629ea1e18/branding/output-onlinepngtools%20(1).png") center / contain no-repeat!important;
+  -webkit-mask:none!important;
+  mask:none!important;
+  border:0!important;
+  border-radius:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  transform:none!important;
+}
