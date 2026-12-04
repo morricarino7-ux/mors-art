@@ -3760,3 +3760,27 @@ body[data-theme="dark"] #bookContentsButton{color:#d2bd91}
 .book-artwork-meta{
   text-transform:uppercase!important;
 }
+
+
+/* ART BOOK category ribbons — use the theme-toggle logo as a darker adaptive mark */
+.book-bookmarks .book-bookmark{
+  display:grid!important;
+  place-items:center!important;
+}
+.book-bookmarks .book-bookmark .book-bookmark-logo{
+  display:block!important;
+  width:17px!important;
+  height:17px!important;
+  writing-mode:initial!important;
+  transform:none!important;
+  background-color:color-mix(in srgb,var(--bookmark-color) 58%,#000)!important;
+  -webkit-mask-image:url("https://dkzfznznpmcgtqcglgni.supabase.co/storage/v1/object/public/portfolio-images/06a9c57e-c355-458b-a15b-ec9629ea1e18/branding/output-onlinepngtools%20(1).png");
+  mask-image:url("https://dkzfznznpmcgtqcglgni.supabase.co/storage/v1/object/public/portfolio-images/06a9c57e-c355-458b-a15b-ec9629ea1e18/branding/output-onlinepngtools%20(1).png");
+  -webkit-mask-repeat:no-repeat;
+  mask-repeat:no-repeat;
+  -webkit-mask-position:center;
+  mask-position:center;
+  -webkit-mask-size:contain;
+  mask-size:contain;
+  pointer-events:none;
+}
