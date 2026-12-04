@@ -4505,22 +4505,12 @@ body[data-theme="dark"] .book-toc-gallery-heading small{color:#aaa08e}
 }
 
 
-/* TOC only: restore the beige outer-book frame along the bottom edge. */
+/* TOC: match the exact page bounds and beige frame spacing used by artwork categories. */
 .book-spread:has(.book-toc-page:not([hidden])) .book-toc-page{
-  height:calc(100% - 12px)!important;
+  height:100%!important;
   min-height:0!important;
-  align-self:start!important;
-}
-@media(max-width:800px){
-  .book-spread:has(.book-toc-page:not([hidden])) .book-toc-page{
-    height:auto!important;
-    min-height:682px!important;
-    margin-bottom:8px!important;
-  }
-}
-@media(max-width:520px){
-  .book-spread:has(.book-toc-page:not([hidden])) .book-toc-page{
-    min-height:682px!important;
-    margin-bottom:8px!important;
-  }
+  max-height:none!important;
+  margin:0!important;
+  align-self:stretch!important;
+  box-sizing:border-box!important;
 }
