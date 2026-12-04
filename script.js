@@ -555,6 +555,10 @@ async function loadProfile() {
     return;
   }
 
+  if (data?.show_behind_canvas === false) {
+    document.querySelectorAll(".behind-canvas-inline").forEach((link) => link.remove());
+  }
+
   if (!data) return;
 
   const profileFields = [
