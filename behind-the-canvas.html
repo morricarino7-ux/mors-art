@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f4ec">
+  <title>Behind the Canvas | MORS ART</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="behind-canvas-page">
+  <header class="site-header">
+    <a class="wordmark site-logo" href="index.html">MORS ART<span>.</span></a>
+    <button class="theme-toggle-logo" id="themeToggle" type="button" aria-label="Switch theme" title="Switch theme">
+      <img src="https://dkzfznznpmcgtqcglgni.supabase.co/storage/v1/object/public/portfolio-images/06a9c57e-c355-458b-a15b-ec9629ea1e18/branding/output-onlinepngtools%20(1).png" alt="Toggle light and dark mode" class="site-logo-img">
+    </button>
+  </header>
+  <main>
+    <a class="behind-canvas-back" href="index.html#works" id="behindCanvasBack">← BACK TO WHERE YOU CAME FROM</a>
+    <p class="behind-canvas-kicker">MORS ART / THE STORIES BEHIND THE WORK</p>
+    <h1 class="behind-canvas-title">Behind the <em>Canvas.</em></h1>
+    <p class="behind-canvas-intro">Every artwork begins somewhere: an idea, a question, a memory, or a moment worth keeping. This is where the process and the stories behind the finished work will live.</p>
+    <p class="behind-canvas-note">A closer look is coming soon. Short studio videos, creative process notes, and selected private resources will be added here.</p>
+  </main>
+  <script>
+    (function () {
+      const body = document.body;
+      const toggle = document.getElementById("themeToggle");
+      let theme = "light";
+      try { theme = localStorage.getItem("mors-art-theme") || "light"; } catch (_) {}
+      function applyTheme(value) {
+        theme = value === "dark" ? "dark" : "light";
+        body.setAttribute("data-theme", theme);
+        try { localStorage.setItem("mors-art-theme", theme); } catch (_) {}
+      }
+      applyTheme(theme);
+      toggle?.addEventListener("click", () => applyTheme(theme === "dark" ? "light" : "dark"));
+      const back = document.getElementById("behindCanvasBack");
+      back?.addEventListener("click", (event) => {
+        if (document.referrer && new URL(document.referrer).origin === location.origin && history.length > 1) {
+          event.preventDefault();
+          history.back();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
