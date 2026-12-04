@@ -3655,3 +3655,25 @@ body[data-theme="dark"] .book-return-contents{color:#d2bd91}
 }
 body[data-theme="dark"] .book-contents-heading{color:#d0b477}
 body[data-theme="dark"] #bookContentsButton{color:#d2bd91}
+
+
+/* Restore the intended two-page artwork spread: image on the left leaf,
+   description/details on the right leaf, with the collection label above. */
+@media (min-width:801px){
+  .book-artwork-page .book-artwork-running-head{
+    grid-column:2;
+    grid-row:1;
+  }
+  .book-artwork-page .book-image-page{
+    grid-column:1;
+    grid-row:2;
+  }
+  .book-artwork-page .book-details-page{
+    grid-column:2;
+    grid-row:2;
+  }
+  .book-artwork-page .book-navigation{
+    grid-column:1 / -1;
+    grid-row:3;
+  }
+}
