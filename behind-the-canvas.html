@@ -9,6 +9,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
 </head>
 <body class="behind-canvas-page">
   <header class="site-header">
@@ -17,33 +19,82 @@
       <img src="https://dkzfznznpmcgtqcglgni.supabase.co/storage/v1/object/public/portfolio-images/06a9c57e-c355-458b-a15b-ec9629ea1e18/branding/output-onlinepngtools%20(1).png" alt="Toggle light and dark mode" class="site-logo-img">
     </button>
   </header>
-  <main>
+  <main class="behind-canvas-main">
     <a class="behind-canvas-back" href="index.html#works" id="behindCanvasBack">← BACK TO WHERE YOU CAME FROM</a>
     <p class="behind-canvas-kicker">MORS ART / THE STORIES BEHIND THE WORK</p>
-    <h1 class="behind-canvas-title">Behind the <em>Canvas.</em></h1>
-    <p class="behind-canvas-intro">Every artwork begins somewhere: an idea, a question, a memory, or a moment worth keeping. This is where the process and the stories behind the finished work will live.</p>
-    <p class="behind-canvas-note">A closer look is coming soon. Short studio videos, creative process notes, and selected private resources will be added here.</p>
+    <p class="behind-canvas-loading" id="behindCanvasLoading">Loading artwork details...</p>
+    <section class="behind-canvas-artwork" id="behindCanvasArtwork" hidden>
+      <div class="behind-canvas-artwork-image" id="behindCanvasImage"></div>
+      <div class="behind-canvas-artwork-copy">
+        <p class="behind-canvas-artwork-meta" id="behindCanvasMeta"></p>
+        <h1 class="behind-canvas-title" id="behindCanvasTitle"></h1>
+        <p class="behind-canvas-intro" id="behindCanvasDescription"></p>
+        <div class="behind-canvas-note">
+          <strong>THE STORY BEHIND THIS WORK</strong>
+          <p>Studio videos, process notes, and selected private resources for this artwork will be added here.</p>
+        </div>
+      </div>
+    </section>
+    <p class="behind-canvas-error" id="behindCanvasError" hidden>This artwork could not be found.</p>
   </main>
   <script>
     (function () {
-      const body = document.body;
-      const toggle = document.getElementById("themeToggle");
+      const $ = (selector) => document.querySelector(selector);
+      const cfg = window.MORS_CONFIG || {};
+      const client = window.supabase && cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY
+        ? window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY)
+        : null;
+      const params = new URLSearchParams(location.search);
+      const artworkId = params.get("id");
+      const toggle = $("#themeToggle");
       let theme = "light";
       try { theme = localStorage.getItem("mors-art-theme") || "light"; } catch (_) {}
       function applyTheme(value) {
         theme = value === "dark" ? "dark" : "light";
-        body.setAttribute("data-theme", theme);
+        document.body.setAttribute("data-theme", theme);
         try { localStorage.setItem("mors-art-theme", theme); } catch (_) {}
       }
       applyTheme(theme);
       toggle?.addEventListener("click", () => applyTheme(theme === "dark" ? "light" : "dark"));
-      const back = document.getElementById("behindCanvasBack");
-      back?.addEventListener("click", (event) => {
+
+      $("#behindCanvasBack")?.addEventListener("click", (event) => {
         if (document.referrer && new URL(document.referrer).origin === location.origin && history.length > 1) {
           event.preventDefault();
           history.back();
         }
       });
+
+      async function loadArtwork() {
+        if (!client || !artworkId) {
+          $("#behindCanvasLoading").hidden = true;
+          $("#behindCanvasError").hidden = false;
+          return;
+        }
+        const { data, error } = await client.from("artworks")
+          .select("id,title,category,medium,dimensions,year,description,image_alt,image_path,display_status")
+          .eq("id", artworkId)
+          .maybeSingle();
+        $("#behindCanvasLoading").hidden = true;
+        if (error || !data) {
+          $("#behindCanvasError").hidden = false;
+          return;
+        }
+        $("#behindCanvasTitle").textContent = data.title || "Untitled";
+        $("#behindCanvasMeta").textContent = [data.category, data.medium, data.dimensions, data.year].filter(Boolean).join(" · ");
+        $("#behindCanvasDescription").textContent = data.description || data.image_alt || "The story and creative process behind this artwork will be shared here.";
+        if (data.image_path) {
+          const { data: imageData } = client.storage.from("portfolio-images").getPublicUrl(data.image_path);
+          if (imageData?.publicUrl) {
+            const img = document.createElement("img");
+            img.src = imageData.publicUrl;
+            img.alt = data.image_alt || data.title || "Artwork";
+            $("#behindCanvasImage").appendChild(img);
+          }
+        }
+        $("#behindCanvasArtwork").hidden = false;
+        document.title = (data.title || "Artwork") + " — Behind the Canvas | MORS ART";
+      }
+      loadArtwork();
     })();
   </script>
 </body>
