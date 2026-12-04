@@ -1338,11 +1338,8 @@ if (workFilters) {
   function renderBookGalleryPreview() {
     if (!bookTocGallery) return;
 
-    const artworks = allArtworks
-      .filter((artwork) => Boolean(artwork.image_path))
-      .slice(0, 20);
-
-    bookTocGallery.innerHTML = artworks.map((artwork) => {
+    const artworks = allArtworks.filter((artwork) => Boolean(artwork.image_path));
+    const stampMarkup = (artwork) => {
       const url = imageUrl(artwork.image_path);
       if (!url) return "";
 
@@ -1355,7 +1352,12 @@ if (workFilters) {
       return `<article class="art-card book-toc-art-card status-${esc(status)}" data-artwork-id="${esc(artwork.id)}" data-category="${esc(category)}" data-display-status="${esc(status)}">
         <div class="art-image">${imageMarkup}</div>
       </article>`;
-    }).join("");
+    };
+    const columns = [];
+    for (let i = 0; i < artworks.length; i += 3) columns.push(artworks.slice(i, i + 3));
+    bookTocGallery.innerHTML = columns.map((column) =>
+      `<div class="book-toc-stamp-column">${column.map(stampMarkup).join("")}</div>`
+    ).join("");
 
     applyPicturePaletteToFrames(bookTocGallery);
   }
