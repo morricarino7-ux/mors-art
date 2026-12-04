@@ -1445,7 +1445,12 @@ if (workFilters) {
     worksModeToggle?.querySelector('[data-mode-label="book"]')?.classList.toggle("is-active", isBookMode);
     if (artBookView) artBookView.hidden = !isBookMode;
     if (workFilters) workFilters.hidden = isBookMode;
-    if (isBookMode) bookSpread?.classList.remove("is-book-opening");
+    if (isBookMode) {
+      bookSpread?.classList.remove("is-book-opening");
+      void bookSpread?.offsetWidth;
+      bookSpread?.classList.add("is-book-opening");
+      window.setTimeout(() => bookSpread?.classList.remove("is-book-opening"), 420);
+    }
     const grid = $("#artGrid");
     if (grid) grid.hidden = isBookMode;
     if (isBookMode) {
