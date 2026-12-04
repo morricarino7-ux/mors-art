@@ -4503,3 +4503,24 @@ body[data-theme="dark"] .book-toc-gallery-heading small{color:#aaa08e}
 .book-toc-inner{
   grid-column:1!important;
 }
+
+
+/* TOC only: restore the beige outer-book frame along the bottom edge. */
+.book-spread:has(.book-toc-page:not([hidden])) .book-toc-page{
+  height:calc(100% - 12px)!important;
+  min-height:0!important;
+  align-self:start!important;
+}
+@media(max-width:800px){
+  .book-spread:has(.book-toc-page:not([hidden])) .book-toc-page{
+    height:auto!important;
+    min-height:682px!important;
+    margin-bottom:8px!important;
+  }
+}
+@media(max-width:520px){
+  .book-spread:has(.book-toc-page:not([hidden])) .book-toc-page{
+    min-height:682px!important;
+    margin-bottom:8px!important;
+  }
+}
