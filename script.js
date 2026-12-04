@@ -558,6 +558,7 @@ async function loadProfile() {
   }
 
   showBehindCanvas = data?.show_behind_canvas !== false;
+  if (allArtworks.length) renderArtworkGrid(selectedArtworkFilter);
 
   if (!data) return;
 
