@@ -1347,7 +1347,7 @@ if (workFilters) {
     }).join("");
     bookBookmarks.innerHTML = bookCategoryFilters.map((item) => {
       const count = getBookArtworks(item.value);
-      return `<button type="button" class="book-bookmark" data-book-category="${esc(item.value)}" style="--bookmark-color:${getBookCategoryColor(item.value)}" title="${esc(item.label)} (${count.length})" aria-label="Open ${esc(item.label)} category" ${count.length ? "" : "disabled"}><span>${esc(item.label.replace("ALL WORKS", "ALL"))}</span></button>`;
+      return `<button type="button" class="book-bookmark" data-book-category="${esc(item.value)}" style="--bookmark-color:${getBookCategoryColor(item.value)}" title="${esc(item.label)} (${count.length})" aria-label="Open ${esc(item.label)} category" ${count.length ? "" : "disabled"}><span>${String(bookCategoryFilters.indexOf(item) + 1).padStart(2, "0")}</span></button>`;
     }).join("");
   }
 
@@ -1424,16 +1424,9 @@ if (workFilters) {
     if (bookShowingContents || bookIsTurning) return;
     const nextIndex = bookArtworkIndex + direction;
     if (nextIndex < 0 || nextIndex >= getBookArtworks().length) return;
-    bookIsTurning = true;
-    bookSpread?.classList.remove("is-turning-next", "is-turning-previous");
-    void bookSpread?.offsetWidth;
     bookArtworkIndex = nextIndex;
     renderBookArtwork();
-    bookSpread?.classList.add(direction > 0 ? "is-turning-next" : "is-turning-previous");
-    window.setTimeout(() => {
-      bookSpread?.classList.remove("is-turning-next", "is-turning-previous");
-      bookIsTurning = false;
-    }, 460);
+    bookIsTurning = false;
   }
 
   function setBookMode(enabled) {
@@ -1445,12 +1438,6 @@ if (workFilters) {
     worksModeToggle?.querySelector('[data-mode-label="book"]')?.classList.toggle("is-active", isBookMode);
     if (artBookView) artBookView.hidden = !isBookMode;
     if (workFilters) workFilters.hidden = isBookMode;
-    if (isBookMode) {
-      bookSpread?.classList.remove("is-book-opening");
-      void bookSpread?.offsetWidth;
-      bookSpread?.classList.add("is-book-opening");
-      window.setTimeout(() => bookSpread?.classList.remove("is-book-opening"), 420);
-    }
     const grid = $("#artGrid");
     if (grid) grid.hidden = isBookMode;
     if (isBookMode) {
