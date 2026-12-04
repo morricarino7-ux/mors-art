@@ -3869,3 +3869,117 @@ body[data-theme="dark"] .book-bookmarks .book-bookmark.is-current{
     0 4px 12px #0009!important;
   filter:saturate(1.55) brightness(1.24)!important;
 }
+
+
+/* ART BOOK — TABLE OF CONTENTS FACING-PAGE MASONRY PREVIEW */
+.book-toc-page{
+  grid-template-columns:minmax(260px,.82fr) minmax(0,1.18fr)!important;
+  align-items:stretch;
+}
+.book-toc-inner{
+  min-width:0;
+  overflow-y:auto;
+  scrollbar-width:thin;
+}
+.book-toc-gallery-panel{
+  min-width:0;
+  min-height:0;
+  margin:22px 22px 22px 0;
+  padding:22px 18px 18px;
+  border:1px solid #d9d1c1;
+  background:linear-gradient(145deg,#eee9dc,#f9f7f0);
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+}
+.book-toc-gallery-heading{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  color:#8f7953;
+  font-size:9px;
+  font-weight:700;
+  letter-spacing:.16em;
+  flex:0 0 auto;
+}
+.book-toc-gallery-heading small{
+  color:#a49a88;
+  font-size:7px;
+  letter-spacing:.12em;
+}
+.book-toc-gallery{
+  min-height:0;
+  flex:1 1 auto;
+  overflow-y:auto;
+  columns:2;
+  column-gap:13px;
+  scrollbar-width:thin;
+  scrollbar-color:#b7a783 transparent;
+  padding:2px 5px 10px 2px;
+  align-content:start;
+}
+.book-toc-gallery .book-toc-art-card{
+  display:inline-flex;
+  width:100%;
+  margin:0 0 14px;
+  break-inside:avoid;
+  page-break-inside:avoid;
+}
+.book-toc-gallery .art-image{
+  width:100%;
+  height:auto;
+  aspect-ratio:auto;
+}
+.book-toc-gallery .art-image > a,
+.book-toc-gallery .art-image > .upcoming-image{
+  display:block;
+  width:100%;
+  height:auto;
+  overflow:hidden;
+}
+.book-toc-gallery .art-image img{
+  display:block;
+  width:100%;
+  height:auto;
+  max-height:250px;
+  object-fit:contain;
+}
+.book-toc-gallery .art-image > a img{
+  transition:transform .35s ease;
+}
+.book-toc-gallery .art-card:hover .art-image > a img{
+  transform:scale(1.035);
+}
+body[data-theme="dark"] .book-toc-gallery-panel{
+  background:linear-gradient(145deg,#26231e,#302c25);
+  border-color:#514b3e;
+}
+body[data-theme="dark"] .book-toc-gallery-heading{color:#e0c58e}
+body[data-theme="dark"] .book-toc-gallery-heading small{color:#aaa08e}
+@media(max-width:760px){
+  .book-toc-page{
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:auto minmax(250px,auto);
+    height:auto!important;
+    min-height:0!important;
+    overflow:visible!important;
+  }
+  .book-toc-inner{
+    overflow:visible;
+    padding-bottom:22px;
+  }
+  .book-toc-gallery-panel{
+    margin:0 18px 22px;
+    min-height:270px;
+    max-height:420px;
+  }
+  .book-toc-gallery{
+    columns:2;
+  }
+}
+@media(max-width:420px){
+  .book-toc-gallery-panel{margin-left:12px;margin-right:12px;padding:16px 12px}
+  .book-toc-gallery{column-gap:9px}
+}
