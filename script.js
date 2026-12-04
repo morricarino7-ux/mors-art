@@ -1433,7 +1433,7 @@ if (workFilters) {
     window.setTimeout(() => {
       bookSpread?.classList.remove("is-turning-next", "is-turning-previous");
       bookIsTurning = false;
-    }, 380);
+    }, 460);
   }
 
   function setBookMode(enabled) {
