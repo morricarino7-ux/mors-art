@@ -3741,3 +3741,9 @@ body[data-theme="dark"] #bookContentsButton{color:#d2bd91}
   overscroll-behavior:contain;
 }
 .book-image-caption::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+
+/* Art Book — justify the artwork description text for a clean book-page layout. */
+.book-details-page .book-artwork-description{
+  text-align:justify!important;
+  text-justify:inter-word;
+}
