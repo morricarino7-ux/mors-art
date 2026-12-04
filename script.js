@@ -1346,7 +1346,7 @@ if (workFilters) {
     }).join("");
     bookBookmarks.innerHTML = bookCategoryFilters.map((item) => {
       const count = getBookArtworks(item.value);
-      return `<button type="button" class="book-bookmark" data-book-category="${esc(item.value)}" data-tooltip="${esc(item.label)}" style="--bookmark-color:${getBookCategoryColor(item.value)}" title="${esc(item.label)} (${count.length})" aria-label="Open ${esc(item.label)} category" ${count.length ? "" : "disabled"}><span>${String(bookCategoryFilters.indexOf(item) + 1).padStart(2, "0")}</span></button>`;
+      return `<button type="button" class="book-bookmark" data-book-category="${esc(item.value)}" data-tooltip="${esc(item.label)}" style="--bookmark-color:${getBookCategoryColor(item.value)}" title="${esc(item.label)} (${count.length})" aria-label="Open ${esc(item.label)} category" ${count.length ? "" : "disabled"}><span class="book-bookmark-logo" aria-hidden="true"></span></button>`;
     }).join("");
   }
 
