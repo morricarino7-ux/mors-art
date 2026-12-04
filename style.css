@@ -4403,3 +4403,46 @@ body[data-theme="dark"] .book-toc-gallery-heading small{color:#aaa08e}
   .book-toc-item{padding:3px 0!important}
   .book-toc-name{font-size:7px!important}
 }
+
+
+/* TOC — tighten heading rhythm and give the category list breathing room from the book's center seam. */
+.book-contents-heading{
+  margin-bottom:20px!important;
+}
+.book-page-eyebrow{
+  margin-bottom:20px!important;
+}
+.book-toc-intro{
+  margin-top:20px!important;
+  margin-bottom:12px!important;
+}
+.book-toc-list{
+  width:auto!important;
+  margin-right:clamp(18px,2.2vw,30px)!important;
+}
+@media(max-width:800px){
+  .book-contents-heading,
+  .book-page-eyebrow{
+    margin-bottom:14px!important;
+  }
+  .book-toc-intro{
+    margin-top:14px!important;
+    margin-bottom:9px!important;
+  }
+  .book-toc-list{
+    margin-right:14px!important;
+  }
+}
+@media(max-width:520px){
+  .book-contents-heading,
+  .book-page-eyebrow{
+    margin-bottom:10px!important;
+  }
+  .book-toc-intro{
+    margin-top:10px!important;
+    margin-bottom:8px!important;
+  }
+  .book-toc-list{
+    margin-right:10px!important;
+  }
+}
