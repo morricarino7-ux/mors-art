@@ -3695,3 +3695,9 @@ body[data-theme="dark"] #bookContentsButton{color:#d2bd91}
 .book-bookmark:focus-visible{
   box-shadow:0 3px 7px #0002!important;
 }
+
+
+/* ART BOOK — desktop artwork metadata (medium, dimensions, date) */
+@media (min-width:801px){
+  .book-artwork-meta{font-size:16px!important;}
+}
