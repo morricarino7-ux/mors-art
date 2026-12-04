@@ -1463,6 +1463,46 @@ if (workFilters) {
     const button = event.target.closest("[data-book-category]");
     if (button && !button.disabled) selectBookCategory(button.dataset.bookCategory);
   });
+  // Floating mini category preview: rendered outside the book so no page container clips it.
+  let bookCategoryPreview = null;
+  const hideBookCategoryPreview = () => {
+    bookCategoryPreview?.remove();
+    bookCategoryPreview = null;
+  };
+  bookBookmarks?.addEventListener("pointerover", (event) => {
+    const tab = event.target.closest("[data-book-category]");
+    if (!tab || tab.disabled || event.relatedTarget?.closest?.("[data-book-category]") === tab) return;
+    hideBookCategoryPreview();
+    const preview = document.createElement("div");
+    preview.className = "book-category-hover-preview";
+    preview.textContent = tab.dataset.tooltip || tab.title || tab.getAttribute("aria-label") || "Category";
+    document.body.appendChild(preview);
+    bookCategoryPreview = preview;
+    const rect = tab.getBoundingClientRect();
+    const previewRect = preview.getBoundingClientRect();
+    const left = Math.min(Math.max(12, rect.left + rect.width / 2 - previewRect.width / 2), window.innerWidth - previewRect.width - 12);
+    const top = Math.max(12, rect.bottom + 10);
+    preview.style.left = left + "px";
+    preview.style.top = top + "px";
+  });
+  bookBookmarks?.addEventListener("pointerout", (event) => {
+    if (event.target.closest("[data-book-category]") && !event.relatedTarget?.closest?.("[data-book-category]")) hideBookCategoryPreview();
+  });
+  bookBookmarks?.addEventListener("focusin", (event) => {
+    const tab = event.target.closest("[data-book-category]");
+    if (!tab || tab.disabled) return;
+    hideBookCategoryPreview();
+    const preview = document.createElement("div");
+    preview.className = "book-category-hover-preview";
+    preview.textContent = tab.dataset.tooltip || tab.title || "Category";
+    document.body.appendChild(preview);
+    bookCategoryPreview = preview;
+    const rect = tab.getBoundingClientRect();
+    preview.style.left = Math.min(Math.max(12, rect.left + rect.width / 2 - preview.offsetWidth / 2), window.innerWidth - preview.offsetWidth - 12) + "px";
+    preview.style.top = Math.max(12, rect.bottom + 10) + "px";
+  });
+  bookBookmarks?.addEventListener("focusout", hideBookCategoryPreview);
+  window.addEventListener("scroll", hideBookCategoryPreview, { passive: true });
   window.addEventListener("resize", () => { if (isBookMode && !bookShowingContents) fitBookDescription(); }, { passive: true });
   bookSpread?.addEventListener("keydown", (event) => {
     if (event.key === "ArrowRight") { event.preventDefault(); turnBookPage(1); }
