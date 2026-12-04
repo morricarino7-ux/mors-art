@@ -4669,3 +4669,26 @@ body[data-theme="dark"] .behind-canvas-button:hover{background:#b99a54;color:#17
 body[data-theme="dark"] .behind-canvas-intro,body[data-theme="dark"] .behind-canvas-note{color:#b9b1a4}
 body[data-theme="dark"] .behind-canvas-note{border-color:#49443a}
 @media(max-width:700px){.behind-canvas-action{margin:0 0 20px}.behind-canvas-button{font-size:9px;padding:11px 13px}.behind-canvas-page main{width:calc(100% - 36px);padding:52px 0}.behind-canvas-back{margin-bottom:42px}.behind-canvas-note{margin-top:48px}}
+
+
+/* Artwork-specific Behind the Canvas action beside the status detail */
+.artwork-status-with-story{grid-column:1/-1}
+.artwork-status-line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.behind-canvas-inline{font-size:8px;letter-spacing:.12em;padding:7px 10px;white-space:nowrap}
+body[data-theme="dark"] .artwork-status-line .behind-canvas-button{color:#765f35;border-color:#b99a54}
+body[data-theme="dark"] .artwork-status-line .behind-canvas-button:hover{color:#fff;background:#b99a54}
+.behind-canvas-main{width:min(1120px,calc(100% - 48px));margin:0 auto;flex:1;padding:70px 0}
+.behind-canvas-artwork{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,70px);align-items:center;margin-top:30px}
+.behind-canvas-artwork-image{background:#e9e5dc;min-height:280px;display:grid;place-items:center}
+.behind-canvas-artwork-image img{display:block;width:100%;max-height:680px;object-fit:contain}
+.behind-canvas-artwork-copy{min-width:0}
+.behind-canvas-artwork-meta{font-size:9px;letter-spacing:.14em;color:#9a8050;text-transform:uppercase;line-height:1.8}
+.behind-canvas-artwork-copy .behind-canvas-title{font-size:clamp(36px,5vw,64px);overflow-wrap:anywhere}
+.behind-canvas-artwork-copy .behind-canvas-intro{white-space:pre-line}
+.behind-canvas-note strong{font-size:9px;letter-spacing:.16em;color:#9a8050}
+.behind-canvas-note p{margin:10px 0 0}
+.behind-canvas-loading,.behind-canvas-error{font-size:13px;color:#898174;margin-top:30px}
+body[data-theme="dark"] .behind-canvas-artwork-image{background:#302d25}
+body[data-theme="dark"] .behind-canvas-artwork-meta{color:#d2b77b}
+body[data-theme="dark"] .behind-canvas-note strong{color:#d2b77b}
+@media(max-width:760px){.behind-canvas-main{width:calc(100% - 36px);padding:42px 0}.behind-canvas-artwork{grid-template-columns:1fr;gap:28px}.behind-canvas-artwork-image{min-height:200px}.behind-canvas-artwork-copy .behind-canvas-title{font-size:42px}}
