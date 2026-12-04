@@ -2728,7 +2728,7 @@ body[data-theme="dark"] .book-toc-page,body[data-theme="dark"] .book-artwork-pag
 .book-bookmarks{right:-34px;top:44px;gap:8px;align-items:flex-end}
 .book-bookmark{width:36px;height:72px;opacity:.82;filter:saturate(.78);transition:width .2s,opacity .2s,filter .2s,transform .2s,box-shadow .2s}
 .book-bookmark.is-active,.book-bookmark.is-current{width:49px;opacity:1;filter:saturate(1.2);transform:translateX(-3px);box-shadow:0 0 0 2px #fff,0 5px 14px #0004}
-.book-bookmark.is-active:after,.book-bookmark.is-current:after{content:"";position:absolute;right:5px;top:5px;width:5px;height:5px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #0002}
+/* Removed the legacy white active marker; the theme logo is the sole active/hover indicator. */
 .book-artwork-page{position:relative;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:34px minmax(0,1fr) 42px;transform-style:preserve-3d;backface-visibility:hidden}
 .book-artwork-running-head{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;padding:0 25px;border-bottom:1px solid #e1dbcf;color:#99825a;font-size:8px;font-weight:700;letter-spacing:.16em}
 .book-image-page{min-height:0;min-width:0;padding:26px;justify-content:center;border-right:1px solid #e0dbd1;overflow:hidden}
