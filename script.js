@@ -2486,6 +2486,14 @@ if (workFilters) {
     ]);
   }
 
+  // Art Book image description: keep mouse-wheel scrolling gentle without showing a scrollbar.
+  document.addEventListener("wheel", (event) => {
+    const caption = event.target.closest(".book-image-caption");
+    if (!caption || caption.scrollHeight <= caption.clientHeight) return;
+    event.preventDefault();
+    caption.scrollTop += event.deltaY * 0.35;
+  }, { passive: false });
+
   initializeWebsite();
 
 })();
