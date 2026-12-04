@@ -555,11 +555,6 @@ async function loadProfile() {
     return;
   }
 
-  const behindCanvasButton = $("#behindCanvasButton");
-  if (behindCanvasButton) {
-    behindCanvasButton.hidden = data?.show_behind_canvas === false;
-  }
-
   if (!data) return;
 
   const profileFields = [
@@ -961,11 +956,16 @@ function renderArtworkInformation(artwork) {
     }[status] || "status-default";
 
     information.push(`
-      <div class="artwork-info-item">
+      <div class="artwork-info-item artwork-status-with-story">
         <span>STATUS</span>
-        <strong class="artwork-availability ${statusClass}">
-          ${esc(artwork.artwork_status)}
-        </strong>
+        <div class="artwork-status-line">
+          <strong class="artwork-availability ${statusClass}">
+            ${esc(artwork.artwork_status)}
+          </strong>
+          <a class="behind-canvas-button behind-canvas-inline" href="behind-the-canvas.html?id=${encodeURIComponent(artwork.id)}">
+            BEHIND THE CANVAS <span aria-hidden="true">↗</span>
+          </a>
+        </div>
       </div>
     `);
   }
