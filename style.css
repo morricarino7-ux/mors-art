@@ -3846,3 +3846,21 @@ body[data-theme="dark"] #bookContentsButton{color:#d2bd91}
   box-shadow:none!important;
   transform:none!important;
 }
+
+
+/* ART BOOK — neon bookmark ribbons in dark mode only. */
+body[data-theme="dark"] .book-bookmarks .book-bookmark{
+  background:linear-gradient(180deg,#9bfff5 0%,#22e6e0 48%,#00a9c7 100%)!important;
+  color:#062b35!important;
+  border-color:#a6fff8!important;
+  box-shadow:0 0 5px #00eaffaa,0 0 12px #00dfff66,0 3px 8px #0008!important;
+  filter:saturate(1.35) brightness(1.08)!important;
+}
+body[data-theme="dark"] .book-bookmarks .book-bookmark:hover,
+body[data-theme="dark"] .book-bookmarks .book-bookmark:focus-visible,
+body[data-theme="dark"] .book-bookmarks .book-bookmark.is-active,
+body[data-theme="dark"] .book-bookmarks .book-bookmark.is-current{
+  background:linear-gradient(180deg,#c2fff9 0%,#39fff0 48%,#00c5e8 100%)!important;
+  box-shadow:0 0 8px #00fff0,0 0 18px #00dfffaa,0 0 28px #00cfff66,0 4px 12px #0009!important;
+  filter:saturate(1.5) brightness(1.16)!important;
+}
