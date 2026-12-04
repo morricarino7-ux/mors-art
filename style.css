@@ -3580,3 +3580,41 @@ body[data-theme="dark"] .book-return-contents{color:#d2bd91}
   .book-details-page{padding-left:25px!important;padding-right:25px!important}
   .book-artwork-description{width:100%;max-width:none}
 }
+
+
+/* Artwork medium + dimensions: increase by 7px from the previous 9px desktop size. */
+.book-artwork-meta{
+  font-size:16px!important;
+  line-height:1.5!important;
+  letter-spacing:.025em!important;
+  font-weight:600;
+  margin-top:12px!important;
+}
+@media (max-width:800px){
+  .book-artwork-meta{font-size:16px!important;line-height:1.45!important}
+}
+/* Keep the collection identity centered above the right page, near the bookmark tabs. */
+@media (min-width:801px){
+  .book-artwork-running-head{
+    position:relative;
+    min-height:54px;
+  }
+  .book-running-head-left{
+    position:absolute;
+    top:50%;
+    left:75%;
+    transform:translate(-50%,-50%);
+    align-items:center!important;
+    text-align:center;
+    white-space:nowrap;
+  }
+  .book-running-head-left #bookCollectionLabel{
+    font-size:10px;
+    letter-spacing:.15em;
+  }
+  .book-running-head-left .book-return-contents{
+    margin-top:2px;
+  }
+}
+/* The CONTENTS label belongs only to the contents page; do not repeat it on artwork pages. */
+.book-return-contents{white-space:nowrap}
