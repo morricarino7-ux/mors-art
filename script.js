@@ -1310,6 +1310,7 @@ if (workFilters) {
   const bookTocPage = $("#bookTocPage");
   const bookArtworkPage = $("#bookArtworkPage");
   const bookTocList = $("#bookTocList");
+  const bookTocGallery = $("#bookTocGallery");
   const bookBookmarks = $("#bookBookmarks");
   const bookContentsButton = $("#bookContentsButton");
   const bookPrevious = $("#bookPrevious");
@@ -1334,8 +1335,34 @@ if (workFilters) {
   const getBookArtworks = (category = bookCategory) =>
     getArtworksForFilter(category).filter((artwork) => Boolean(artwork.image_path));
 
+  function renderBookGalleryPreview() {
+    if (!bookTocGallery) return;
+
+    const artworks = allArtworks.filter((artwork) =>
+      Boolean(artwork.image_path)
+    );
+
+    bookTocGallery.innerHTML = artworks.map((artwork) => {
+      const url = imageUrl(artwork.image_path);
+      if (!url) return "";
+
+      const status = normalizeDisplayStatus(artwork.display_status);
+      const category = normalizeCategory(artwork.category);
+      const imageMarkup = status === "upcoming_release"
+        ? `<div class="upcoming-image"><img src="${esc(url)}" alt="${esc(artwork.image_alt || artwork.title || "Artwork")}" crossorigin="anonymous" loading="lazy"></div>`
+        : `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer" aria-label="View ${esc(artwork.title || "artwork")} full image"><img src="${esc(url)}" alt="${esc(artwork.image_alt || artwork.title || "Artwork")}" crossorigin="anonymous" loading="lazy"></a>`;
+
+      return `<article class="art-card book-toc-art-card status-${esc(status)}" data-artwork-id="${esc(artwork.id)}" data-category="${esc(category)}" data-display-status="${esc(status)}">
+        <div class="art-image">${imageMarkup}</div>
+      </article>`;
+    }).join("");
+
+    applyPicturePaletteToFrames(bookTocGallery);
+  }
+
   function renderBookContents() {
     if (!bookTocList || !bookBookmarks) return;
+    renderBookGalleryPreview();
     bookTocList.innerHTML = bookCategoryFilters.map((item, index) => {
       const count = getBookArtworks(item.value).length;
       const color = getBookCategoryColor(item.value);
