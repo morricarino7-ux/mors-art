@@ -3848,22 +3848,24 @@ body[data-theme="dark"] #bookContentsButton{color:#d2bd91}
 }
 
 
-/* DARK MODE — soft glow follows each ribbon's own category color. */
+/* DARK MODE — brighter, lighter category-colored ribbon glow. */
 body[data-theme="dark"] .book-bookmarks .book-bookmark{
   box-shadow:
-    0 0 5px color-mix(in srgb,var(--bookmark-color) 38%,transparent),
-    0 0 11px color-mix(in srgb,var(--bookmark-color) 24%,transparent),
-    0 3px 9px #0009!important;
-  transition:box-shadow .28s ease,filter .28s ease;
+    0 0 8px color-mix(in srgb,var(--bookmark-color) 58%,white 12%),
+    0 0 17px color-mix(in srgb,var(--bookmark-color) 42%,transparent),
+    0 0 25px color-mix(in srgb,var(--bookmark-color) 28%,transparent),
+    0 3px 9px #0008!important;
+  transition:box-shadow .3s ease,filter .3s ease;
 }
 body[data-theme="dark"] .book-bookmarks .book-bookmark:hover,
 body[data-theme="dark"] .book-bookmarks .book-bookmark:focus-visible,
 body[data-theme="dark"] .book-bookmarks .book-bookmark.is-active,
 body[data-theme="dark"] .book-bookmarks .book-bookmark.is-current{
   box-shadow:
-    0 0 8px color-mix(in srgb,var(--bookmark-color) 68%,transparent),
-    0 0 18px color-mix(in srgb,var(--bookmark-color) 52%,transparent),
-    0 0 30px color-mix(in srgb,var(--bookmark-color) 34%,transparent),
-    0 4px 12px #000b!important;
-  filter:saturate(1.35) brightness(1.12)!important;
+    0 0 10px color-mix(in srgb,var(--bookmark-color) 78%,white 22%),
+    0 0 22px color-mix(in srgb,var(--bookmark-color) 68%,white 10%),
+    0 0 38px color-mix(in srgb,var(--bookmark-color) 52%,transparent),
+    0 0 54px color-mix(in srgb,var(--bookmark-color) 34%,transparent),
+    0 4px 12px #0009!important;
+  filter:saturate(1.55) brightness(1.24)!important;
 }
