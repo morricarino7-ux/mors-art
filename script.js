@@ -1395,7 +1395,7 @@ if (workFilters) {
       ? artwork.description : "A visual exploration from the MORS ART collection.";
     const extras = $("#bookArtworkExtras");
     if (extras) extras.innerHTML = [renderArtworkInformation(artwork), renderArtworkSocialLinks(artwork), renderArtworkInquiry(artwork)].join("");
-    $("#bookArtworkNumber").textContent = `MORS ART / ${String(bookArtworkIndex + 1).padStart(2, "0")}`;
+    $("#bookArtworkNumber").textContent = `${String(bookArtworkIndex + 1).padStart(2, "0")} / ${String(items.length).padStart(2, "0")}`;
     bookShowingContents = false;
     requestAnimationFrame(fitBookDescription);
     if (bookTocPage) bookTocPage.hidden = true;
@@ -1452,7 +1452,7 @@ if (workFilters) {
 
   worksModeToggle?.addEventListener("click", () => setBookMode(!isBookMode));
   bookContentsButton?.addEventListener("click", showBookContents);
-  $("#bookReturnContents")?.addEventListener("click", showBookContents);
+  
   bookPrevious?.addEventListener("click", () => turnBookPage(-1));
   bookNext?.addEventListener("click", () => turnBookPage(1));
   bookTocList?.addEventListener("click", (event) => {
