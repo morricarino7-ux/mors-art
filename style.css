@@ -3753,3 +3753,10 @@ body[data-theme="dark"] #bookContentsButton{color:#d2bd91}
   text-align:justify!important;
   text-justify:inter-word;
 }
+
+
+/* ARTWORK MEDIUM, CANVAS SIZE AND DATE — uppercase in Gallery and Art Book */
+.art-meta,
+.book-artwork-meta{
+  text-transform:uppercase!important;
+}
