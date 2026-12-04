@@ -1311,6 +1311,44 @@ if (workFilters) {
   const bookArtworkPage = $("#bookArtworkPage");
   const bookTocList = $("#bookTocList");
   const bookTocGallery = $("#bookTocGallery");
+  let bookTocPanState = null;
+  bookTocGallery?.addEventListener("wheel", (event) => {
+    if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
+      bookTocGallery.scrollLeft += event.deltaY;
+      event.preventDefault();
+    }
+  }, { passive: false });
+  bookTocGallery?.addEventListener("pointerdown", (event) => {
+    if (event.pointerType !== "mouse" || event.button !== 0) return;
+    bookTocPanState = { startX: event.clientX, startScroll: bookTocGallery.scrollLeft, moved: false };
+    bookTocGallery.classList.add("is-panning");
+  });
+  window.addEventListener("pointermove", (event) => {
+    if (!bookTocPanState) return;
+    const distance = event.clientX - bookTocPanState.startX;
+    if (Math.abs(distance) > 4) bookTocPanState.moved = true;
+    if (bookTocPanState.moved) bookTocGallery.scrollLeft = bookTocPanState.startScroll - distance;
+  });
+  const finishBookTocPan = () => {
+    if (!bookTocPanState) return;
+    const wasMoved = bookTocPanState.moved;
+    bookTocGallery.classList.remove("is-panning");
+    bookTocPanState = null;
+    if (wasMoved) {
+      bookTocGallery.dataset.justPanned = "true";
+      requestAnimationFrame(() => { delete bookTocGallery.dataset.justPanned; });
+    }
+  };
+  window.addEventListener("pointerup", finishBookTocPan);
+  window.addEventListener("pointercancel", finishBookTocPan);
+  bookTocGallery?.addEventListener("click", (event) => {
+    if (bookTocGallery.dataset.justPanned === "true") {
+      event.preventDefault();
+      event.stopPropagation();
+      delete bookTocGallery.dataset.justPanned;
+    }
+  }, true);
+
   const bookBookmarks = $("#bookBookmarks");
   const bookContentsButton = $("#bookContentsButton");
   const bookPrevious = $("#bookPrevious");
