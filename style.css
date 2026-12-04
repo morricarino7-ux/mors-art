@@ -4446,3 +4446,21 @@ body[data-theme="dark"] .book-toc-gallery-heading small{color:#aaa08e}
     margin-right:10px!important;
   }
 }
+
+
+/* TOC — reduce the empty space beneath the closing line to match the category-row spacing. */
+.book-toc-inner{
+  padding-bottom:5px!important;
+}
+.book-page-foot{
+  margin:5px 0 0!important;
+  padding-bottom:0!important;
+}
+@media(max-width:800px){
+  .book-toc-inner{padding-bottom:4px!important}
+  .book-page-foot{margin-top:4px!important}
+}
+@media(max-width:520px){
+  .book-toc-inner{padding-bottom:3px!important}
+  .book-page-foot{margin-top:3px!important}
+}
