@@ -3733,3 +3733,11 @@ body[data-theme="dark"] #bookContentsButton{color:#d2bd91}
   border-radius:0!important;
   box-shadow:none!important;
 }
+
+/* Art Book main image description: hide the visible scrollbar while retaining gentle scrolling. */
+.book-image-caption{
+  scrollbar-width:none!important;
+  -ms-overflow-style:none!important;
+  overscroll-behavior:contain;
+}
+.book-image-caption::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
