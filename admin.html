@@ -57,7 +57,6 @@
         <button class="tab" data-tab="awards">AWARDS</button>
         <button class="tab" data-tab="profile">PROFILE</button>
         <button class="tab" data-tab="inquiries">INQUIRIES</button>
-        <button class="tab" data-tab="site-settings">SITE SETTINGS</button>
    
       </div>
 
@@ -149,21 +148,6 @@
         <section class="tab-panel" id="panel-inquiries" hidden>
           <h2>Messages from visitors</h2>
           <div id="inquiryList" class="admin-list"></div>
-        </section>
-
-        <!-- SITE SETTINGS -->
-        <section class="tab-panel" id="panel-site-settings" hidden>
-          <h2>Website settings</h2>
-          <p class="muted">Control which optional sections are visible to visitors.</p>
-          <form id="siteSettingsForm" class="editor-form">
-            <label class="check-label">
-              <input type="checkbox" name="show_behind_canvas" checked>
-              Show “Behind the Canvas” button
-            </label>
-            <p class="muted">When enabled, the button appears in both Gallery and Art Book views.</p>
-            <button class="button button-dark" type="submit">SAVE SETTINGS</button>
-            <p class="form-status" id="siteSettingsStatus" aria-live="polite"></p>
-          </form>
         </section>
 
 </section>
@@ -304,19 +288,6 @@
             id="existingArtworkImages"
             class="existing-artwork-images"
           ></div>
-        </div>
-
-        <!-- BEHIND THE CANVAS PHOTOS -->
-        <div class="editor-subsection behind-canvas-editor">
-          <h3>Behind the Canvas</h3>
-          <p class="muted">Upload studio photos, work-in-progress shots, close-ups, and other behind-the-scenes images for this specific artwork. Save the artwork first before uploading.</p>
-          <label>
-            Upload multiple photos
-            <input type="file" name="behind_canvas_images" accept="image/*" multiple>
-          </label>
-          <div id="existingBehindCanvasImages" class="existing-artwork-images">
-            <p class="muted">Save the artwork first before managing Behind the Canvas photos.</p>
-          </div>
         </div>
 
         <!-- SOCIAL LINKS -->
