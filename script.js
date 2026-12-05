@@ -715,14 +715,23 @@ async function loadAwards() {
     const artwork = heroArtworkList[index];
     if (!artwork) return;
 
-    const url = imageUrl(artwork.image_path);
-    if (!url) return;
+    const fullUrl = imageUrl(artwork.image_path);
+    if (!fullUrl) return;
+
+    const heroUrl = artwork.image_path && /\.webp$/i.test(artwork.image_path)
+      ? imageUrl(artwork.image_path.replace(/\.webp$/i, "-hero.webp"))
+      : fullUrl;
 
     const layer = setupHeroGlitch();
     if (!layer || !heroGlitchImage) return;
 
-    heroGlitchImage.src = url;
-    layer.style.setProperty("--glitch-image", `url("${url}")`);
+    heroGlitchImage.onerror = () => {
+      heroGlitchImage.onerror = null;
+      heroGlitchImage.src = fullUrl;
+      layer.style.setProperty("--glitch-image", `url("${fullUrl}")`);
+    };
+    heroGlitchImage.src = heroUrl || fullUrl;
+    layer.style.setProperty("--glitch-image", `url("${heroUrl || fullUrl}")`);
 
     hero.setAttribute(
       "aria-label",
@@ -771,22 +780,10 @@ async function loadAwards() {
     }, 3000);
   }
 
-  async function loadHeroArtworks() {
-    if (!db) return;
-
-    const { data, error } = await db
-      .from("artworks")
-      .select("id,title,image_path,display_status")
-      .eq("published", true)
-      .not("image_path", "is", null)
-      .order("created_at", { ascending: false });
-
-    if (error) {
-      console.error("Hero slideshow error:", error.message);
-      return;
-    }
-
-    heroArtworkList = (data || []).filter((artwork) => {
+  function loadHeroArtworks() {
+    // Reuse the artwork list already fetched for the Gallery.
+    // This avoids a second Supabase query for the Hero slideshow.
+    heroArtworkList = (allArtworks || []).filter((artwork) => {
       return (
         artwork.image_path &&
         normalizeDisplayStatus(artwork.display_status) === "published"
@@ -2579,9 +2576,10 @@ if (workFilters) {
       loadProfile(),
       loadArtworks(),
       loadAwards(),
-      loadStories(),
-      loadHeroArtworks()
+      loadStories()
     ]);
+
+    loadHeroArtworks();
   }
 
   // Art Book image description: keep mouse-wheel scrolling gentle without showing a scrollbar.
