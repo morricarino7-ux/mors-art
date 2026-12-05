@@ -775,6 +775,13 @@
 
         if (photoError) throw photoError;
 
+        const { data: behindPhotos, error: behindPhotoError } = await db
+          .from("behind_canvas_images")
+          .select("image_path")
+          .eq("artwork_id", id);
+
+        if (behindPhotoError) throw behindPhotoError;
+
         const { data: artwork, error: artworkError } = await db
           .from("artworks")
           .select("image_path, original_image_path")
@@ -785,7 +792,8 @@
 
         const paths = [
           artwork?.image_path,
-          ...(photos || []).map((photo) => photo.image_path)
+          ...(photos || []).map((photo) => photo.image_path),
+          ...(behindPhotos || []).map((photo) => photo.image_path)
         ].filter(Boolean);
 
         const { error } = await db
