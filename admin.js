@@ -180,14 +180,14 @@
     return uploadToBucket(optimized, BUCKET);
   }
 
-  async function uploadToBucket(file, bucket) {
+  async function uploadToBucket(file, bucket, pathOverride = null) {
     if (!file) return null;
     if (!file.type || !file.type.startsWith("image/")) throw new Error("Please select a valid image file.");
     if (file.size > 8 * 1024 * 1024) throw new Error("Image exceeds the 8 MB limit.");
     const user = currentUser || await ensureAdminUser();
     const extension = file.type === "image/webp" ? "webp" : (file.name?.split(".").pop()?.toLowerCase() || "jpg");
     const safeExtension = /^[a-z0-9]+$/.test(extension) ? extension : "jpg";
-    const path = `${user.id}/${crypto.randomUUID()}.${safeExtension}`;
+    const path = pathOverride || `${user.id}/${crypto.randomUUID()}.${safeExtension}`;
     const { error } = await db.storage.from(bucket).upload(path, file, { cacheControl: "31536000", upsert: false, contentType: file.type });
     if (error) throw error;
     return path;
@@ -210,10 +210,26 @@
   }
 
   async function createArtworkPublicVariant(originalBlob, displayStatus) {
-    const file = displayStatus === "upcoming_release"
+    const isUpcoming = displayStatus === "upcoming_release";
+    const file = isUpcoming
       ? await createBlurredArtworkFile(originalBlob)
       : await optimizeImageForWeb(originalBlob, 2400, 0.88);
-    return uploadToBucket(file, BUCKET);
+
+    const publicPath = await uploadToBucket(file, BUCKET);
+
+    // Published artworks get a separate lightweight preview for Gallery and Art Book.
+    if (!isUpcoming && publicPath.endsWith(".webp")) {
+      try {
+        const thumbnail = await optimizeImageForWeb(file, 560, 0.70);
+        const thumbnailPath = publicPath.replace(/\.webp$/i, "-thumb.webp");
+        await uploadToBucket(thumbnail, BUCKET, thumbnailPath);
+      } catch (error) {
+        await removeStorageFiles([publicPath]);
+        throw new Error(`Artwork uploaded, but its thumbnail could not be created: ${error.message}`);
+      }
+    }
+
+    return publicPath;
   }
 
   async function downloadPrivateOriginal(path) {
@@ -247,7 +263,13 @@
 
 
   async function removeStorageFiles(paths) {
-    const validPaths = [...new Set((paths || []).filter(Boolean))];
+    const requestedPaths = [...new Set((paths || []).filter(Boolean))];
+    const validPaths = [...new Set(requestedPaths.flatMap((path) => [
+      path,
+      path.endsWith(".webp") && !path.endsWith("-thumb.webp")
+        ? path.replace(/\.webp$/i, "-thumb.webp")
+        : null
+    ]).filter(Boolean))];
 
     if (!validPaths.length) return;
 
