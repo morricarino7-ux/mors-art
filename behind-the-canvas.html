@@ -31,14 +31,9 @@
         <p class="behind-canvas-intro" id="behindCanvasDescription"></p>
         <div class="behind-canvas-note">
           <strong>THE STORY BEHIND THIS WORK</strong>
-          <p>Studio videos, process notes, and selected private resources for this artwork will be added here.</p>
+          <p>Studio videos, process photos, and selected resources for this artwork will be shared through external links.</p>
         </div>
       </div>
-    </section>
-    <section class="behind-canvas-gallery-section" id="behindCanvasGallerySection" hidden>
-      <p class="behind-canvas-kicker">INSIDE THE PROCESS</p>
-      <h2 class="behind-canvas-gallery-title">Behind the Canvas</h2>
-      <div class="behind-canvas-gallery" id="behindCanvasGallery"></div>
     </section>
     <p class="behind-canvas-error" id="behindCanvasError" hidden>This artwork could not be found.</p>
   </main>
@@ -87,35 +82,6 @@
         $("#behindCanvasTitle").textContent = data.title || "Untitled";
         $("#behindCanvasMeta").textContent = [data.category, data.medium, data.dimensions, data.year].filter(Boolean).join(" · ");
         $("#behindCanvasDescription").textContent = data.description || data.image_alt || "The story and creative process behind this artwork will be shared here.";
-        if (data.image_path) {
-          const { data: imageData } = client.storage.from("portfolio-images").getPublicUrl(data.image_path);
-          if (imageData?.publicUrl) {
-            const img = document.createElement("img");
-            img.src = imageData.publicUrl;
-            img.alt = data.image_alt || data.title || "Artwork";
-            $("#behindCanvasImage").appendChild(img);
-          }
-        }
-        const { data: processPhotos, error: photosError } = await client.from("behind_canvas_images")
-          .select("id,image_path,caption,sort_order")
-          .eq("artwork_id", artworkId).order("sort_order", { ascending: true });
-        if (!photosError && processPhotos?.length) {
-          const gallery = $("#behindCanvasGallery");
-          processPhotos.forEach((photo) => {
-            const { data: photoUrl } = client.storage.from("portfolio-images").getPublicUrl(photo.image_path);
-            if (!photoUrl?.publicUrl) return;
-            const figure = document.createElement("figure");
-            const img = document.createElement("img");
-            img.src = photoUrl.publicUrl;
-            img.alt = photo.caption || data.title || "Behind the Canvas";
-            img.loading = "lazy";
-            const caption = document.createElement("figcaption");
-            caption.textContent = photo.caption || "";
-            figure.append(img, caption);
-            gallery.appendChild(figure);
-          });
-          if (gallery.children.length) $("#behindCanvasGallerySection").hidden = false;
-        }
         $("#behindCanvasArtwork").hidden = false;
         document.title = (data.title || "Artwork") + " — Behind the Canvas | MORS ART";
       }
