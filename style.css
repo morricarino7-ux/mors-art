@@ -4652,10 +4652,9 @@ body[data-theme="dark"] .book-toc-gallery .book-toc-art-card{
 
 
 /* BEHIND THE CANVAS — public entry point and standalone page */
-.behind-canvas-action{display:flex;justify-content:flex-end;margin:-8px 0 22px}
-.behind-canvas-button{display:inline-flex;align-items:center;gap:14px;padding:12px 17px;border:1px solid #b99a54;color:#765f35;background:transparent;font-size:10px;font-weight:700;letter-spacing:.16em;text-decoration:none;transition:background .25s,color .25s,border-color .25s,transform .25s}
-.behind-canvas-button:hover{background:#b99a54;color:#fff;transform:translateY(-2px)}
-.behind-canvas-button span{font-size:15px}
+.behind-canvas-text-link{display:inline-flex;align-items:center;gap:7px;color:#9a8050;font-size:9px;font-weight:700;letter-spacing:.12em;text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:3px;transition:color .2s,border-color .2s}
+.behind-canvas-text-link:hover{color:#b99a54}
+.behind-canvas-text-link span{font-size:13px}
 .behind-canvas-page{min-height:100vh;display:flex;flex-direction:column}
 .behind-canvas-page main{width:min(1120px,calc(100% - 48px));margin:0 auto;flex:1;display:flex;flex-direction:column;justify-content:center;padding:80px 0}
 .behind-canvas-back{align-self:flex-start;display:inline-flex;align-items:center;gap:10px;margin-bottom:54px;color:inherit;text-decoration:none;font-size:10px;font-weight:700;letter-spacing:.15em}
@@ -4664,19 +4663,12 @@ body[data-theme="dark"] .book-toc-gallery .book-toc-art-card{
 .behind-canvas-title{font-family:"Playfair Display",serif;font-size:clamp(42px,8vw,88px);font-weight:500;line-height:1.04;max-width:850px;margin:18px 0 22px}
 .behind-canvas-intro{max-width:620px;font-size:15px;line-height:1.9;color:#777064}
 .behind-canvas-note{margin-top:70px;padding:22px 0;border-top:1px solid #d8d1c3;max-width:620px;font-size:11px;line-height:1.8;letter-spacing:.04em;color:#898174}
-body[data-theme="dark"] .behind-canvas-button{color:#e6c77f;border-color:#b99a54}
-body[data-theme="dark"] .behind-canvas-button:hover{background:#b99a54;color:#171510}
+body[data-theme="dark"] .behind-canvas-text-link{color:#d2b77b}
+body[data-theme="dark"] .behind-canvas-text-link:hover{color:#e6c77f}
 body[data-theme="dark"] .behind-canvas-intro,body[data-theme="dark"] .behind-canvas-note{color:#b9b1a4}
 body[data-theme="dark"] .behind-canvas-note{border-color:#49443a}
-@media(max-width:700px){.behind-canvas-action{margin:0 0 20px}.behind-canvas-button{font-size:9px;padding:11px 13px}.behind-canvas-page main{width:calc(100% - 36px);padding:52px 0}.behind-canvas-back{margin-bottom:42px}.behind-canvas-note{margin-top:48px}}
+@media(max-width:700px){.behind-canvas-page main{width:calc(100% - 36px);padding:52px 0}.behind-canvas-back{margin-bottom:42px}.behind-canvas-note{margin-top:48px}}
 
-
-/* Artwork-specific Behind the Canvas action beside the status detail */
-.artwork-status-with-story{grid-column:1/-1}
-.artwork-status-line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.behind-canvas-inline{font-size:8px;letter-spacing:.12em;padding:7px 10px;white-space:nowrap}
-body[data-theme="dark"] .artwork-status-line .behind-canvas-button{color:#765f35;border-color:#b99a54}
-body[data-theme="dark"] .artwork-status-line .behind-canvas-button:hover{color:#fff;background:#b99a54}
 .behind-canvas-main{width:min(1120px,calc(100% - 48px));margin:0 auto;flex:1;padding:70px 0}
 .behind-canvas-artwork{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,70px);align-items:center;margin-top:30px}
 .behind-canvas-artwork-image{background:#e9e5dc;min-height:280px;display:grid;place-items:center}
@@ -4693,17 +4685,3 @@ body[data-theme="dark"] .behind-canvas-artwork-meta{color:#d2b77b}
 body[data-theme="dark"] .behind-canvas-note strong{color:#d2b77b}
 @media(max-width:760px){.behind-canvas-main{width:calc(100% - 36px);padding:42px 0}.behind-canvas-artwork{grid-template-columns:1fr;gap:28px}.behind-canvas-artwork-image{min-height:200px}.behind-canvas-artwork-copy .behind-canvas-title{font-size:42px}}
 
-
-/* BEHIND THE CANVAS — artwork editor uploads and public photo gallery */
-.behind-canvas-editor{border-top:1px solid #ded7ca;padding-top:22px;margin-top:24px}
-.behind-canvas-editor h3{margin-bottom:8px}
-.behind-canvas-editor .muted{line-height:1.7}
-.behind-canvas-gallery-section{width:min(1120px,calc(100% - 48px));margin:20px auto 80px}
-.behind-canvas-gallery-title{font-family:"Playfair Display",serif;font-size:clamp(30px,4vw,48px);font-weight:500;margin:12px 0 28px}
-.behind-canvas-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
-.behind-canvas-gallery figure{margin:0;min-width:0}
-.behind-canvas-gallery img{display:block;width:100%;max-height:620px;object-fit:contain;background:#e9e5dc}
-.behind-canvas-gallery figcaption{font-size:11px;line-height:1.6;color:#81796d;margin-top:10px;letter-spacing:.03em}
-body[data-theme="dark"] .behind-canvas-gallery img{background:#302d25}
-body[data-theme="dark"] .behind-canvas-gallery figcaption{color:#b9b1a4}
-@media(max-width:650px){.behind-canvas-gallery-section{width:calc(100% - 36px);margin-bottom:52px}.behind-canvas-gallery{grid-template-columns:1fr;gap:18px}}
