@@ -217,15 +217,19 @@
 
     const publicPath = await uploadToBucket(file, BUCKET);
 
-    // Published artworks get a separate lightweight preview for Gallery and Art Book.
+    // Published artworks get lightweight previews for Gallery, Art Book, and Hero.
     if (!isUpcoming && publicPath.endsWith(".webp")) {
       try {
         const thumbnail = await optimizeImageForWeb(file, 560, 0.70);
         const thumbnailPath = publicPath.replace(/\.webp$/i, "-thumb.webp");
         await uploadToBucket(thumbnail, BUCKET, thumbnailPath);
+
+        const heroPreview = await optimizeImageForWeb(file, 1200, 0.78);
+        const heroPath = publicPath.replace(/\.webp$/i, "-hero.webp");
+        await uploadToBucket(heroPreview, BUCKET, heroPath);
       } catch (error) {
         await removeStorageFiles([publicPath]);
-        throw new Error(`Artwork uploaded, but its thumbnail could not be created: ${error.message}`);
+        throw new Error(`Artwork uploaded, but its preview images could not be created: ${error.message}`);
       }
     }
 
@@ -266,8 +270,11 @@
     const requestedPaths = [...new Set((paths || []).filter(Boolean))];
     const validPaths = [...new Set(requestedPaths.flatMap((path) => [
       path,
-      path.endsWith(".webp") && !path.endsWith("-thumb.webp")
+      path.endsWith(".webp") && !path.endsWith("-thumb.webp") && !path.endsWith("-hero.webp")
         ? path.replace(/\.webp$/i, "-thumb.webp")
+        : null,
+      path.endsWith(".webp") && !path.endsWith("-thumb.webp") && !path.endsWith("-hero.webp")
+        ? path.replace(/\.webp$/i, "-hero.webp")
         : null
     ]).filter(Boolean))];
 
