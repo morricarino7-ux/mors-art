@@ -29,8 +29,6 @@
 
   const BUCKET = "portfolio-images";
 
-  let showBehindCanvas = true;
-
   // =========================================
   // HELPERS
   // =========================================
@@ -557,9 +555,6 @@ async function loadProfile() {
     return;
   }
 
-  showBehindCanvas = data?.show_behind_canvas !== false;
-  if (allArtworks.length) renderArtworkGrid(selectedArtworkFilter);
-
   if (!data) return;
 
   const profileFields = [
@@ -946,7 +941,7 @@ function renderArtworkInformation(artwork) {
     `);
   }
 
-  if (showBehindCanvas && artwork.show_status && artwork.artwork_status) {
+  if (artwork.show_status && artwork.artwork_status) {
     const status = String(artwork.artwork_status)
       .trim()
       .toLowerCase()
@@ -970,16 +965,14 @@ function renderArtworkInformation(artwork) {
     `);
   }
 
-  if (showBehindCanvas) {
-    information.push(`
+  information.push(`
       <div class="artwork-info-item artwork-story-info">
         <span>MORE ABOUT THIS WORK</span>
-        <a class="behind-canvas-button behind-canvas-inline" href="behind-the-canvas.html?id=${encodeURIComponent(artwork.id)}">
+        <a class="behind-canvas-text-link" href="behind-the-canvas.html?id=${encodeURIComponent(artwork.id)}">
           BEHIND THE CANVAS <span aria-hidden="true">↗</span>
         </a>
       </div>
-    `);
-  }
+  `);
 
   if (!information.length) return "";
 
