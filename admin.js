@@ -353,6 +353,76 @@
     }
   }
 
+  async function loadBehindCanvasImages(artworkId) {
+    const container = $("#existingBehindCanvasImages");
+    if (!container) return;
+    if (!artworkId) {
+      container.innerHTML = '<p class="muted">Save the artwork first before managing Behind the Canvas photos.</p>';
+      return;
+    }
+    container.innerHTML = '<p class="muted">Loading Behind the Canvas photos...</p>';
+    const { data, error } = await db.from("behind_canvas_images")
+      .select("*").eq("artwork_id", artworkId).order("sort_order", { ascending: true });
+    if (error) {
+      container.innerHTML = `<p class="form-status">Unable to load photos: ${esc(error.message)}</p>`;
+      return;
+    }
+    if (!data?.length) {
+      container.innerHTML = '<p class="muted">No Behind the Canvas photos uploaded yet.</p>';
+      return;
+    }
+    container.innerHTML = data.map((photo) => {
+      const url = imageUrl(photo.image_path);
+      return `
+        <div class="existing-artwork-image" data-behind-image-id="${esc(photo.id)}">
+          <img src="${esc(url)}" alt="${esc(photo.caption || "Behind the Canvas photo")}" loading="lazy">
+          <div class="existing-artwork-image-info">
+            <span>${esc(photo.caption || "Behind the Canvas photo")}</span>
+            <button type="button" class="button button-outline remove-behind-canvas-image"
+              data-image-id="${esc(photo.id)}" data-image-path="${esc(photo.image_path)}">REMOVE</button>
+          </div>
+        </div>`;
+    }).join("");
+  }
+
+  async function saveBehindCanvasImages(artworkId, files) {
+    const selectedFiles = Array.from(files || []);
+    if (!selectedFiles.length) return;
+    const uploadedPaths = [];
+    try {
+      const { data: existing, error: readError } = await db.from("behind_canvas_images")
+        .select("sort_order").eq("artwork_id", artworkId)
+        .order("sort_order", { ascending: false }).limit(1);
+      if (readError) throw readError;
+      let nextOrder = Number(existing?.[0]?.sort_order || 0) + 1;
+      for (const file of selectedFiles) {
+        const path = await upload(file);
+        uploadedPaths.push(path);
+        const caption = file.name.replace(/\\.[^/.]+$/, "").replace(/[-_]+/g, " ");
+        const { error } = await db.from("behind_canvas_images").insert({
+          artwork_id: artworkId, image_path: path, caption, sort_order: nextOrder++
+        });
+        if (error) throw error;
+      }
+    } catch (error) {
+      await removeStorageFiles(uploadedPaths);
+      throw error;
+    }
+  }
+
+  async function deleteBehindCanvasImage(imageId, imagePath) {
+    if (!confirm("Remove this Behind the Canvas photo?")) return;
+    try {
+      const { error } = await db.from("behind_canvas_images").delete().eq("id", imageId);
+      if (error) throw error;
+      await removeStorageFiles([imagePath]);
+      await loadBehindCanvasImages(currentItem?.id);
+      setStatus("#editorStatus", "Behind the Canvas photo removed.", "success");
+    } catch (error) {
+      setStatus("#editorStatus", error.message, "error");
+    }
+  }
+
   async function deleteArtworkImage(imageId, imagePath) {
     if (!confirm("Remove this additional artwork photo?")) return;
 
@@ -442,6 +512,7 @@
       setField("show_inquiry", item?.show_inquiry ?? true);
 
       loadArtworkImages(item?.id || null);
+      loadBehindCanvasImages(item?.id || null);
 
     } else if (kind === "stories") {
       setField("date_label", item?.date_label || "");
@@ -905,12 +976,11 @@
 
       // Save additional artwork photos after the artwork exists.
       if (currentKind === "artworks") {
-        const additionalFiles =
-          getField("additional_images")?.files || [];
+        const additionalFiles = getField("additional_images")?.files || [];
+        if (additionalFiles.length) await saveAdditionalImages(savedItem.id, additionalFiles);
 
-        if (additionalFiles.length) {
-          await saveAdditionalImages(savedItem.id, additionalFiles);
-        }
+        const behindCanvasFiles = getField("behind_canvas_images")?.files || [];
+        if (behindCanvasFiles.length) await saveBehindCanvasImages(savedItem.id, behindCanvasFiles);
       }
 
       currentItem = savedItem;
@@ -1386,6 +1456,12 @@
         removePhotoButton.dataset.imageId,
         removePhotoButton.dataset.imagePath
       );
+      return;
+    }
+
+    const removeBehindCanvasButton = event.target.closest(".remove-behind-canvas-image");
+    if (removeBehindCanvasButton) {
+      await deleteBehindCanvasImage(removeBehindCanvasButton.dataset.imageId, removeBehindCanvasButton.dataset.imagePath);
       return;
     }
 
