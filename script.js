@@ -56,6 +56,11 @@
   return data.publicUrl;
 }
 
+  function thumbnailUrl(path) {
+    if (!path || !/\.webp$/i.test(path)) return imageUrl(path);
+    return imageUrl(path.replace(/\.webp$/i, "-thumb.webp"));
+  }
+
   function safeUrl(value) {
     if (!value) return "";
 
@@ -1398,12 +1403,16 @@ if (workFilters) {
     const stampMarkup = (artwork) => {
       const url = imageUrl(artwork.image_path);
       if (!url) return "";
+      const previewUrl = thumbnailUrl(artwork.image_path);
+      const previewFallback = previewUrl !== url
+        ? ` onerror="this.onerror=null;this.src='${esc(url)}'"`
+        : "";
 
       const status = normalizeDisplayStatus(artwork.display_status);
       const category = normalizeCategory(artwork.category);
       const imageMarkup = status === "upcoming_release"
         ? `<div class="upcoming-image"><img src="${esc(url)}" alt="${esc(artwork.image_alt || artwork.title || "Artwork")}" crossorigin="anonymous" loading="lazy"></div>`
-        : `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer" aria-label="View ${esc(artwork.title || "artwork")} full image"><img src="${esc(url)}" alt="${esc(artwork.image_alt || artwork.title || "Artwork")}" crossorigin="anonymous" loading="lazy"></a>`;
+        : `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer" aria-label="View ${esc(artwork.title || "artwork")} full image"><img src="${esc(previewUrl)}" alt="${esc(artwork.image_alt || artwork.title || "Artwork")}" crossorigin="anonymous" loading="lazy"${previewFallback}></a>`;
 
       return `<article class="art-card book-toc-art-card status-${esc(status)}" data-artwork-id="${esc(artwork.id)}" data-category="${esc(category)}" data-display-status="${esc(status)}">
         <div class="art-image">${imageMarkup}</div>
@@ -1632,6 +1641,10 @@ if (workFilters) {
     grid.innerHTML = filtered.map((artwork) => {
       const url = imageUrl(artwork.image_path);
       if (!url) return "";
+      const previewUrl = thumbnailUrl(artwork.image_path);
+      const previewFallback = previewUrl !== url
+        ? ` onerror="this.onerror=null;this.src='${esc(url)}'"`
+        : "";
 
       return `
   
@@ -1645,10 +1658,10 @@ if (workFilters) {
   >
           <div class="art-image">
             <img
-              src="${esc(url)}"
+              src="${esc(previewUrl)}"
               alt="${esc(artwork.image_alt || artwork.title || "Artwork")}"
               crossorigin="anonymous"
-              loading="lazy"
+              loading="lazy"${previewFallback}
             >
           </div>
           <figcaption>${esc(artwork.title || "")}</figcaption>
