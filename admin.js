@@ -157,8 +157,27 @@
   // STORAGE UPLOAD
   // =========================================
 
+  async function optimizeImageForWeb(file, maxDimension = 2200, quality = 0.86) {
+    if (!file || !file.type?.startsWith("image/")) throw new Error("Please select a valid image file.");
+    if (file.size > 8 * 1024 * 1024) throw new Error("Image exceeds the 8 MB limit.");
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, maxDimension / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    const context = canvas.getContext("2d");
+    if (!context) { bitmap.close?.(); throw new Error("Could not optimize this image."); }
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close?.();
+    const blob = await new Promise((resolve, reject) => {
+      canvas.toBlob((value) => value ? resolve(value) : reject(new Error("WebP conversion failed in this browser.")), "image/webp", quality);
+    });
+    return new File([blob], `${(file.name || "image").replace(/\.[^/.]+$/, "")}.webp`, { type: "image/webp", lastModified: Date.now() });
+  }
+
   async function upload(file) {
-    return uploadToBucket(file, BUCKET);
+    const optimized = await optimizeImageForWeb(file, 1800, 0.82);
+    return uploadToBucket(optimized, BUCKET);
   }
 
   async function uploadToBucket(file, bucket) {
@@ -169,7 +188,7 @@
     const extension = file.type === "image/webp" ? "webp" : (file.name?.split(".").pop()?.toLowerCase() || "jpg");
     const safeExtension = /^[a-z0-9]+$/.test(extension) ? extension : "jpg";
     const path = `${user.id}/${crypto.randomUUID()}.${safeExtension}`;
-    const { error } = await db.storage.from(bucket).upload(path, file, { cacheControl: "3600", upsert: false, contentType: file.type });
+    const { error } = await db.storage.from(bucket).upload(path, file, { cacheControl: "31536000", upsert: false, contentType: file.type });
     if (error) throw error;
     return path;
   }
@@ -193,7 +212,7 @@
   async function createArtworkPublicVariant(originalBlob, displayStatus) {
     const file = displayStatus === "upcoming_release"
       ? await createBlurredArtworkFile(originalBlob)
-      : new File([originalBlob], `artwork-original.${(originalBlob.type || "image/jpeg").split("/")[1] || "jpg"}`, { type: originalBlob.type || "image/jpeg", lastModified: Date.now() });
+      : await optimizeImageForWeb(originalBlob, 2400, 0.88);
     return uploadToBucket(file, BUCKET);
   }
 
