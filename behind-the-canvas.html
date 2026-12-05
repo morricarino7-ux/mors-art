@@ -35,6 +35,11 @@
         </div>
       </div>
     </section>
+    <section class="behind-canvas-gallery-section" id="behindCanvasGallerySection" hidden>
+      <p class="behind-canvas-kicker">INSIDE THE PROCESS</p>
+      <h2 class="behind-canvas-gallery-title">Behind the Canvas</h2>
+      <div class="behind-canvas-gallery" id="behindCanvasGallery"></div>
+    </section>
     <p class="behind-canvas-error" id="behindCanvasError" hidden>This artwork could not be found.</p>
   </main>
   <script>
@@ -90,6 +95,26 @@
             img.alt = data.image_alt || data.title || "Artwork";
             $("#behindCanvasImage").appendChild(img);
           }
+        }
+        const { data: processPhotos, error: photosError } = await client.from("behind_canvas_images")
+          .select("id,image_path,caption,sort_order")
+          .eq("artwork_id", artworkId).order("sort_order", { ascending: true });
+        if (!photosError && processPhotos?.length) {
+          const gallery = $("#behindCanvasGallery");
+          processPhotos.forEach((photo) => {
+            const { data: photoUrl } = client.storage.from("portfolio-images").getPublicUrl(photo.image_path);
+            if (!photoUrl?.publicUrl) return;
+            const figure = document.createElement("figure");
+            const img = document.createElement("img");
+            img.src = photoUrl.publicUrl;
+            img.alt = photo.caption || data.title || "Behind the Canvas";
+            img.loading = "lazy";
+            const caption = document.createElement("figcaption");
+            caption.textContent = photo.caption || "";
+            figure.append(img, caption);
+            gallery.appendChild(figure);
+          });
+          if (gallery.children.length) $("#behindCanvasGallerySection").hidden = false;
         }
         $("#behindCanvasArtwork").hidden = false;
         document.title = (data.title || "Artwork") + " — Behind the Canvas | MORS ART";
