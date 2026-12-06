@@ -1011,6 +1011,10 @@ function renderArtworkInformation(artwork) {
 
 function renderArtwork(artwork) {
   const url = imageUrl(artwork.image_path);
+  const previewUrl = thumbnailUrl(artwork.image_path);
+  const previewFallback = previewUrl && previewUrl !== url
+    ? ` onerror="this.onerror=null;this.src='${esc(url)}'"`
+    : "";
 
   const category = normalizeCategory(artwork.category);
   const displayStatus = normalizeDisplayStatus(artwork.display_status);
@@ -1052,10 +1056,10 @@ function renderArtwork(artwork) {
       ${displayStatus === "upcoming_release" ? `
         <div class="upcoming-image">
           <img
-            src="${esc(url)}"
+            src="${esc(previewUrl || url)}"
             alt="${esc(artwork.image_alt || artwork.title)}"
             crossorigin="anonymous"
-            loading="lazy"
+            loading="lazy"${previewFallback}
           >
         </div>
       ` : `
